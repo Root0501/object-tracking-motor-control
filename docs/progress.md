@@ -37,7 +37,10 @@
 
 ## 그 뒤에 할 일 (참고)
 
-- 코드 생성·RTOS·MISRA 절차: [`codegen-rtos-misra.md`](codegen-rtos-misra.md). 먼저 `mode_chart` 저장 후 점검, 솔버를 고정 스텝으로 바꾸고 `double`을 `single`로 바꿀 계획.
+- 코드 생성·RTOS·MISRA 절차: [`codegen-rtos-misra.md`](codegen-rtos-misra.md). 솔버를 고정 스텝으로 바꾸고 `double`을 `single`로 바꿀 계획.
+- 2026-10-30: Simulink Check, Coverage, Test 설치 완료. Polyspace는 설치 불가.
+- 2026-10-30: Safe_Stop 복귀안 잠정 채택 (스톨은 대기 2 s, 재시도 3회, 초과 시 수동 리셋 / 통신 두절은 0.5 s 안정 후 자동 복귀, 값은 TBD). 상세는 `codegen-rtos-misra.md` 4-1장.
+- 2026-10-30: `mode_chart.slx` 첫 3상태 차트(전이 3개 + 시험 입력 + Scope) 완료, 0 → 100 → 0 확인. 저장본 점검 통과. 포트폴리오 03에 기록. 다음은 스톨 경로(`stall`, `reset_cmd`, `retry_cnt`, `Fault_Latched`) 추가. 커밋은 아직 안 했다.
 
 - 스톨 감지(듀티는 높은데 속도가 0이 일정 시간), 속도 단위 변환(Vref 30/60/90/120 → 목표 RPM)
 - 실물이 오면: PWM 50% 계단 시험으로 K, τ, 데드존을 측정하고 이득을 다시 맞춘다 (`study-notes/motor-plant-model.md`)

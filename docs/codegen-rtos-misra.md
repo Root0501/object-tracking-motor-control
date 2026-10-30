@@ -11,15 +11,16 @@
 | Simulink, Simulink Coder, **Embedded Coder**, MATLAB Coder | ✔ 설치됨 (R2026b, 26.2) |
 | Stateflow | ✔ 라이선스 있음 (`license('test','Stateflow')` = 1, `ver` 목록에는 따로 안 나옴) |
 | **STM32 Microcontroller Blockset** | ✔ 설치됨 (26.2) |
-| Simulink Check, Simulink Coverage, Simulink Test, Simulink Design Verifier | ✔ **설치는 안 됐지만 라이선스는 있음** (`license('test', …)` = 1, 제품 폴더 없음) → 설치하면 쓸 수 있음 |
-| Polyspace Bug Finder / Code Prover | ✔ 설치 안 됨. 라이선스 확인 이름 6종이 모두 0 → **없을 가능성이 높음**. 다만 내부 기능 이름이 틀렸을 수 있어 확정은 MathWorks 계정의 설치 관리자 목록으로 한다 ❓ |
+| Simulink Check, Simulink Coverage, Simulink Test | ✔ **설치 완료** (2026-10-30, `ver`로 확인, 26.2) |
+| Simulink Design Verifier | ✔ 라이선스는 있음(`license('test', …)` = 1), 아직 미설치 |
+| Polyspace Bug Finder / Code Prover | ✔ 설치 안 됨. 라이선스 확인 이름 6종이 모두 0이었고, 설치 관리자에서도 설치하지 못했다 → **이 라이선스로는 쓸 수 없는 것으로 판단** |
 | `NUCLEO-F446RE` 하드웨어 보드 | ✔ **목록에 없음**. `Nucleo F401RE`, `F411RE`, `F746ZG` 등은 있음 |
 | `STM32F4xx Based` 일반 보드 | ✔ 목록에 있음 → F446RE는 이 항목 + STM32CubeMX 설정으로 접근 |
 | `mode_chart.slx` 현재 설정 | ✔ 솔버 Variable-step, 시스템 타깃 `grt.tlc`, 하드웨어 보드 None → **코드 생성 전에 바꿔야 함** |
 
 의미:
 
-- **코드 생성(Embedded Coder)은 가능하다.** MISRA C 점검(Simulink Check의 Modeling Standards)은 라이선스가 있으니 **설치만 하면 된다**. Polyspace는 없을 가능성이 높다. 자세한 것은 7장.
+- **코드 생성(Embedded Coder)은 가능하다.** MISRA C 모델링 표준 점검(Simulink Check)도 설치돼서 쓸 수 있다. Polyspace는 쓸 수 없으므로 C 코드 자체의 MISRA 검사는 다른 방법이 필요하다. 자세한 것은 7장.
 - F446RE 전용 보드는 없으므로 **CAN 블록, PWM 블록이 이 보드에서 도는지**는 아직 모른다. CLAUDE.md "남은 확인 1번"의 이어지는 확인이다. 안 되면 아래 구조가 그대로 대안이 된다 (HAL 코드는 CubeMX가 만들고, Simulink는 알고리즘만 생성).
 
 ## 2. 전체 구조: 파일이 어떻게 이어지는가
@@ -202,7 +203,9 @@ otmc_ctrl_types.h, _private.h, rtwtypes.h
 - **`Safe_Stop → Run [~fault]`가 즉시 복귀하면 스톨 보호가 떨게 될 수 있다.** (추천안은 4-1) 스톨 감지는 "듀티는 높은데 속도 0"인데, PWM을 끊으면 듀티가 0이 되어 스톨 조건이 풀린다. 그러면 곧바로 `Run`으로 돌아가 다시 구동하고 다시 스톨 → 반복(채터링)한다. 복귀에 **일정 대기 시간, 재시도 횟수 제한, 수동 리셋** 같은 조건을 둘지 설계 단계에서 정해야 한다. (참조 모델의 Safe_Stop 처리와 `docs/OTMC_architecture_stateflow.drawio`의 복귀 조건을 같이 확인하면 좋다.)
 - 현재 3상태 차트는 시작점으로 적절하다. 코드 생성 관점의 문제는 상태 구조가 아니라 **위 표의 설정과 데이터형**이다.
 
-### 4-1. Safe_Stop 복귀 방식 추천안 (제안, 확정 아님)
+### 4-1. Safe_Stop 복귀 방식 (2026-10-30 잠정 채택, 수치는 모두 TBD)
+
+근호 님이 2026-10-30에 아래 추천안으로 일단 진행하기로 했다. 수치는 실물 스톨 시험 후 확정한다.
 
 **문제.** 스톨 감지는 "듀티는 높은데 속도 0"이다. 감지되면 PWM을 끊는데, 그러면 듀티가 0이 되어 스톨 조건이 풀린다. 복귀 조건이 `[~fault]`뿐이면 곧바로 `Run`으로 돌아가 다시 구동하고 다시 스톨이 걸린다. 모터와 드라이버가 정지 전류(모터당 2.8 A, TB6612FNG 채널 평균 정격 1.2 A)에 반복해서 노출된다.
 
@@ -229,7 +232,13 @@ Safe_Stop --after(T_RETRY_WAIT, sec) & retry_cnt < N_RETRY_MAX--> Run   (retry_c
 Safe_Stop --after(T_RETRY_WAIT, sec) & retry_cnt >= N_RETRY_MAX--> Fault_Latched
 Run에서 T_OK_RESET 동안 스톨 없이 유지 --> retry_cnt = 0
 Fault_Latched --[reset_cmd & ~stall]--> Init
+Run --[comm_fault]--> Comm_Stop (하위 상태 Lost, Recovering)
+  Lost --[~comm_fault]--> Recovering
+  Recovering --[comm_fault]--> Lost
+  Recovering --after(T_STABLE, sec)--> Run
 ```
+
+두 폴트가 동시에 오면 스톨을 먼저 처리한다(참조 모델도 스톨 우선).
 
 **대기 시간의 계산 근거.** 스톨 중 전류를 2.8 A, 드라이버의 연속 정격을 1.2 A로 보면, 스톨 시간 비율이 `1.2 / 2.8 ≈ 0.43` 이하여야 평균 전류가 정격 이내다. 스톨 판정 시간 `T_STALL`, 대기 시간 `T_RETRY_WAIT`일 때 `T_STALL / (T_STALL + T_RETRY_WAIT) ≤ 0.43`이므로 **`T_RETRY_WAIT ≥ 1.33 × T_STALL`** 이다. (평균 전류만 본 거친 계산이며 열 용량은 반영하지 않았다.)
 
@@ -273,11 +282,11 @@ C:\OTMC_Project\
 | 방법 | 가능 여부 | 비고 |
 | --- | --- | --- |
 | Embedded Coder의 MISRA C 목표 + Code Generation Advisor | ✔ 가능 (Embedded Coder 설치됨) | 설정을 점검해 줄 뿐 코드를 증명하지는 않는다 |
-| Model Advisor의 MISRA 모델링 표준 점검 | ✔ **라이선스 있음, 설치 필요** (Simulink Check) | 모델 설정, 모델링 규칙 위주. C 코드 전체를 분석하지는 않는다 |
-| Polyspace Bug Finder (MISRA 점검) | ❓ 라이선스 없을 가능성 높음, 미설치 | MathWorks 계정의 설치 관리자 목록에 있는지로 확정 |
+| Model Advisor의 MISRA 모델링 표준 점검 | ✔ **설치됨** (Simulink Check) | 모델 설정, 모델링 규칙 위주. C 코드 전체를 분석하지는 않는다 |
+| Polyspace Bug Finder (MISRA 점검) | ✘ 쓸 수 없음 (설치 불가) | 대체: 아래 외부 정적 분석 |
 | 외부 정적 분석(예: cppcheck의 MISRA 애드온) | 가능성 있음 ❓ | 규칙 문구 파일을 직접 준비해야 하고 규칙 일부만 검사한다 |
 
-**자동 검사 도구 없이는 "MISRA 만족"이라고 말하면 안 된다.** 포트폴리오에는 "MISRA C 목표 설정으로 생성, 검사는 ○○로 수행, 남은 위반은 편차 기록" 식으로 사실대로 쓴다.
+**C 코드를 직접 분석하는 도구(Polyspace 등) 없이는 "MISRA 만족"이라고 말하면 안 된다.** Simulink Check는 모델과 코드 생성 설정을 점검한다. 포트폴리오에는 "MISRA C 목표 설정으로 생성, 검사는 ○○로 수행, 남은 위반은 편차 기록" 식으로 사실대로 쓴다.
 
 ## 8. 자주 막히는 곳
 
