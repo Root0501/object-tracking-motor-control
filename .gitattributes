@@ -1,0 +1,29 @@
+# 텍스트 파일 줄바꿈 자동 정규화
+* text=auto
+
+# MATLAB/Simulink 바이너리 (자동 병합 시 파일 손상 방지, 모델 병합은 MathWorks 도구 사용)
+*.slx    binary
+*.mdl    binary
+*.sldd   binary
+*.slxp   binary
+*.sltx   binary
+*.slreqx binary
+*.slmx   binary
+*.mldatx binary
+*.mlx    binary
+*.mlapp  binary
+*.mlproj binary
+*.mat    binary
+*.fig    binary
+*.p      binary
+*.sfx    binary
+*.mexw64 binary
+
+# 기타 바이너리
+*.pdf  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.xlsx binary
+*.docx binary
+*.zip  binary

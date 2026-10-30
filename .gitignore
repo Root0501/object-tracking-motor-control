@@ -1,0 +1,30 @@
+# ---- 별도 저장소 (GitHub 통합용, 자체 .git 보유)
+object-tracking-motor-control/
+
+# ---- 빌드·캐시 산출물 (프로젝트 설정으로 work/ 에 모임)
+work/
+*.slxc
+*.autosave
+*.asv
+*.slx.r20*
+*.mdl.r20*
+*.mex*
+slprj/
+*_ert_rtw/
+*_grt_rtw/
+
+# ---- CubeMX 생성 HAL/CMSIS (.ioc로 재생성)
+cubemx/**/Drivers/
+
+# ---- 타사 데이터시트 (저작권, 용량)
+datasheets/
+
+# ---- OS·편집기
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# ---- 옵시디언 개인 설정 (노트 자체는 추적)
+study-notes/.obsidian/

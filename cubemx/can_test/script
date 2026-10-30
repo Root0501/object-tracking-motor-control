@@ -1,0 +1,7 @@
+config load "C:\OTMC_Project\cubemx\can_test\can_test.ioc"
+project setCustomFWPath "C:\Users\kimgeunho\STM32Cube\Repository\STM32Cube_FW_F4_V1.28.3"
+
+config save "C:\OTMC_Project\cubemx\can_test\can_test.ioc"
+project generate 
+
+exit wait

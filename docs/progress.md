@@ -1,0 +1,42 @@
+# 진행 상황과 다음 시작 순서
+
+마지막 갱신: 2026-10-29 (하루 작업을 마칠 때마다 갱신한다)
+
+## 지금까지 한 것
+
+- **프로젝트 구조:** `otmc.prj` (MATLAB 프로젝트), `models/`, `scripts/`, `data/`, `docs/`, `study-notes/`, `portfolio/`, `work/`(빌드 산출물, git 제외)
+- **참조 모델 (정답 참고용, 막혔을 때만):** `models/reference/ref_otmc_ctrl.slx`, `ref_otmc_sim.slx` (Stateflow 모드 로직 + 시나리오 시험 22개 통과)
+- **직접 만든 속도 루프:** `models/motor_pid.slx`
+  - 구성: `Step 2개 → Add → Sum(+,−) → PID(z) → Discrete Transfer Fcn(가상 모터) → Scope`, 피드백 연결됨
+  - 가상 모터: K = 1.6 RPM/%, τ = 0.2 s (임시값, 실물 측정 전)
+  - **채택:** PID P = 5, I = 20, D = 0, 안티와인드업 = 고정(clamping), 출력 한계 0~100
+  - 측정(SDI 커서): 상승 시간 약 0.17 s, ±5% 정착 시간 약 0.35 s, 오버슈트 0%
+- **기록:** `portfolio/01-motor-speed-loop.md`, `portfolio/02-pid-gain-tuning.md`, `study-notes/` 노트 8개
+
+## 아직 안 한 것 / 주의
+
+- **첫 커밋이 없다.** `git log`가 비어 있다.
+- `models/motor_pid.slx`가 MATLAB 프로젝트에 등록돼 있지 않다 (git에서 `??` 상태). `.autosave`가 있어서 저장되지 않은 변경이 있을 수 있다.
+- `study-notes/`, `portfolio/`, `docs/`, `scripts/`는 MATLAB 프로젝트 밖이라 MATLAB Source Control에는 안 보일 수 있다.
+- 선택 사항: 채택 이득(P=5, I=20)으로 와인드업 비교를 다시 해 보기 (01의 비교는 P=1, I=1 기준)
+
+## 내일 시작 순서
+
+1. **MATLAB을 켠다.** `C:\OTMC_Project\otmc.prj`를 더블클릭해서 프로젝트를 연다. (경로와 캐시 설정이 자동으로 적용된다)
+2. **`motor_pid.slx`를 연다.** 한 번 실행해서 Scope가 100으로 수렴하는지, 저장 표시(`*`)가 없는지 확인한다. 있으면 `Ctrl+S`.
+3. **첫 커밋을 한다.** 먼저 `motor_pid.slx`를 프로젝트에 추가한다 (Project 창에서 파일을 우클릭 → 프로젝트에 추가). 그다음 MATLAB 프로젝트의 Source Control(Git)로 커밋한다. 프로젝트 밖 폴더(`study-notes/`, `portfolio/`, `docs/`, `scripts/`)는 일반 git으로 같이 추가한다.
+4. **Claude Code를 `C:\OTMC_Project` 폴더에서 열고 "왔어요"라고 말한다.** (이 파일을 읽고 시작 순서를 알려 준다)
+5. (선택) 옵시디언을 켜고 `study-notes` 폴더를 볼트로 연다.
+
+## 오늘의 본 작업: Stateflow 첫 차트
+
+- 순서는 [`study-notes/stateflow-first-chart.md`](../study-notes/stateflow-first-chart.md)를 따른다.
+- 먼저 `models/mode_chart.slx`를 새로 만들어 `Init → Run → Safe_Stop` 3상태만 만든다.
+- 다음에 [`docs/OTMC_architecture_stateflow.drawio`](OTMC_architecture_stateflow.drawio)를 보면서 User, Speed(Normal/Over), 복귀 조건을 늘린다.
+- 끝나면 차트의 `target_rpm`을 `motor_pid.slx`의 목표 입력에 연결한다.
+
+## 그 뒤에 할 일 (참고)
+
+- 스톨 감지(듀티는 높은데 속도가 0이 일정 시간), 속도 단위 변환(Vref 30/60/90/120 → 목표 RPM)
+- 실물이 오면: PWM 50% 계단 시험으로 K, τ, 데드존을 측정하고 이득을 다시 맞춘다 (`study-notes/motor-plant-model.md`)
+- 남은 확인 사항은 `CLAUDE.md`의 "남은 확인" 참고 (F446RE CAN 블록 지원 등)
