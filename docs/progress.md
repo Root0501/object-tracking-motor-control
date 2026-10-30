@@ -15,9 +15,9 @@
 
 ## 아직 안 한 것 / 주의
 
-- **첫 커밋이 없다.** `git log`가 비어 있다.
-- `models/motor_pid.slx`가 MATLAB 프로젝트에 등록돼 있지 않다 (git에서 `??` 상태). `.autosave`가 있어서 저장되지 않은 변경이 있을 수 있다.
-- `study-notes/`, `portfolio/`, `docs/`, `scripts/`는 MATLAB 프로젝트 밖이라 MATLAB Source Control에는 안 보일 수 있다.
+- 첫 커밋은 했다 (2026-10-30, 터미널 `git add -A` 후 커밋). 저장소는 일반 Git이라 MATLAB 프로젝트에서 이어서 커밋해도 된다.
+- `models/motor_pid.slx`는 git에는 들어갔지만 **MATLAB 프로젝트에는 아직 미등록**이다. 프로젝트 창에서 추가한 뒤 커밋을 한 번 더 한다.
+- `study-notes/`, `portfolio/`, `docs/`, `scripts/`는 MATLAB 프로젝트 밖이라 MATLAB Source Control에는 안 보인다. 이 폴더는 터미널의 `git add`로 커밋한다.
 - 선택 사항: 채택 이득(P=5, I=20)으로 와인드업 비교를 다시 해 보기 (01의 비교는 P=1, I=1 기준)
 
 ## 내일 시작 순서
