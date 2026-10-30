@@ -16,7 +16,7 @@
 ## 아직 안 한 것 / 주의
 
 - 첫 커밋은 했다 (2026-10-30, 터미널 `git add -A` 후 커밋). 저장소는 일반 Git이라 MATLAB 프로젝트에서 이어서 커밋해도 된다.
-- `models/motor_pid.slx`는 git에는 들어갔지만 **MATLAB 프로젝트에는 아직 미등록**이다. 프로젝트 창에서 추가한 뒤 커밋을 한 번 더 한다.
+- `models/motor_pid.slx`는 MATLAB 프로젝트에 등록하고 MATLAB 커밋 버튼으로 두 번째 커밋까지 했다 (2026-10-30).
 - `study-notes/`, `portfolio/`, `docs/`, `scripts/`는 MATLAB 프로젝트 밖이라 MATLAB Source Control에는 안 보인다. 이 폴더는 터미널의 `git add`로 커밋한다.
 - 선택 사항: 채택 이득(P=5, I=20)으로 와인드업 비교를 다시 해 보기 (01의 비교는 P=1, I=1 기준)
 
@@ -36,6 +36,8 @@
 - 끝나면 차트의 `target_rpm`을 `motor_pid.slx`의 목표 입력에 연결한다.
 
 ## 그 뒤에 할 일 (참고)
+
+- 코드 생성·RTOS·MISRA 절차: [`codegen-rtos-misra.md`](codegen-rtos-misra.md). 먼저 `mode_chart` 저장 후 점검, 솔버를 고정 스텝으로 바꾸고 `double`을 `single`로 바꿀 계획.
 
 - 스톨 감지(듀티는 높은데 속도가 0이 일정 시간), 속도 단위 변환(Vref 30/60/90/120 → 목표 RPM)
 - 실물이 오면: PWM 50% 계단 시험으로 K, τ, 데드존을 측정하고 이득을 다시 맞춘다 (`study-notes/motor-plant-model.md`)
