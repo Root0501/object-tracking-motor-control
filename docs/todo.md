@@ -12,8 +12,11 @@
 - [x] 입력 `fault`를 `comm_fault`로 이름 변경 (2026-11-02 완료. 모델의 `Step1` 같은 블록 이름은 그대로)
 - [x] `Fault_Latched`, `Comm_Stop`(`Lost`/`Recovering`) 상태와 전이 만들기 → [codegen 4-1](codegen-rtos-misra.md). 2026-11-02 잘못 그린 전이 2개를 고쳐서 저장본의 전이 11개가 설계와 일치함을 확인
 - [x] 수정 전 화면(`portfolio/images/24-…`)과 원인·해결을 포트폴리오 03 "문제와 해결"에 추가 (2026-11-02)
-- [ ] **오늘의 다음 작업:** 근호 님 모델에서 직접 `stall` 펄스 시험(3번 복귀, 4번째에 래치) → 포트폴리오 03 핵심 사진. Claude가 복사본으로 같은 시나리오를 돌려 타이밍을 확인함 ([전이-라벨과-약어](../study-notes/Stateflow/전이-라벨과-약어.md) 시간표)
+- [x] `stall` 펄스 1차 시험 (2026-11-02): 3번 복귀는 확인. 4번째 래치는 시험 입력(위상 지연 0, 리셋 1 s) 때문에 안 보임 → 포트폴리오 03에 기록
+- [x] `stall` 펄스 2차 시험 (2026-11-02, 위상 지연 0, 리셋 13 s): 3번 복귀, 4번째(11.2 s)에 `Fault_Latched`, 13 s 리셋 후 복귀 확인. 포트폴리오 03에 사진 28~29
+- [x] `stall` 펄스 3차 시험 (위상 지연 3, 리셋 13 s): 계획한 타이밍 그대로. 저장본(18:59)에 위상 지연 3, `Step2` 13, `Step1` 최종값 0 확인. 사진 30~31 (31은 `Pulse Generator` 설정 화면)
 - [ ] `Pulse Generator`로 `comm_fault`를 한 번만 켜서 `Run → Comm_Stop → Run` 복귀 확인 (복사본에서는 16 s에 켜 17.5 s에 복귀 확인)
+- [ ] 모델의 `Fault_Latched → Init` 라벨을 `[hasChangedTo(reset_cmd, 1) && ~stall]`로 바꾸고 시험: (a) 현재 설정(위상 지연 3, `Step2` 13 s)은 래치 11.4~13.0 s 그대로, (b) `Step2` 스텝 시간을 1로 하면 래치가 끝까지 유지됨. 적용 전후 사진을 포트폴리오 03에, 노트 [전이-라벨과-약어](../study-notes/Stateflow/전이-라벨과-약어.md)의 라벨 표도 같이 고칠 것
 - [ ] 긴 전이 라벨 정리: 줄 바꿈 또는 이름 축약 (선택), 전이 모양 정리(상태 정렬, 연결점)
 - [ ] `Safe_Stop`에서 `pwm_enable = 0` 출력과 PID 초기화 추가 검토 (목표 0은 PWM 차단이 아니다) → [entry 노트](../study-notes/Stateflow/entry-상태-액션.md)
 
@@ -35,7 +38,7 @@
 - [ ] 블루투스 명령 형식, 명령 끊김 타임아웃(실제 통신 지연 측정 후)
 - [ ] 스톨 복귀 파라미터 확정: `T_STALL`(0.5 s 가정), `T_RETRY_WAIT`(2 s), `N_RETRY_MAX`(3), `T_OK_RESET`(10 s), `T_STABLE`(0.5 s). 모두 제안값
 - [ ] 수동 리셋 입력: Nucleo 사용자 버튼 B1 vs 블루투스 명령
-
+- [x] `reset_cmd`를 레벨(켜진 동안 참)로 둘지, 상승 에지(한 번 누름)로 처리할지 결정 → **A: 상승 에지로 결정 (2026-11-02)**. 레벨이면 입력이 1에 붙을 때 래치가 무력화됨 → [포트폴리오 03](../portfolio/03-stateflow-mode-chart.md) 스톨 시험 1차. 복사본에서 `[hasChangedTo(reset_cmd, 1) && ~stall]`로 바꿔 보니 입력이 1에 붙어도 래치 유지, 13 s 정상 리셋은 그대로 동작함. 설명은 [레벨-입력과-에지-입력](../study-notes/안전/레벨-입력과-에지-입력.md).
 ## 4. 확인해야 할 것
 
 - [ ] **F446RE에서 STM32 Blockset의 PWM, Encoder, CAN 블록이 빌드되는지** (`NUCLEO-F446RE`는 보드 목록에 없음, `STM32F4xx Based`는 있음) → [codegen 1장](codegen-rtos-misra.md), [CLAUDE.md 남은 확인 1](../CLAUDE.md)

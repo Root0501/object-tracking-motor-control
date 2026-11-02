@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | 01 | [모터 속도 루프 (PID + 안티와인드업)](01-motor-speed-loop.md) | 가상 모터로 동작 확인, 안티와인드업 3방식 비교 완료 |
 | 02 | [PID 이득 튜닝 (P × I 격자 시험)](02-pid-gain-tuning.md) | 20회 시험 완료, P=5·I=20 채택 (가상 모터 기준) |
-| 03 | [Stateflow 모드 차트 (Init → Run → Safe_Stop)](03-stateflow-mode-chart.md) | 첫 3상태 차트 동작 확인, 스톨 복귀 로직은 설계만 (구현 전) |
+| 03 | [Stateflow 모드 차트 (스톨 복귀, 통신 두절)](03-stateflow-mode-chart.md) | 7상태·11전이 구현, 스톨 시험으로 3번 복귀와 4번째 래치 확인 |
 
 ## 한 항목에 남길 것 (체크리스트)
 
