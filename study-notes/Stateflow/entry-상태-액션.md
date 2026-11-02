@@ -6,7 +6,7 @@ tags: [stateflow, simulink, state-machine, concept]
 
 # Stateflow 상태 액션 `entry:`
 
-상태 사각형 안에 쓰는 `entry: target_rpm = 100;` 한 줄이 무슨 뜻인지 정리한다. 차트를 만드는 순서는 [[stateflow-first-chart]]에 있다.
+상태 사각형 안에 쓰는 `entry: target_rpm = 100;` 한 줄이 무슨 뜻인지 정리한다. 차트를 만드는 순서는 [[첫-차트-만들기]]에 있다.
 
 ## 한 줄 뜻
 
@@ -42,7 +42,7 @@ tags: [stateflow, simulink, state-machine, concept]
 
 ## 그 값이 시스템에 미치는 영향
 
-`target_rpm`은 **속도 PID의 목표값(설정값)** 이 된다 ([[pid-feedback-loop-simulink]]에서 만든 `Step`이 있던 자리).
+`target_rpm`은 **속도 PID의 목표값(설정값)** 이 된다 ([[PID-피드백-루프-만들기]]에서 만든 `Step`이 있던 자리).
 
 ```
 target_rpm ─► Sum(+) ─► PID ─► PWM% ─► 모터 ─► 엔코더 RPM ─┐
@@ -78,7 +78,7 @@ target_rpm ─► Sum(+) ─► PID ─► PWM% ─► 모터 ─► 엔코더 R
 ### 주의: 목표 0은 "PWM 차단"이 아니다
 
 - 목표를 0으로 줘도 **PID가 계속 돈다.** 적분기에 값이 남아 있으면 `Run`으로 돌아갈 때 그 값에서 다시 출발한다.
-- 스톨 보호의 확정 사항은 **"PWM 차단"** 이다. 지금 차트는 `target_rpm`만 내보내므로 차단 신호가 없다. 나중에 `Safe_Stop`에서 `pwm_enable = 0` 같은 출력을 추가하고 PID를 초기화(reset)하는 것이 필요하다. (설계 제안이며 확정 아님. [[motor-stall-and-recovery]])
+- 스톨 보호의 확정 사항은 **"PWM 차단"** 이다. 지금 차트는 `target_rpm`만 내보내므로 차단 신호가 없다. 나중에 `Safe_Stop`에서 `pwm_enable = 0` 같은 출력을 추가하고 PID를 초기화(reset)하는 것이 필요하다. (설계 제안이며 확정 아님. [[모터-스톨과-복귀]])
 
 ## 상태 액션의 종류
 
@@ -100,8 +100,8 @@ target_rpm ─► Sum(+) ─► PID ─► PWM% ─► 모터 ─► 엔코더 R
 
 ## 생성 코드에서는
 
-Embedded Coder가 `otmc_ctrl.c`의 `step` 함수 안에 상태 변수(현재 상태)를 `switch`로 분기하는 코드를 만들고, `entry`는 상태가 바뀐 순간에 실행되는 대입문으로 나온다. 모델 설정이 정리된 뒤에는 생성 보고서(`html/`)에서 Stateflow 줄이 어느 C 줄이 되었는지 추적할 수 있다. ([`docs/codegen-rtos-misra.md`](../docs/codegen-rtos-misra.md))
+Embedded Coder가 `otmc_ctrl.c`의 `step` 함수 안에 상태 변수(현재 상태)를 `switch`로 분기하는 코드를 만들고, `entry`는 상태가 바뀐 순간에 실행되는 대입문으로 나온다. 모델 설정이 정리된 뒤에는 생성 보고서(`html/`)에서 Stateflow 줄이 어느 C 줄이 되었는지 추적할 수 있다. ([`docs/codegen-rtos-misra.md`](../../docs/codegen-rtos-misra.md))
 
 ## 관련
 
-- [[stateflow-first-chart]]
+- [[첫-차트-만들기]]

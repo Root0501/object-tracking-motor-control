@@ -51,5 +51,5 @@ Step ──► [Sum + −] ──► PID(z) ──► Discrete Transfer Fcn(모�
 
 ## 관련
 
-- [[motor-plant-model]]
-- [[anti-windup]]
+- [[모터-플랜트-모델]]
+- [[안티와인드업]]

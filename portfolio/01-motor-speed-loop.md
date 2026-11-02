@@ -2,7 +2,7 @@
 
 - 날짜: 2026-10-29
 - 모델: `models/motor_pid.slx`
-- 관련 노트: [안티와인드업](../study-notes/anti-windup.md), [모터 플랜트 모델](../study-notes/motor-plant-model.md), [피드백 루프 만들기](../study-notes/pid-feedback-loop-simulink.md)
+- 관련 노트: [안티와인드업](../study-notes/제어/안티와인드업.md), [모터 플랜트 모델](../study-notes/제어/모터-플랜트-모델.md), [피드백 루프 만들기](../study-notes/제어/PID-피드백-루프-만들기.md)
 
 ## 목표
 

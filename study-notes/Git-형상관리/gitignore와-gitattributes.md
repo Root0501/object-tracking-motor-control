@@ -38,4 +38,4 @@ git이 **추적하지 않을 파일과 폴더**를 적어 두는 목록이다. �
 
 ## 관련
 
-- [[simulink-data-dictionary]]: `.sldd`도 바이너리라 `.gitattributes`에 등록
+- [[데이터-사전-sldd]]: `.sldd`도 바이너리라 `.gitattributes`에 등록

@@ -47,5 +47,5 @@
 
 - **전체 목록은 [`todo.md`](todo.md)에 모아 두었다.** 새로 생기는 항목은 거기에 추가한다.
 - 코드 생성 전 변경(고정 스텝, `double` → `single`, 상수를 `Parameter`로 등)은 [`codegen-rtos-misra.md`](codegen-rtos-misra.md)와 `todo.md` 2구역 참고
-- 실물이 오면: PWM 50% 계단 시험으로 K, τ, 데드존을 측정하고 이득을 다시 맞춘다 (`study-notes/motor-plant-model.md`)
+- 실물이 오면: PWM 50% 계단 시험으로 K, τ, 데드존을 측정하고 이득을 다시 맞춘다 (`study-notes/제어/모터-플랜트-모델.md`)
 - 남은 확인 사항은 `CLAUDE.md`의 "남은 확인" 참고 (F446RE CAN 블록 지원 등)

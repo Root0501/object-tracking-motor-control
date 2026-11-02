@@ -304,4 +304,4 @@ C:\OTMC_Project\
 4. STM32 Microcontroller Blockset 자체에 FreeRTOS 지원 기능이 이 보드(일반 `F4xx Based`)에서 쓸 수 있는지. 위 구조는 이것과 무관하게 동작한다.
 5. SIL/PIL 사용 가능 범위.
 
-관련: [진행 상황](progress.md), [설계서](plan.md), [`study-notes/stateflow-first-chart.md`](../study-notes/stateflow-first-chart.md)
+관련: [진행 상황](progress.md), [설계서](plan.md), [`study-notes/Stateflow/첫-차트-만들기.md`](../study-notes/Stateflow/첫-차트-만들기.md)
