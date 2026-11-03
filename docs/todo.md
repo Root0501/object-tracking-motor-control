@@ -17,7 +17,7 @@
 - [x] `stall` 펄스 3차 시험 (위상 지연 3, 리셋 13 s): 계획한 타이밍 그대로. 저장본(18:59)에 위상 지연 3, `Step2` 13, `Step1` 최종값 0 확인. 사진 30~31 (31은 `Pulse Generator` 설정 화면)
 - [x] (대체됨, 2026-11-03) `comm_fault` 펄스로 `Run → Comm_Stop → Run` 시험: `Comm_Stop`이 `BT_Lost`(`Hold`/`Decel`)로 재설계되므로, 재설계 후 `bt_fault` 펄스 시험(Hold 중 복구, Decel 중 복구)으로 한다 ([drive-control-design](drive-control-design.md) 8장)
 - [x] (2026-11-03 완료, 포트폴리오 03에 사진 32~33, 노트의 라벨 표도 갱신) 모델의 `Fault_Latched → Init` 라벨을 `[hasChangedTo(reset_cmd, 1) && ~stall]`로 바꾸고 시험: (a) 현재 설정(위상 지연 3, `Step2` 13 s)은 래치 11.4~13.0 s 그대로, (b) `Step2` 스텝 시간을 1로 하면 래치가 끝까지 유지됨. 적용 전후 사진을 포트폴리오 03에, 노트 [전이-라벨과-약어](../study-notes/Stateflow/전이-라벨과-약어.md)의 라벨 표도 같이 고칠 것
-- [ ] **차트 재설계** ([drive-control-design](drive-control-design.md) 4장): `Run` → `Drive`, `Comm_Stop` → `BT_Lost`(입력 `comm_fault` → `bt_fault`, 진입 시 `stop_cmd = 1`로 감속 제한이 서서히 정지), `Safe_Stop`에 `pwm_enable = 0`. CAN 두절은 상태가 아니라 `vref_lat` 갱신 중단. (이전 안 "`Comm_Stop`에서 `target_rpm = 0` 삭제"는 이 결정으로 대체됨)
+- [x] **차트 재설계 완료 (2026-11-03):** 저장본의 상태 8개, 전이 14개가 설계와 일치하고, `scripts/check_mode_chart.m`(시나리오 A~E 단언)가 통과함. 포트폴리오 05. 아래는 설계 기록 (단계별 안내 [mode_chart-재설계-단계별](../study-notes/Stateflow/mode_chart-재설계-단계별.md), 새 모델에서 시험 통과: `scripts/check_mode_chart_redesign.m`. 차트 입력은 `init_done`, `bt_fault`, `bt_cmd_zero`, `stall`, `reset_cmd`, 출력은 `stop_cmd`, `pwm_enable`. 설계 [drive-control-design](drive-control-design.md) 5장): `Run` → `Drive`, `Comm_Stop` → `BT_Lost`(입력 `comm_fault` → `bt_fault`, 진입 시 `stop_cmd = 1`로 감속 제한이 서서히 정지), `Safe_Stop`에 `pwm_enable = 0`. CAN 두절은 상태가 아니라 `vref_lat` 갱신 중단. (이전 안 "`Comm_Stop`에서 `target_rpm = 0` 삭제"는 이 결정으로 대체됨)
 - [ ] 목표 계산을 차트 밖 Simulink 블록으로: 입력 `bt_cmd`, `vref`, `hb_ok`, `bt_link_ok` 추가, `vref_lat`(두절 시 유지), `min`(사용자 지령, 상한), Rate Limiter(가속, 감속), 척도 → RPM 변환
 - [x] **정지의 기준 확정 (2026-11-03): 속도 5% 이하.** `DECEL_RATE` = 80 RPM/s = 60 척도/s (직접 측정 1.96 s). 1 RPM 기준(약 107 RPM/s)은 쓰지 않음 → [포트폴리오 04](../portfolio/04-decel-rate-limiter.md)
 - [x] 감속 제한(`Rate Limiter`) 구현 (2026-11-03, 직접 만든 `motor_pid`에서 SDI로 측정: 5% 1.96 s, 1 RPM 2.43 s, 포트폴리오 04. 실물 관성은 아직): `DECEL_RATE` = 120 척도/2 s = 60 척도/s (RPM_MAX 160이면 80 RPM/s). 가상 모터 복사본 시뮬레이션: 목표가 2.0 s에 0, 속도 5% 이하 1.96 s, 1 RPM 이하 2.43 s. "정지"의 기준(5% vs 1 RPM)을 정하고, 실물 관성은 coast-down과 램프 추종 시험으로 확정 → [감속-제한과-관성-측정](../study-notes/제어/감속-제한과-관성-측정.md)
@@ -87,6 +87,6 @@
 
 ## 7. 시험 자동화 (V모델)
 
-- [ ] `mode_chart` 시나리오 단언 스크립트 (`scripts/check_otmc_sim.m` 방식)
+- [x] `mode_chart` 시나리오 단언 스크립트: 근호 님 `mode_chart.slx` 대상 `scripts/check_mode_chart.m`(시나리오 A~E, 그림은 `work/mode_chart_scenarios/`), 같은 설계를 새 모델에 만들어 시험하는 `scripts/check_mode_chart_redesign.m` (2026-11-03). 목표 계산 블록을 연결하면 시나리오를 늘린다
 - [ ] Simulink Coverage로 상태, 전이 커버리지 확인 (설치됨)
 - [ ] Simulink Test로 시험 항목을 요구사항에 연결 (설치됨)

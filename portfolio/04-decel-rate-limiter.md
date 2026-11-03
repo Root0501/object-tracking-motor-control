@@ -97,4 +97,4 @@ Simulation Data Inspector 커서 두 개로 감속 시작(5.00 s) 이후 시각�
 - TB6612FNG에서 PWM 0이 제동인지 자유 회전인지가 정지 시간에 영향을 준다 (데이터시트 진리표 확인 TODO).
 - 가속 한계(160 RPM/s)는 시험용 임시값이다 (`ACCEL_RATE` TBD).
 - 다음: 이 블록을 `min(BT 지령, Vref 상한)` 뒤에 연결하고, `BT_Lost`의 `Hold`(1 s) 뒤 `Decel` 단계에서 지령이 0이 되도록 차트와 합친다.
-- 재현: `models/motor_pid.slx` (git 커밋 TODO, 아직 커밋 전).
+- 재현: `models/motor_pid.slx`, git 커밋 `254f3db`.

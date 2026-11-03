@@ -102,7 +102,7 @@ Drive ──BT 끊김──► Hold (마지막 지령 유지, T_BT_HOLD = 1 s) �
 | `Safe_Stop` | `Safe_Stop` | `pwm_enable = 0` 추가 (스톨은 감속 제한을 거치지 않고 즉시 차단) |
 | `Fault_Latched` | `Fault_Latched` | 그대로 (`hasChangedTo(reset_cmd, 1)`) |
 
-새 입력: `bt_cmd`(사용자 속도 지령), `vref`, `control_state`, `hb_ok`, `bt_link_ok`. 새 출력: `stop_cmd`, `pwm_enable`. 새 상수: 감속 기울기, 가속 기울기. (초기 상한은 기존 `SPEED_MAX` = 120이라 새 상수가 필요 없다.)
+**차트의 최종 입출력 (2026-11-03, 새 모델에서 시험해 검증):** 입력 `init_done`, `bt_fault`(감지 0.3 s가 끝난 끊김 플래그), `bt_cmd_zero`(BT 속도 지령이 0), `stall`, `reset_cmd` (모두 boolean). 출력 `stop_cmd`(감속 제한이 목표를 0으로), `pwm_enable`(false면 PWM 즉시 차단). 상수는 기존 4개에 `T_BT_HOLD` = 1 추가. `bt_cmd`, `vref`, `control_state`, `hb_ok`는 차트가 아니라 **차트 밖의 목표 계산 블록**의 입력이다. (초기 상한은 기존 `SPEED_MAX` = 120이라 새 상수가 필요 없다.) 단계별 고치는 법은 [mode_chart 재설계 단계별](../study-notes/Stateflow/mode_chart-재설계-단계별.md), 검증 스크립트는 `scripts/check_mode_chart_redesign.m`.
 
 ## 6. 파라미터 (모두 TBD)
 
