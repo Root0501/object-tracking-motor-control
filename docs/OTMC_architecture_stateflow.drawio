@@ -297,11 +297,11 @@
         <mxCell id="e_stall" value="[스톨 감지]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#E8590C;strokeWidth=1.5;dashed=1;fontSize=11;fontColor=#C2410C;labelBackgroundColor=#ffffff;exitX=0.147059;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="s_drive" target="s_safe">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="e_back" value="[대기 2 s 경과 · 통신 정상&lt;br&gt;· 재시도 ≤ 3회]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#E8590C;strokeWidth=1.5;dashed=1;fontSize=11;fontColor=#C2410C;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=0;entryY=0.5862;" edge="1" parent="1" source="s_safe" target="s_drive">
+        <mxCell id="e_back" value="[대기 2 s 경과&lt;br&gt;· 통신 정상&lt;br&gt;· 재시도 ≤ 3회]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#E8590C;strokeWidth=1.5;dashed=1;fontSize=11;fontColor=#C2410C;labelBackgroundColor=#ffffff;exitX=0;exitY=0.5;entryX=0;entryY=0.5862;" edge="1" parent="1" source="s_safe" target="s_drive">
           <mxGeometry relative="1" as="geometry">
             <Array as="points">
-              <mxPoint x="340" y="760"/>
-              <mxPoint x="340" y="400"/>
+              <mxPoint x="320" y="760"/>
+              <mxPoint x="320" y="400"/>
             </Array>
           </mxGeometry>
         </mxCell>
@@ -317,13 +317,13 @@
         </mxCell>
 
         <!-- 전이: BT 두절 경로 -->
-        <mxCell id="e_btin" value="[BT 끊김 감지&lt;br&gt;명령 0.3 s 무수신 또는 STATE=Low]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#E8590C;strokeWidth=1.5;dashed=1;fontSize=11;fontColor=#C2410C;labelBackgroundColor=#ffffff;exitX=0.5196;exitY=1;entryX=0.3889;entryY=0;" edge="1" parent="1" source="s_drive" target="s_bt">
+        <mxCell id="e_btin" value="[BT 끊김 감지&lt;br&gt;명령 0.3 s 무수신 또는 STATE=Low]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#E8590C;strokeWidth=1.5;dashed=1;fontSize=11;fontColor=#C2410C;labelBackgroundColor=#ffffff;exitX=0.4608;exitY=1;entryX=0.2222;entryY=0;" edge="1" parent="1" source="s_drive" target="s_bt">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
         <mxCell id="e_btout" value="[재연결: Hold 중이면 즉시,&lt;br&gt;Decel 중이면 속도 지령 0일 때]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#E8590C;strokeWidth=1.5;dashed=1;fontSize=11;fontColor=#C2410C;labelBackgroundColor=#ffffff;exitX=0.8056;exitY=0;entryX=0.6667;entryY=1;" edge="1" parent="1" source="s_bt" target="s_drive">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
-        <mxCell id="e_hd" value="[1 s 경과]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#E8590C;strokeWidth=1.5;dashed=1;fontSize=11;fontColor=#C2410C;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="s_hold" target="s_decel">
+        <mxCell id="e_hd" value="[1 s]" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=classic;strokeColor=#E8590C;strokeWidth=1.5;dashed=1;fontSize=11;fontColor=#C2410C;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="s_hold" target="s_decel">
           <mxGeometry relative="1" as="geometry"/>
         </mxCell>
       </root>

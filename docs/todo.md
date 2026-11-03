@@ -45,7 +45,7 @@
 - [x] `T_HOLD_MAX`(유지 시간 제한) 불필요: 마지막 Vref는 목표가 아니라 상한이라 무기한 유지해도 위험이 작다
 - [x] 표지판이 없을 때의 상한 → 결정 (2026-11-03): Vref를 받기 전에는 상한 없음, **한 번 인식하면 전원이 꺼질 때까지 마지막 Vref 유지**(`control_state = 0`이어도, CAN이 끊겨도). 초기 상한은 `SPEED_MAX`(120), `SAFE_CAP`은 쓰지 않음
 - [ ] 경돈에게 전달: `control_state`의 새 정의(0 = 아직 인식한 적 없음, 1 = Vref 유효, **1 → 0은 보내지 않음**, 와도 STM32는 마지막 Vref 유지). CAN 메시지 정의 맞추기 → [drive-control-design](drive-control-design.md) 7장
-- [x] `docs/OTMC_architecture_stateflow.drawio` **스테이트플로우 페이지**를 새 결정에 맞게 수정 (2026-11-03, Claude): "(제한 해제)" 전이 삭제, `Drive` 묶음, `BT_Lost`(`Hold`/`Decel`), `Fault Latched`, 상한 규칙 메모 추가. 시스템 아키텍처 페이지는 그대로. draw.io에서 열어 배치와 글자 겹침을 한 번 확인할 것
+- [x] `docs/OTMC_architecture_stateflow.drawio` **스테이트플로우 페이지**를 새 결정에 맞게 수정 (2026-11-03, Claude): "(제한 해제)" 전이 삭제, `Drive` 묶음, `BT_Lost`(`Hold`/`Decel`), `Fault Latched`, 상한 규칙 메모 추가. 시스템 아키텍처 페이지는 그대로. 근호 님이 draw.io에서 확인해 배치는 괜찮음(2026-11-03). BT 화살표 라벨 겹침만 미세 조정함
 - [x] BT 두절 2단계 잠정 확정 (2026-11-03): 감지 `T_CMD_TIMEOUT` = **0.3 s** → `Hold` 1 s → `Decel` 2 s. `T_BT_HOLD`(1 s)는 실제 BT 끊김 빈도와 길이를 로그로 본 뒤 조정 → [drive-control-design](drive-control-design.md) 3-1
 - [ ] **폰 앱은 속도 지령을 주기적으로(최소 10 Hz, 제안 20 Hz) 계속 전송**: 0.3 s 무수신으로 끊김을 판단하기 때문. 값이 안 바뀌어도 보낸다. 명령 형식과 앱에 반영
 - [x] 자동 모드(표지판 속도로 스스로 전진)는 이번 범위에서 제외 (2026-11-03)
