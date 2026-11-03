@@ -112,4 +112,4 @@
 - 입력 타입은 연결에 따라 정해진다. 코드 생성 전에 `boolean`으로 명시한다.
 - 시험은 이상적인 시험 신호이다. 실제 BT 끊김 패턴(빈도, 길이)은 실물에서 로그로 확인한다.
 - TODO: 직접 만든 시험 모델에서 BT 두절 시험(A, B)의 Scope 사진을 찍으면 추가한다. 지금의 A~E 그림은 스크립트가 만든 것이다.
-- 재현: `models/mode_chart.slx`, `scripts/check_mode_chart.m`(이 모델), `scripts/check_mode_chart_redesign.m`(같은 설계를 새 모델에 만들어 시험), git 커밋 TODO (아직 커밋 전).
+- 재현: `models/mode_chart.slx`, `scripts/check_mode_chart.m`(이 모델), `scripts/check_mode_chart_redesign.m`(같은 설계를 새 모델에 만들어 시험), git 커밋 `ab9d769`.

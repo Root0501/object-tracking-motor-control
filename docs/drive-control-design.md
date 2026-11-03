@@ -104,6 +104,19 @@ Drive ──BT 끊김──► Hold (마지막 지령 유지, T_BT_HOLD = 1 s) �
 
 **차트의 최종 입출력 (2026-11-03, 새 모델에서 시험해 검증):** 입력 `init_done`, `bt_fault`(감지 0.3 s가 끝난 끊김 플래그), `bt_cmd_zero`(BT 속도 지령이 0), `stall`, `reset_cmd` (모두 boolean). 출력 `stop_cmd`(감속 제한이 목표를 0으로), `pwm_enable`(false면 PWM 즉시 차단). 상수는 기존 4개에 `T_BT_HOLD` = 1 추가. `bt_cmd`, `vref`, `control_state`, `hb_ok`는 차트가 아니라 **차트 밖의 목표 계산 블록**의 입력이다. (초기 상한은 기존 `SPEED_MAX` = 120이라 새 상수가 필요 없다.) 단계별 고치는 법은 [mode_chart 재설계 단계별](../study-notes/Stateflow/mode_chart-재설계-단계별.md), 검증 스크립트는 `scripts/check_mode_chart_redesign.m`.
 
+### 5-1. 목표 계산 블록 `TargetCalc` (기준 구현으로 시험 통과, 2026-11-03)
+
+입력 `bt_cmd`(double, 0~120), `vref`(uint8), `control_state`(uint8), `hb_ok`(boolean), `stop_cmd`(boolean) → 출력 `target_rpm`(double).
+
+1. **유효 판정:** `hb_ok && control_state == 1 && 30 <= vref <= 120`일 때만 새 Vref를 받는다 (CAN 값은 믿을 수 없으므로 범위도 검사).
+2. **상한 저장:** 유효하면 `cap = vref`, 아니면 이전 값을 유지(`Unit Delay`, 초기값 120 = 상한 없음).
+3. **지령 선택:** `stop_cmd`가 참이면 0, 아니면 `bt_cmd`.
+4. **상한 적용:** `min(지령, cap)`을 0~120으로 제한.
+5. **가감속 제한:** `Rate Limiter` 상승 +120, 하강 −60 척도/s (하강은 04의 2초 정지, 상승은 임시값).
+6. **척도 → RPM:** `× 160/120` (`RPM_MAX` 임시값 160).
+
+단계별 만드는 법은 [목표 계산 블록 단계별](../study-notes/제어/목표-계산-블록-단계별.md), 검증은 `scripts/check_target_calc.m`(시각별 기대값 17개, `check_target_calc OK`)이다.
+
 ## 6. 파라미터 (모두 TBD)
 
 | 이름 | 제안 | 설명 |
