@@ -15,17 +15,19 @@
 - [x] `stall` 펄스 1차 시험 (2026-11-02): 3번 복귀는 확인. 4번째 래치는 시험 입력(위상 지연 0, 리셋 1 s) 때문에 안 보임 → 포트폴리오 03에 기록
 - [x] `stall` 펄스 2차 시험 (2026-11-02, 위상 지연 0, 리셋 13 s): 3번 복귀, 4번째(11.2 s)에 `Fault_Latched`, 13 s 리셋 후 복귀 확인. 포트폴리오 03에 사진 28~29
 - [x] `stall` 펄스 3차 시험 (위상 지연 3, 리셋 13 s): 계획한 타이밍 그대로. 저장본(18:59)에 위상 지연 3, `Step2` 13, `Step1` 최종값 0 확인. 사진 30~31 (31은 `Pulse Generator` 설정 화면)
-- [ ] `Pulse Generator`로 `comm_fault`를 한 번만 켜서 `Run → Comm_Stop → Run` 복귀 확인 (복사본에서는 16 s에 켜 17.5 s에 복귀 확인)
+- [x] (대체됨, 2026-11-03) `comm_fault` 펄스로 `Run → Comm_Stop → Run` 시험: `Comm_Stop`이 `BT_Lost`(`Hold`/`Decel`)로 재설계되므로, 재설계 후 `bt_fault` 펄스 시험(Hold 중 복구, Decel 중 복구)으로 한다 ([drive-control-design](drive-control-design.md) 8장)
 - [x] (2026-11-03 완료, 포트폴리오 03에 사진 32~33, 노트의 라벨 표도 갱신) 모델의 `Fault_Latched → Init` 라벨을 `[hasChangedTo(reset_cmd, 1) && ~stall]`로 바꾸고 시험: (a) 현재 설정(위상 지연 3, `Step2` 13 s)은 래치 11.4~13.0 s 그대로, (b) `Step2` 스텝 시간을 1로 하면 래치가 끝까지 유지됨. 적용 전후 사진을 포트폴리오 03에, 노트 [전이-라벨과-약어](../study-notes/Stateflow/전이-라벨과-약어.md)의 라벨 표도 같이 고칠 것
 - [ ] **차트 재설계** ([drive-control-design](drive-control-design.md) 4장): `Run` → `Drive`, `Comm_Stop` → `BT_Lost`(입력 `comm_fault` → `bt_fault`, 진입 시 `stop_cmd = 1`로 감속 제한이 서서히 정지), `Safe_Stop`에 `pwm_enable = 0`. CAN 두절은 상태가 아니라 `vref_lat` 갱신 중단. (이전 안 "`Comm_Stop`에서 `target_rpm = 0` 삭제"는 이 결정으로 대체됨)
 - [ ] 목표 계산을 차트 밖 Simulink 블록으로: 입력 `bt_cmd`, `vref`, `hb_ok`, `bt_link_ok` 추가, `vref_lat`(두절 시 유지), `min`(사용자 지령, 상한), Rate Limiter(가속, 감속), 척도 → RPM 변환
-- [ ] 감속 제한(`Rate Limiter`) 구현: `DECEL_RATE` = 120 척도/2 s = 60 척도/s (RPM_MAX 160이면 80 RPM/s). 가상 모터 복사본 시뮬레이션: 목표가 2.0 s에 0, 속도 5% 이하 1.96 s, 1 RPM 이하 2.43 s. "정지"의 기준(5% vs 1 RPM)을 정하고, 실물 관성은 coast-down과 램프 추종 시험으로 확정 → [감속-제한과-관성-측정](../study-notes/제어/감속-제한과-관성-측정.md)
+- [x] **정지의 기준 확정 (2026-11-03): 속도 5% 이하.** `DECEL_RATE` = 80 RPM/s = 60 척도/s (직접 측정 1.96 s). 1 RPM 기준(약 107 RPM/s)은 쓰지 않음 → [포트폴리오 04](../portfolio/04-decel-rate-limiter.md)
+- [x] 감속 제한(`Rate Limiter`) 구현 (2026-11-03, 직접 만든 `motor_pid`에서 SDI로 측정: 5% 1.96 s, 1 RPM 2.43 s, 포트폴리오 04. 실물 관성은 아직): `DECEL_RATE` = 120 척도/2 s = 60 척도/s (RPM_MAX 160이면 80 RPM/s). 가상 모터 복사본 시뮬레이션: 목표가 2.0 s에 0, 속도 5% 이하 1.96 s, 1 RPM 이하 2.43 s. "정지"의 기준(5% vs 1 RPM)을 정하고, 실물 관성은 coast-down과 램프 추종 시험으로 확정 → [감속-제한과-관성-측정](../study-notes/제어/감속-제한과-관성-측정.md)
+- [x] `Rate Limiter` 1차 시도 (2026-11-03, 해결됨, 포트폴리오 04에 기록): 블록 기본값(Rising +1, Falling −1)이라 속도가 1 RPM/s로만 올라감 → 사진 `portfolio/images/34-…` (고치기 전 화면). 설정을 Rising 160, Falling −80, `Step` 최종값 160과 −160, 정지 시간 12로 바꿔 재시험하고, 결과를 포트폴리오 04 후보로 기록. **2차 (2026-11-03):** 설정(Rising 160, Falling −80, `Step` 160, `Step1` −160)은 사진 35로 확인, 상승은 1 s → 약 2.2 s에 160 도달로 정상. 정지 시간이 6 s라 감속이 중간에 잘림 → 12 s로 다시 돌려 SDI 커서로 5%, 1 RPM 이하 시각 측정
 - [ ] 긴 전이 라벨 정리: 줄 바꿈 또는 이름 축약 (선택), 전이 모양 정리(상태 정렬, 연결점)
 - [ ] `Safe_Stop`에서 `pwm_enable = 0` 출력과 PID 초기화 추가 검토 (목표 0은 PWM 차단이 아니다) → [entry 노트](../study-notes/Stateflow/entry-상태-액션.md)
 
 ## 2. 코드 생성 전에 반드시 바꿀 것
 
-- [ ] 데이터 타입 명시: `init_done`, `fault`, `stall`, `reset_cmd`는 `boolean`, `target_rpm`은 `single`
+- [ ] 데이터 타입 명시: `init_done`, `comm_fault`(재설계 후 `bt_fault`), `stall`, `reset_cmd`는 `boolean`, `target_rpm`은 `single`
 - [ ] `double` → `single` 통일: `motor_pid.slx`, 차트, 참조 모델 → [codegen 3장](codegen-rtos-misra.md)
 - [ ] 상수 4개(`T_RETRY_WAIT` 등)를 데이터 사전 `otmc.sldd`의 `Parameter`로 이동할지 결정
 - [ ] `Run`의 `target_rpm = 100`을 확정된 식 `Vref/120 × RPM_MAX`로 교체
@@ -37,7 +39,7 @@
 ## 3. 설계 결정 대기 ("나중에 정할 것")
 
 - [ ] `RPM_MAX`: 무부하 160이 아니라 부하 상태 실측으로 확정 → [CLAUDE.md](../CLAUDE.md)
-- [ ] 자동/수동 모드 전환 방법, 수동 모드에서 인식 제한속도를 상한으로 쓸지
+- [x] 자동/수동 모드 전환 방법, 수동 모드에서 인식 제한속도를 상한으로 쓸지 → 결정 (2026-11-03): 자동 모드는 이번 범위에서 제외, 제한속도는 상한으로 사용
 - [ ] 블루투스 명령 형식, 명령 끊김 타임아웃(실제 통신 지연 측정 후). 속도 지령은 `RPM_MAX`와 무관한 고정 척도 0~120으로 보내는 방향(2026-11-03), 연속 값인지 몇 단계인지 확인 중
 - [ ] 스톨 복귀 파라미터 확정: `T_STALL`(0.5 s 가정), `T_RETRY_WAIT`(2 s), `N_RETRY_MAX`(3), `T_OK_RESET`(10 s), `T_STABLE`(0.5 s). 모두 제안값
 - [ ] 수동 리셋 입력: Nucleo 사용자 버튼 B1 vs 블루투스 명령
