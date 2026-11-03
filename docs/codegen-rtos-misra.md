@@ -221,7 +221,7 @@ otmc_ctrl_types.h, _private.h, rtwtypes.h
 
 | 원인 | 복귀 방식 | 근거 |
 | --- | --- | --- |
-| 통신 두절(CAN 하트비트, BT 끊김) | **재연결 후 `T_STABLE` 동안 정상이면 자동 복귀** | 정지가 이미 안전한 상태이고, 하드웨어 부담이 없다. 자동 복귀가 사용성에 낫다 |
+| 통신 두절(CAN 하트비트, BT 끊김). **2026-11-03: CAN 두절은 상한 유지, BT 두절은 서서히 감속 정지로 변경, 아래 참고** | **재연결 후 `T_STABLE` 동안 정상이면 자동 복귀** | 정지가 이미 안전한 상태이고, 하드웨어 부담이 없다. 자동 복귀가 사용성에 낫다 |
 | 스톨 | **`T_RETRY_WAIT` 대기 → 재시도 → `N_RETRY_MAX`회 초과 시 `Fault_Latched`(수동 리셋 필요)** | 하드웨어(모터, 드라이버)가 위험해지는 고장이라 자동 반복을 허용하면 안 된다 |
 
 **상태 흐름(추가되는 것은 상태 1개).**
@@ -231,7 +231,7 @@ Run --[stall]--> Safe_Stop (PWM 0, 대기)
 Safe_Stop --after(T_RETRY_WAIT, sec) & retry_cnt < N_RETRY_MAX--> Run   (retry_cnt 증가)
 Safe_Stop --after(T_RETRY_WAIT, sec) & retry_cnt >= N_RETRY_MAX--> Fault_Latched
 Run에서 T_OK_RESET 동안 스톨 없이 유지 --> retry_cnt = 0
-Fault_Latched --[reset_cmd & ~stall]--> Init
+Fault_Latched --[hasChangedTo(reset_cmd, 1) & ~stall]--> Init   (상승 에지, 2026-11-03 모델에 적용)
 Run --[comm_fault]--> Comm_Stop (하위 상태 Lost, Recovering)
   Lost --[~comm_fault]--> Recovering
   Recovering --[comm_fault]--> Lost
@@ -251,6 +251,8 @@ Run --[comm_fault]--> Comm_Stop (하위 상태 Lost, Recovering)
 | `N_RETRY_MAX` | 3 회 | 일시적 걸림은 풀리고 반복 스톨은 끝낸다 |
 | `T_OK_RESET` | 10 s | 이 시간 정상 주행하면 재시도 횟수를 0으로 |
 | `T_STABLE` | 0.5 s | 통신 복구 후 안정 확인 시간 |
+
+**2026-11-03 갱신: 주행 방식이 정해져 통신 두절 처리가 바뀌었다 (근호 님 결정).** 폰 블루투스 조종에 라즈베리파이의 속도 상한을 얹는 방식이다. **CAN 두절은 마지막 Vref를 상한으로 유지**하고(모터가 스스로 달리는 것이 아님), **BT 두절은 서서히 감속해 정지**한다. 이 장의 `Comm_Stop`(통신 두절) 표는 BT 두절용 `BT_Lost`로 읽는다. 구조는 [drive-control-design.md](drive-control-design.md)에 있다.
 
 **수동 리셋 입력.** Nucleo-F446RE의 사용자 버튼(B1)이 가장 단순하다. 블루투스 리셋 명령은 명령 형식이 확정된 뒤에 추가한다.
 

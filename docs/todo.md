@@ -16,7 +16,10 @@
 - [x] `stall` 펄스 2차 시험 (2026-11-02, 위상 지연 0, 리셋 13 s): 3번 복귀, 4번째(11.2 s)에 `Fault_Latched`, 13 s 리셋 후 복귀 확인. 포트폴리오 03에 사진 28~29
 - [x] `stall` 펄스 3차 시험 (위상 지연 3, 리셋 13 s): 계획한 타이밍 그대로. 저장본(18:59)에 위상 지연 3, `Step2` 13, `Step1` 최종값 0 확인. 사진 30~31 (31은 `Pulse Generator` 설정 화면)
 - [ ] `Pulse Generator`로 `comm_fault`를 한 번만 켜서 `Run → Comm_Stop → Run` 복귀 확인 (복사본에서는 16 s에 켜 17.5 s에 복귀 확인)
-- [ ] 모델의 `Fault_Latched → Init` 라벨을 `[hasChangedTo(reset_cmd, 1) && ~stall]`로 바꾸고 시험: (a) 현재 설정(위상 지연 3, `Step2` 13 s)은 래치 11.4~13.0 s 그대로, (b) `Step2` 스텝 시간을 1로 하면 래치가 끝까지 유지됨. 적용 전후 사진을 포트폴리오 03에, 노트 [전이-라벨과-약어](../study-notes/Stateflow/전이-라벨과-약어.md)의 라벨 표도 같이 고칠 것
+- [x] (2026-11-03 완료, 포트폴리오 03에 사진 32~33, 노트의 라벨 표도 갱신) 모델의 `Fault_Latched → Init` 라벨을 `[hasChangedTo(reset_cmd, 1) && ~stall]`로 바꾸고 시험: (a) 현재 설정(위상 지연 3, `Step2` 13 s)은 래치 11.4~13.0 s 그대로, (b) `Step2` 스텝 시간을 1로 하면 래치가 끝까지 유지됨. 적용 전후 사진을 포트폴리오 03에, 노트 [전이-라벨과-약어](../study-notes/Stateflow/전이-라벨과-약어.md)의 라벨 표도 같이 고칠 것
+- [ ] **차트 재설계** ([drive-control-design](drive-control-design.md) 4장): `Run` → `Drive`, `Comm_Stop` → `BT_Lost`(입력 `comm_fault` → `bt_fault`, 진입 시 `stop_cmd = 1`로 감속 제한이 서서히 정지), `Safe_Stop`에 `pwm_enable = 0`. CAN 두절은 상태가 아니라 `vref_lat` 갱신 중단. (이전 안 "`Comm_Stop`에서 `target_rpm = 0` 삭제"는 이 결정으로 대체됨)
+- [ ] 목표 계산을 차트 밖 Simulink 블록으로: 입력 `bt_cmd`, `vref`, `hb_ok`, `bt_link_ok` 추가, `vref_lat`(두절 시 유지), `min`(사용자 지령, 상한), Rate Limiter(가속, 감속), 척도 → RPM 변환
+- [ ] 감속 제한(`Rate Limiter`) 구현: `DECEL_RATE` = 120 척도/2 s = 60 척도/s (RPM_MAX 160이면 80 RPM/s). 가상 모터 복사본 시뮬레이션: 목표가 2.0 s에 0, 속도 5% 이하 1.96 s, 1 RPM 이하 2.43 s. "정지"의 기준(5% vs 1 RPM)을 정하고, 실물 관성은 coast-down과 램프 추종 시험으로 확정 → [감속-제한과-관성-측정](../study-notes/제어/감속-제한과-관성-측정.md)
 - [ ] 긴 전이 라벨 정리: 줄 바꿈 또는 이름 축약 (선택), 전이 모양 정리(상태 정렬, 연결점)
 - [ ] `Safe_Stop`에서 `pwm_enable = 0` 출력과 PID 초기화 추가 검토 (목표 0은 PWM 차단이 아니다) → [entry 노트](../study-notes/Stateflow/entry-상태-액션.md)
 
@@ -35,10 +38,21 @@
 
 - [ ] `RPM_MAX`: 무부하 160이 아니라 부하 상태 실측으로 확정 → [CLAUDE.md](../CLAUDE.md)
 - [ ] 자동/수동 모드 전환 방법, 수동 모드에서 인식 제한속도를 상한으로 쓸지
-- [ ] 블루투스 명령 형식, 명령 끊김 타임아웃(실제 통신 지연 측정 후)
+- [ ] 블루투스 명령 형식, 명령 끊김 타임아웃(실제 통신 지연 측정 후). 속도 지령은 `RPM_MAX`와 무관한 고정 척도 0~120으로 보내는 방향(2026-11-03), 연속 값인지 몇 단계인지 확인 중
 - [ ] 스톨 복귀 파라미터 확정: `T_STALL`(0.5 s 가정), `T_RETRY_WAIT`(2 s), `N_RETRY_MAX`(3), `T_OK_RESET`(10 s), `T_STABLE`(0.5 s). 모두 제안값
 - [ ] 수동 리셋 입력: Nucleo 사용자 버튼 B1 vs 블루투스 명령
+- [x] 주행 방식 결정 (2026-11-03): 폰 BT로 전진 전용 속도 조절, Vref는 **속도 상한**(목표 = min(사용자 지령, 상한)), **CAN 두절 시 마지막 Vref가 상한으로 유지**, **BT 두절 시 서서히 감속 정지**. 정리는 [drive-control-design](drive-control-design.md). 참조 모델의 `HB_LOSS_POLICY = 0`과 같은 방향이며 `SAFE_CAP`은 "Vref를 받기 전의 상한"으로만 쓴다
+- [x] `T_HOLD_MAX`(유지 시간 제한) 불필요: 마지막 Vref는 목표가 아니라 상한이라 무기한 유지해도 위험이 작다
+- [x] 표지판이 없을 때의 상한 → 결정 (2026-11-03): Vref를 받기 전에는 상한 없음, **한 번 인식하면 전원이 꺼질 때까지 마지막 Vref 유지**(`control_state = 0`이어도, CAN이 끊겨도). 초기 상한은 `SPEED_MAX`(120), `SAFE_CAP`은 쓰지 않음
+- [ ] 경돈에게 전달: `control_state`의 새 정의(0 = 아직 인식한 적 없음, 1 = Vref 유효, **1 → 0은 보내지 않음**, 와도 STM32는 마지막 Vref 유지). CAN 메시지 정의 맞추기 → [drive-control-design](drive-control-design.md) 7장
+- [x] `docs/OTMC_architecture_stateflow.drawio` **스테이트플로우 페이지**를 새 결정에 맞게 수정 (2026-11-03, Claude): "(제한 해제)" 전이 삭제, `Drive` 묶음, `BT_Lost`(`Hold`/`Decel`), `Fault Latched`, 상한 규칙 메모 추가. 시스템 아키텍처 페이지는 그대로. draw.io에서 열어 배치와 글자 겹침을 한 번 확인할 것
+- [x] BT 두절 2단계 잠정 확정 (2026-11-03): 감지 `T_CMD_TIMEOUT` = **0.3 s** → `Hold` 1 s → `Decel` 2 s. `T_BT_HOLD`(1 s)는 실제 BT 끊김 빈도와 길이를 로그로 본 뒤 조정 → [drive-control-design](drive-control-design.md) 3-1
+- [ ] **폰 앱은 속도 지령을 주기적으로(최소 10 Hz, 제안 20 Hz) 계속 전송**: 0.3 s 무수신으로 끊김을 판단하기 때문. 값이 안 바뀌어도 보낸다. 명령 형식과 앱에 반영
+- [x] 자동 모드(표지판 속도로 스스로 전진)는 이번 범위에서 제외 (2026-11-03)
+- [x] BT 복구 조건 확정 (2026-11-03): `T_STABLE` 동안 안정 + 속도 지령이 0일 때만 재개
+- [ ] 두절 중에 저장하는 "마지막 Vref"는 확정된 값만 (drawio의 "n프레임 연속 인식 후 반영"과 같은 규칙)
 - [x] `reset_cmd`를 레벨(켜진 동안 참)로 둘지, 상승 에지(한 번 누름)로 처리할지 결정 → **A: 상승 에지로 결정 (2026-11-02)**. 레벨이면 입력이 1에 붙을 때 래치가 무력화됨 → [포트폴리오 03](../portfolio/03-stateflow-mode-chart.md) 스톨 시험 1차. 복사본에서 `[hasChangedTo(reset_cmd, 1) && ~stall]`로 바꿔 보니 입력이 1에 붙어도 래치 유지, 13 s 정상 리셋은 그대로 동작함. 설명은 [레벨-입력과-에지-입력](../study-notes/안전/레벨-입력과-에지-입력.md).
+
 ## 4. 확인해야 할 것
 
 - [ ] **F446RE에서 STM32 Blockset의 PWM, Encoder, CAN 블록이 빌드되는지** (`NUCLEO-F446RE`는 보드 목록에 없음, `STM32F4xx Based`는 있음) → [codegen 1장](codegen-rtos-misra.md), [CLAUDE.md 남은 확인 1](../CLAUDE.md)
@@ -54,12 +68,15 @@
 - [ ] PWM 50% 계단 시험으로 플랜트 K, τ, 데드존 측정, 이득 재튜닝 (지금 K=1.6, τ=0.2 s는 임시) → [모터 플랜트 노트](../study-notes/제어/모터-플랜트-모델.md)
 - [ ] 엔코더 노이즈에서 P=5의 영향 확인 → [portfolio 02](../portfolio/02-pid-gain-tuning.md)
 - [ ] 스톨 시험(감지 → PWM 차단 → 복귀 → 래치), 정지전류가 TB6612FNG 평균 정격을 넘으므로 → [CLAUDE.md 남은 확인 5](../CLAUDE.md)
+- [ ] 리셋 버튼의 바운스와 잡음 측정 → 순간 잡음 한 번의 리셋을 막으려면 "에지 + 0.5 s 이상 누르기"(방법 B)가 필요한지 결정 → [레벨-입력과-에지-입력](../study-notes/안전/레벨-입력과-에지-입력.md)
+- [ ] 로깅 펌웨어 (**RAM에 기록 후 한 번에 전송으로 결정, 2026-11-03**): 시험 중 10 ms마다 `목표, 듀티, RPM`을 배열에 저장하고(5 s × 100 Hz ≈ 3 KB), 끝난 뒤 UART(ST-LINK 가상 COM, USART2, 115200)로 한 번에 전송. 추가 장비는 필요 없음 → [감속-제한과-관성-측정](../study-notes/제어/감속-제한과-관성-측정.md)
+- [ ] 감속 시험: 자유 감속(coast-down)과 램프 추종, 바퀴를 띄운 상태와 바닥, 배터리 완충과 방전 가까움. TB6612FNG의 제동(브레이크)과 자유 회전(출력 차단) 두 방식으로 → [감속-제한과-관성-측정](../study-notes/제어/감속-제한과-관성-측정.md)
 - [ ] 태스크 주기 지터와 `step()` 실행 시간 측정 (GPIO, DWT)
 - [ ] 시뮬레이션과 실측 응답을 같은 그래프에 겹치기 (포트폴리오 가장 강한 증거)
 
 ## 6. 기록과 정리
 
-- [ ] 포트폴리오 03의 `TODO`: `Step` 설정값, 기본 전이 빨간색 해소 확인 화면, 커밋 해시 (커밋은 `36ecd5b`)
+- [ ] 포트폴리오 03의 `TODO`: `Step` 설정값(`Step2`는 사진 28 있음), 기본 전이 빨간색 해소 확인 화면. 커밋 해시는 2026-11-03에 기록함
 - [ ] 안티와인드업 비교를 P=5, I=20으로 다시 (01은 P=1, I=1 기준), 역계산 Kb 변경 비교
 - [ ] 이득 격자 표를 SDI로 같은 기준으로 재측정 → [portfolio 02](../portfolio/02-pid-gain-tuning.md)
 - [ ] `object-tracking-motor-control/` 폴더 삭제 여부 결정
