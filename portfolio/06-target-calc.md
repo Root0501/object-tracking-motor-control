@@ -117,4 +117,4 @@
 - 아직 `mode_chart`(`stop_cmd`), 속도 PID와 합쳐서 시험하지 않았다. 다음은 `otmc_ctrl.slx`로 합치는 일이다.
 - `hb_ok`(CAN 하트비트 판정)와 BT 속도 지령의 0.3 s 감지는 이 블록 밖에서 만든다.
 - TODO: 이 시험의 입력 시퀀스와 허용 오차는 스크립트의 것이다. 실제 CAN, BT 입력 패턴으로는 실물에서 확인해야 한다.
-- 재현: `models/target_calc.slx`, `scripts/check_target_calc.m`, git 커밋 TODO(커밋 후 기록).
+- 재현: `models/target_calc.slx`, `scripts/check_target_calc.m`, git 커밋 `9d35043`.
