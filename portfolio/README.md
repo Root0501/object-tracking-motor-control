@@ -15,6 +15,7 @@
 | 03 | [Stateflow 모드 차트 (스톨 복귀, 통신 두절)](03-stateflow-mode-chart.md) | 7상태·11전이 구현, 스톨 시험으로 3번 복귀와 4번째 래치 확인 |
 | 04 | [감속 제한 (Rate Limiter, 최고 속도에서 2초 정지)](04-decel-rate-limiter.md) | 가상 모터에서 5% 1.96 s, 1 RPM 2.43 s 측정, 실물 관성은 미측정 |
 | 05 | [mode_chart 재설계 (Drive, BT_Lost: Hold → Decel)](05-mode-chart-redesign.md) | 재설계 완료, 시나리오 5개 단언 통과, 목표 계산 블록과의 연결은 아직 |
+| 06 | [목표 계산 블록 TargetCalc (BT 지령 + Vref 상한)](06-target-calc.md) | 구현 완료, 시나리오 17점 통과, `mode_chart`·PID와의 연결은 아직 |
 
 ## 한 항목에 남길 것 (체크리스트)
 
