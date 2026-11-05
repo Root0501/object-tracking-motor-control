@@ -20,7 +20,7 @@
 - [x] **차트 재설계 완료 (2026-11-03):** 저장본의 상태 8개, 전이 14개가 설계와 일치하고, `scripts/check_mode_chart.m`(시나리오 A~E 단언)가 통과함. 포트폴리오 05. 아래는 설계 기록 (단계별 안내 [mode_chart-재설계-단계별](../study-notes/Stateflow/mode_chart-재설계-단계별.md), 새 모델에서 시험 통과: `scripts/check_mode_chart_redesign.m`. 차트 입력은 `init_done`, `bt_fault`, `bt_cmd_zero`, `stall`, `reset_cmd`, 출력은 `stop_cmd`, `pwm_enable`. 설계 [drive-control-design](drive-control-design.md) 5장): `Run` → `Drive`, `Comm_Stop` → `BT_Lost`(입력 `comm_fault` → `bt_fault`, 진입 시 `stop_cmd = 1`로 감속 제한이 서서히 정지), `Safe_Stop`에 `pwm_enable = 0`. CAN 두절은 상태가 아니라 `vref_lat` 갱신 중단. (이전 안 "`Comm_Stop`에서 `target_rpm = 0` 삭제"는 이 결정으로 대체됨)
 - [x] **목표 계산 블록 `TargetCalc` 완료 (2026-11-04, 직접 제작, `check_target_calc OK`, 포트폴리오 06)** (단계별 안내 [목표-계산-블록-단계별](../study-notes/제어/목표-계산-블록-단계별.md), 기준 구현으로 시험 통과: `scripts/check_target_calc.m`): 입력 `bt_cmd`, `vref`, `control_state`, `hb_ok`, `stop_cmd` → `target_rpm`. `models/target_calc.slx`에 만들고 스크립트로 확인
 - [ ] `TargetCalc`의 숫자(120, 160, −60, +120, 30~120 범위)를 데이터 사전 매개변수로 옮길지 결정 (`DECEL_RATE`, `ACCEL_RATE`, `RPM_MAX`, `SPEED_MAX`)
-- [ ] `TargetCalc` + `mode_chart` + 속도 PID 합치기(`otmc_ctrl.slx`): `pwm_enable`로 PID 출력 PWM을 즉시 차단하고 PID 초기화 (2구역 합치기 항목과 같은 작업)
+- [x] `TargetCalc` + `mode_chart` + 속도 PID 합치기(`otmc_ctrl.slx`): `pwm_enable`로 PID 출력 PWM을 즉시 차단하고 PID 초기화. 근호 님이 직접 완성, `scripts/check_otmc_ctrl.m` 통과 (2026-11-05, [포트폴리오 07](../portfolio/07-otmc-ctrl-integration.md)). 합친 뒤에는 `otmc_ctrl`만 고치고 `mode_chart.slx`·`target_calc.slx`는 단위 시험용 스냅샷으로 둔다. 부품 분리나 코드 생성이 필요해지면 `Chart`를 모델 참조로 뺀다
 - [x] **정지의 기준 확정 (2026-11-03): 속도 5% 이하.** `DECEL_RATE` = 80 RPM/s = 60 척도/s (직접 측정 1.96 s). 1 RPM 기준(약 107 RPM/s)은 쓰지 않음 → [포트폴리오 04](../portfolio/04-decel-rate-limiter.md)
 - [x] 감속 제한(`Rate Limiter`) 구현 (2026-11-03, 직접 만든 `motor_pid`에서 SDI로 측정: 5% 1.96 s, 1 RPM 2.43 s, 포트폴리오 04. 실물 관성은 아직): `DECEL_RATE` = 120 척도/2 s = 60 척도/s (RPM_MAX 160이면 80 RPM/s). 가상 모터 복사본 시뮬레이션: 목표가 2.0 s에 0, 속도 5% 이하 1.96 s, 1 RPM 이하 2.43 s. "정지"의 기준(5% vs 1 RPM)을 정하고, 실물 관성은 coast-down과 램프 추종 시험으로 확정 → [감속-제한과-관성-측정](../study-notes/제어/감속-제한과-관성-측정.md)
 - [x] `Rate Limiter` 1차 시도 (2026-11-03, 해결됨, 포트폴리오 04에 기록): 블록 기본값(Rising +1, Falling −1)이라 속도가 1 RPM/s로만 올라감 → 사진 `portfolio/images/34-…` (고치기 전 화면). 설정을 Rising 160, Falling −80, `Step` 최종값 160과 −160, 정지 시간 12로 바꿔 재시험하고, 결과를 포트폴리오 04 후보로 기록. **2차 (2026-11-03):** 설정(Rising 160, Falling −80, `Step` 160, `Step1` −160)은 사진 35로 확인, 상승은 1 s → 약 2.2 s에 160 도달로 정상. 정지 시간이 6 s라 감속이 중간에 잘림 → 12 s로 다시 돌려 SDI 커서로 5%, 1 RPM 이하 시각 측정
@@ -36,13 +36,14 @@
 - [ ] 액션 언어(MATLAB / C) 중 어느 쪽이 생성 코드가 단순한지 직접 비교
 - [x] 차트 속성에서 "가변 크기 배열 지원"과 "정수 오버플로 시 포화" 끔 (2026-11-02 저장본 확인). `retry_cnt`는 최대 4까지만 올라가서 포화 없이도 안전. 생성 코드와 MISRA 점검 때 다시 평가
 - [ ] 모델 설정: System target `ert.tlc`, 하드웨어 보드 `STM32F4xx Based`, 비유한수·연속 시간 끄기, MISRA C 목표
-- [ ] `motor_pid.slx`와 `mode_chart.slx`를 알고리즘 전용 `otmc_ctrl.slx`로 합치고 입출력을 루트 Inport/Outport로 정리
+- [x] `motor_pid.slx`와 `mode_chart.slx`를 알고리즘 전용 `otmc_ctrl.slx`로 합치고 입출력을 루트 Inport/Outport로 정리 (2026-11-05)
 
 ## 3. 설계 결정 대기 ("나중에 정할 것")
 
 - [ ] `RPM_MAX`: 무부하 160이 아니라 부하 상태 실측으로 확정 → [CLAUDE.md](../CLAUDE.md)
 - [x] 자동/수동 모드 전환 방법, 수동 모드에서 인식 제한속도를 상한으로 쓸지 → 결정 (2026-11-03): 자동 모드는 이번 범위에서 제외, 제한속도는 상한으로 사용
-- [ ] 블루투스 명령 형식, 명령 끊김 타임아웃(실제 통신 지연 측정 후). 속도 지령은 `RPM_MAX`와 무관한 고정 척도 0~120으로 보내는 방향(2026-11-03), 연속 값인지 몇 단계인지 확인 중
+- [ ] 블루투스 명령 형식, 명령 끊김 타임아웃(실제 통신 지연 측정 후). 속도 지령은 `RPM_MAX`와 무관한 고정 척도 0~120으로 보내고 **연속 값으로 확정(2026-11-05)**. 남은 것은 프레임·체크섬
+- [x] `bt_cmd_zero` 판정: 연속 값이라 "정확히 0"이 아니라 `bt_cmd <= 1` 척도로 판정하기로 **확정 (2026-11-05, 근호 님 동의)**. 임계값 1은 `otmc_ctrl`의 `Compare To Constant` 하나만 고치면 바뀐다. 실제 슬라이더의 최소값과 잡음을 본 뒤 조정 → [drive-control-design](drive-control-design.md) 3장
 - [ ] 스톨 복귀 파라미터 확정: `T_STALL`(0.5 s 가정), `T_RETRY_WAIT`(2 s), `N_RETRY_MAX`(3), `T_OK_RESET`(10 s), `T_STABLE`(0.5 s). 모두 제안값
 - [ ] 수동 리셋 입력: Nucleo 사용자 버튼 B1 vs 블루투스 명령
 - [x] 주행 방식 결정 (2026-11-03): 폰 BT로 전진 전용 속도 조절, Vref는 **속도 상한**(목표 = min(사용자 지령, 상한)), **CAN 두절 시 마지막 Vref가 상한으로 유지**, **BT 두절 시 서서히 감속 정지**. 정리는 [drive-control-design](drive-control-design.md). 참조 모델의 `HB_LOSS_POLICY = 0`과 같은 방향이며 `SAFE_CAP`은 "Vref를 받기 전의 상한"으로만 쓴다
@@ -64,8 +65,15 @@
 - [ ] C 코드 자체를 분석하는 MISRA 도구 확정 (Polyspace는 쓸 수 없음. 외부 정적 분석 검토)
 - [ ] Simulink Check로 MISRA C:2012 모델링 표준 점검 실행해 보기 (설치됨, 아직 안 돌림)
 - [ ] SIL 시험 가능 범위, PIL 가능 여부
-- [ ] 벅 컨버터 출력 6V 조정(멀티미터), 엔코더·레벨시프터·HC-05용 5V 전류 합산, 휴대폰 OS(HC-05 vs BLE) → [CLAUDE.md 남은 확인 2~4](../CLAUDE.md)
-- [ ] 배터리 보호회로 과전류 차단 값 vs 모터 4개 기동 전류 → [CLAUDE.md 남은 확인 6](../CLAUDE.md)
+- [x] 벅 컨버터 출력 6V 조정 (2026-11-05 근호 님이 입력 약 7.7V에서 6V로 맞춤. 입력 8.4V, 7.4V 부근과 모터 부하 상태 측정은 아직) → [CLAUDE.md 남은 확인 2](../CLAUDE.md)
+- [x] 휴대폰 OS: **안드로이드**로 확정(2026-11-05) → HC-05 유지 ([CLAUDE.md 남은 확인 4](../CLAUDE.md))
+- [ ] 엔코더·레벨시프터·HC-05용 5V 전류 합산 → [CLAUDE.md 남은 확인 3](../CLAUDE.md). **`datasheets/`의 FIT0450, HC-05 문서에 소비 전류가 없다(2026-11-05 확인).** 멀티미터 전류 모드로 실측하거나 판매처 값을 찾는다. FIT0450 문서에는 엔코더 출력 레벨·오픈컬렉터 여부도 없으니 레벨시프터 연결 전에 실측
+- [ ] 벅 컨버터 입력 하한 확인: `datasheets/XL4015...` 칩 입력 동작 전압은 **8~36 V**(판매처 표기 5~36 V)라, 입력 7.7 V에서 6 V를 맞춘 지금은 칩 사양 아래다. 방전까지 기다리는 시험은 생략하고, **모터를 연결한 시험 때마다 배터리 전압과 벅 출력을 같이 재서 기록**한다. 출력이 6 V 아래로 처지거나 입력이 약 7 V 아래면 시험을 멈추고 충전한다. 완충(8.4 V) 측정은 충전 후 한다
+- [ ] 핀 배정표 만드는 방법 안내 (근호 님이 "나중에 알려 달라"고 함, 2026-11-05). Nucleo ↔ TB6612FNG 2개, 엔코더(레벨시프터), HC-05(USART1/6), SN65HVD230(CAN)
+- [ ] 경돈 전달용 한 장 정리 (2026-11-05 "나중에 정리해 달라"): `control_state` 새 정의, BT 속도 지령은 연속 값 0~120, 폰 앱 10 Hz 이상 주기 전송, CAN 메시지 정의
+- [ ] **Nucleo를 PC에 연결할 USB 케이블 구입** (USB-A to Mini-B 데이터 케이블, 충전 전용 불가. 보드의 커넥터 모양을 실물로 확인). 없어서 Nucleo 빌드 확인(남은 확인 1)을 아직 못 한다
+- [ ] **9V 배터리와 스냅 커넥터 구입** (아직 없음, 2026-11-05). 책상 시험은 USB 전원으로 대체 가능
+- [ ] 배터리 보호회로 과전류 차단 값 vs 모터 4개 기동 전류 (2026-11-05 라벨 확인: `ZM186501P-2200` 보호회로 포함 18650 2200 mAh, 전지설계형식 `1ICR19/66`, 라벨에 차단 전류는 없음. `ICR`은 코발트계 표기라 고율 방전용이 아닐 가능성이 있다(추론). 판매처 사양 확인 또는 실주행 시험) → [CLAUDE.md 남은 확인 6](../CLAUDE.md)
 
 ## 5. 실물이 온 뒤
 
