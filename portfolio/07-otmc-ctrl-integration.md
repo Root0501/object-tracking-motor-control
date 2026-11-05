@@ -105,4 +105,4 @@
 - 듀티를 모터 4개에 어떻게 나눌지 미정이다 (지금은 속도 루프 하나).
 - `double` 기준이다. 코드 생성 전에 `single`로 통일하고 상수를 데이터 사전 매개변수로 옮긴다.
 - 합친 `otmc_ctrl`을 Embedded Coder로 빌드하고 MISRA 점검하는 일, F446RE에서 PWM·Encoder·CAN 블록 빌드 확인은 USB 케이블 도착 후다.
-- 재현: `models/otmc_ctrl.slx`, `scripts/check_otmc_ctrl.m`, git 커밋 TODO (커밋 후 채움).
+- 재현: `models/otmc_ctrl.slx`, `scripts/check_otmc_ctrl.m`, git 커밋 `0f3f4cd`.
