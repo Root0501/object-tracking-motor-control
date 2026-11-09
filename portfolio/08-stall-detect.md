@@ -76,4 +76,4 @@ FIT0450 모터의 정지전류는 모터당 2.8 A로 TB6612FNG 채널 평균 정
 - 엔코더 분해능으로 저속 `rpm_meas`가 흔들릴 수 있다.
 - 모터 4개를 하나의 속도 루프로 보므로 바퀴 하나만 걸리는 경우는 다루지 않는다.
 - `double` 기준이다. 코드 생성 전에 `single`로 바꾸고 임계값을 데이터 사전으로 옮길지 결정한다.
-- 재현: `models/otmc_ctrl.slx`, `scripts/check_otmc_ctrl.m`, git 커밋 TODO (커밋 후 채움).
+- 재현: `models/otmc_ctrl.slx`, `scripts/check_otmc_ctrl.m`, git 커밋 `d8931f4`.
