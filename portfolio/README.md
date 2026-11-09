@@ -17,6 +17,7 @@
 | 05 | [mode_chart 재설계 (Drive, BT_Lost: Hold → Decel)](05-mode-chart-redesign.md) | 재설계 완료, 시나리오 5개 단언 통과, 목표 계산 블록과의 연결은 아직 |
 | 06 | [목표 계산 블록 TargetCalc (BT 지령 + Vref 상한)](06-target-calc.md) | 구현 완료, 시나리오 17점 통과 |
 | 07 | [알고리즘 모델 otmc_ctrl 통합 (차트 + TargetCalc + PID + PWM 차단)](07-otmc-ctrl-integration.md) | 통합 완료, 시나리오 시험 통과(스톨 중 `duty` 0 단언), 가상 모터 기준 |
+| 08 | [스톨 감지 StallDetect (듀티 높음 + 속도 0을 0.5 s 세어 PWM 차단)](08-stall-detect.md) | 구현 완료, 22.5 s 감지·24.5 s 복귀, 오검출 없음 확인. 임계값은 임시, 실물 시험 필요 |
 
 ## 한 항목에 남길 것 (체크리스트)
 
