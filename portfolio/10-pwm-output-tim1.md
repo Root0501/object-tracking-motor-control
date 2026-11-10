@@ -125,4 +125,4 @@ f_PWM = 84,000,000 / ((0 + 1) × (4199 + 1)) = 20,000 Hz
 - 이 `.ioc`는 HAL 시간 기준으로 TIM5를 쓴다. 엔코더에 TIM2~5를 모두 쓰려면 충돌을 확인해야 한다(`docs/todo.md`).
 - `.ioc` 파일 이름이 `can_test`라 모터 프로젝트에 맞게 정리할지 결정해야 한다.
 - 다음 순서: Encoder 블록 → CAN Read/Write 블록 → `otmc_ctrl`의 `duty`를 PWM에 연결.
-- 재현: `models/experiments/nucleo_pwm_test.slx`, `cubemx/can_test/can_test.ioc`, git 커밋 TODO.
+- 재현: `models/experiments/nucleo_pwm_test.slx`, `cubemx/can_test/can_test.ioc`, git 커밋 `a605609`.

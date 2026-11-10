@@ -98,4 +98,4 @@ Simulink의 등록된 보드 목록에는 Nucleo F401RE와 F411RE는 있지만 *
 - 이 모델은 `double`을 쓰지 않는 단순 모델이다. `otmc_ctrl`의 코드 생성(`double` → `single`, MISRA)은 아직 하지 않았다.
 - 스케줄러의 주기 정확도는 3초 영상으로만 봤다. 긴 시간의 오차는 모른다.
 - 다음 순서: PWM Output 한 채널 → 오실로스코프 또는 LED 밝기로 확인 → Encoder → CAN Read/Write.
-- 재현: `models/experiments/nucleo_f446_test.slx`, `cubemx/can_test/can_test.ioc`, git 커밋 TODO.
+- 재현: `models/experiments/nucleo_f446_test.slx`, `cubemx/can_test/can_test.ioc`, git 커밋 `a605609`.
