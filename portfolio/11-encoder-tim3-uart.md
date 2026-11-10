@@ -112,4 +112,4 @@ A의 에지는 같은데 B 레벨만 바꿨더니 방향이 바뀌었다. TIM3�
 - **엔코더 5 V 신호:** 판매처 사양은 동작 전압 4.5~7.5 V다. 3.3 V로 구동해도 되는지, PA6/PA7이 5 V 허용 핀인지 확인이 필요하다(`docs/todo.md`). 확정 설계는 BSS138 레벨시프터다.
 - B = GND 사진, 점퍼 시험에서 B = GND일 때 카운트 1·방향 0이 나오는지 확인은 남았다.
 - 카운트는 `uint32`로 오지만 16비트 값이다. 속도는 `int16`으로 해석한 카운트 차이로 구한다.
-- 재현: `models/experiments/nucleo_encoder_uart_test.slx`, `scripts/read_encoder_uart.m`, `cubemx/can_test/can_test.ioc`, git 커밋 TODO.
+- 재현: `models/experiments/nucleo_encoder_uart_test.slx`, `scripts/read_encoder_uart.m`, `cubemx/can_test/can_test.ioc`, git 커밋 `45ec6ef`.
