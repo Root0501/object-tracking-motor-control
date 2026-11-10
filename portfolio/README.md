@@ -18,6 +18,8 @@
 | 06 | [목표 계산 블록 TargetCalc (BT 지령 + Vref 상한)](06-target-calc.md) | 구현 완료, 시나리오 17점 통과 |
 | 07 | [알고리즘 모델 otmc_ctrl 통합 (차트 + TargetCalc + PID + PWM 차단)](07-otmc-ctrl-integration.md) | 통합 완료, 시나리오 시험 통과(스톨 중 `duty` 0 단언), 가상 모터 기준 |
 | 08 | [스톨 감지 StallDetect (듀티 높음 + 속도 0을 0.5 s 세어 PWM 차단)](08-stall-detect.md) | 구현 완료, 22.5 s 감지·24.5 s 복귀, 오검출 없음 확인. 임계값은 임시, 실물 시험 필요 |
+| 09 | [Nucleo-F446RE 첫 구동 (`STM32F4xx Based` + `.ioc`, LED 깜빡임)](09-nucleo-f446re-bringup.md) | 코드 생성·빌드·다운로드·LD2 깜빡임 확인. PWM·Encoder·CAN 블록 빌드는 미확인 |
+| 10 | [PWM 출력 (TIM1 CH1, 20 kHz) — CubeMX 오류 3개와 멀티미터 검증](10-pwm-output-tim1.md) | 듀티 25/50/75 %와 20.02 kHz 확인(무부하), 오류 3개 해결 과정 기록. 모터 연결 시험은 아직 |
 
 ## 한 항목에 남길 것 (체크리스트)
 

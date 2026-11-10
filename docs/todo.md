@@ -62,7 +62,15 @@
 
 ## 4. 확인해야 할 것
 
-- [ ] **F446RE에서 STM32 Blockset의 PWM, Encoder, CAN 블록이 빌드되는지** (`NUCLEO-F446RE`는 보드 목록에 없음, `STM32F4xx Based`는 있음) → [codegen 1장](codegen-rtos-misra.md), [CLAUDE.md 남은 확인 1](../CLAUDE.md)
+- [ ] **F446RE에서 STM32 Blockset의 PWM, Encoder, CAN 블록이 빌드되는지** (`NUCLEO-F446RE`는 보드 목록에 없음, `STM32F4xx Based`는 있음) → [codegen 1장](codegen-rtos-misra.md), [CLAUDE.md 남은 확인 1](../CLAUDE.md) → 2026-11-10 진행: Nucleo 연결, Windows가 ST-Link(Debug, 대용량 저장소, 가상 COM4)로 인식, 커넥터 Mini-B 확인, LD1 빨강, LD3 빨강. STM32CubeProgrammer는 `C:/ST/STM32CubeProgrammer`에 설치됨. Nucleo 보드 목록에 F446RE 없음(`STM32F4xx Based`는 있음). **`stm32setup` 마법사 완료(2026-11-10)**: F4 계열 선택, GNU Tools for STM32·CMSIS 설치됨 확인, Armclang(유료, 선택)·STM32CubeCLT(선택)는 Skip, F4 펌웨어 V1.28.3은 `C:/Users/kimgeunho/STM32Cube/Repository`에 있음. STM32CubeMX는 `C:/Users/kimgeunho/AppData/Local/Programs/STM32CubeMX`. 다음: `STM32F4xx Based` 보드로 시험 모델 설정
+- [x] 시험 모델 `nucleo_f446_test`에 `STM32F4xx Based` 설정, `cubemx/can_test/can_test.ioc` 연결 → Device `STM32F446R(C-E)Tx`, CPU 84 MHz, CAN1 500 kbps가 `.ioc`에서 읽혀 옴 (2026-11-10). Timers 그룹에는 PWM 주파수·핀 항목 없음(블록 쪽 설정으로 추정, 미확인). `STM32F4xx Based Boards` 라이브러리에 PWM Output, Encoder, CAN Read/Write, Digital Port Read/Write, UART/USART Read/Write, CAN Pack/Unpack 블록이 있음(PWM·Encoder·CAN 빌드는 미확인). **LED 깜빡임 모델 빌드·다운로드·LD2 동작 확인 완료 (2026-11-10, [포트폴리오 09](../portfolio/09-nucleo-f446re-bringup.md))**. 다음: PWM Output → Encoder → CAN Read/Write 순서로 빌드 확인
+- [ ] PWM Output 블록은 `.ioc`에 설정된 타이머만 쓴다(2026-11-10 빌드 오류 `Timer module ... is not configured in STM32CubeMX`로 확인). `can_test.ioc`에 TIM1 CH1 PWM(PSC 0, ARR 4199 = 20 kHz, TIM1 클록 84 MHz)을 추가하는 중. 20 kHz는 시험용이며 최종 PWM 주파수는 모터 시험 뒤 결정. `.ioc` 이름이 `can_test`라 모터 프로젝트에 맞게 정리할지 나중에 결정
+- [ ] CubeMX에서 주변장치를 추가할 때마다 Project Manager > Advanced Settings > Generated Function Calls의 `Visibility (static)`을 끈다(TIM1 추가 후 빌드 오류로 확인, 2026-11-10). 엔코더 타이머·USART6 추가 때도 적용
+- [ ] 새 주변장치를 CubeMX에 추가할 때 Driver Selector에서 해당 타이머/UART를 `LL`로 맞춘다(TIM1이 HAL이라 빌드 오류, 2026-11-10). CAN은 HAL 유지. HAL 시간 기준 TIM5와 충돌하지 않게 인스턴스별로 바꾼다
+- [ ] FIT0450 엔코더 사양 확인(출력축 1회전당 카운트, 타이머 x2/x4 모드) → 샘플 0.01 s에서 카운트 1개가 몇 RPM인지 계산해 `RPM_STALL` 5 RPM과 속도 PID 흔들림에 미치는 영향 점검 ([노트](../study-notes/STM32-하드웨어/타이머-클록-주파수-계산.md) 5절)
+- [ ] PWM 시험(`nucleo_pwm_test`): 빌드·다운로드 성공(2026-11-10, TIM1 CH1 = PA8, PSC 0, ARR 4199, Constant 50). **Constant 50에서 PA8 DC 1.655 V 측정(멀티미터 ZOYI ZT102, 예상 1.65 V, 사진 `portfolio/images/64`)**. **Hz/% 모드로 주파수 20.02 kHz, 듀티 50.0 % 측정(사진 `portfolio/images/65`, `66`)**. **Constant 25에서 DC 0.828 V, 듀티 25.0 %, Constant 75에서 2.484 V, 75.0 % 측정**. PWM Output 블록 확인 완료(무부하) → [포트폴리오 10](../portfolio/10-pwm-output-tim1.md). 다음: Encoder 블록 → CAN Read/Write 블록 TIM1은 MOE(출력 허용)가 켜져야 핀에 파형이 나오므로 0 V 고정이면 MOE를 의심
+- [ ] 핀 배치: TIM1 CH2/CH3(PA9/PA10)는 USART1 기본 핀과 겹침 → 블루투스는 USART6 사용 검토
+- [ ] 핀 배치를 정할 때 `can_test.ioc`의 HAL 시간 기준 TIM5와 엔코더용 타이머(TIM2/3/4/5)가 겹치는지 확인, PWM 타이머와 엔코더 핀 충돌(PA0/PA1, PB3 SWO) 점검
 - [ ] `models/experiments/can_test.slx`가 CAN을 Simulink 블록으로 했는지 CubeMX HAL 코드로 했는지
 - [ ] C 코드 자체를 분석하는 MISRA 도구 확정 (Polyspace는 쓸 수 없음. 외부 정적 분석 검토)
 - [ ] Simulink Check로 MISRA C:2012 모델링 표준 점검 실행해 보기 (설치됨, 아직 안 돌림)
