@@ -21,6 +21,7 @@
 | 09 | [Nucleo-F446RE 첫 구동 (`STM32F4xx Based` + `.ioc`, LED 깜빡임)](09-nucleo-f446re-bringup.md) | 코드 생성·빌드·다운로드·LD2 깜빡임 확인. PWM·Encoder·CAN 블록 빌드는 미확인 |
 | 10 | [PWM 출력 (TIM1 CH1, 20 kHz) — CubeMX 오류 3개와 멀티미터 검증](10-pwm-output-tim1.md) | 듀티 25/50/75 %와 20.02 kHz 확인(무부하), 오류 3개 해결 과정 기록. 모터 연결 시험은 아직 |
 | 11 | [엔코더 입력(TIM3)과 UART 출력 — 방향 응답과 100 Hz 프레임 수신](11-encoder-tim3-uart.md) | 점퍼 시험으로 B상 레벨에 따른 방향 변화와 UART 300프레임/3초 확인. 실제 모터 엔코더 시험은 아직 |
+| 12 | [차체 장착 중 발견한 엔코더 자석 간섭과 모터 구성 검토](12-motor-layout-encoder-magnet-interference.md) | **진행 중.** 원인 분석과 대응안 정리, 일반 모터 무부하 RPM 측정(약 228 RPM, 영상 프레임 분석) 완료. 간섭 시험·FIT0450 RPM 실측·배치 결정은 아직 |
 
 ## 한 항목에 남길 것 (체크리스트)
 
