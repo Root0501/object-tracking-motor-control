@@ -6,7 +6,7 @@
 - PC 스크립트: `scripts/read_can_uart.m`
 - 관련 노트: [CAN 루프백 UART 값 읽는 법](../study-notes/STM32-하드웨어/CAN-루프백-UART-값-읽는-법.md), [bxCAN 루프백 모드](../study-notes/STM32-하드웨어/bxCAN-루프백-모드.md), [CubeMX와 Simulink 설정 정리](../study-notes/STM32-하드웨어/CubeMX와-Simulink-설정-정리.md) 2-7절
 - 이전 기록: [11 엔코더 입력과 UART 출력](11-encoder-tim3-uart.md)
-- 상태: **보드 안 루프백에서 `CAN Write`가 보낸 프레임을 `CAN Read`가 그대로 받는 것을 확인했다**(식별자 100, 길이 8, 3초 300프레임, 첫 바이트 증가 299번 모두 1). 단, CANRX 핀(PB8)을 점퍼로 3V3에 묶어야 했고, 트랜시버·라즈베리파이 연결·500 kbps 일치·종단 저항은 확인하지 못했다. 커밋 해시: TODO
+- 상태: **보드 안 루프백에서 `CAN Write`가 보낸 프레임을 `CAN Read`가 그대로 받는 것을 확인했다**(식별자 100, 길이 8, 3초 300프레임, 첫 바이트 증가 299번 모두 1). 단, CANRX 핀(PB8)을 점퍼로 3V3에 묶어야 했고, 트랜시버·라즈베리파이 연결·500 kbps 일치·종단 저항은 확인하지 못했다. 커밋 해시: `be635dc`
 
 ## 목표
 
@@ -131,4 +131,4 @@ CubeMX에서 CAN1 동작 모드를 `Loopback`으로 바꿨다. 이렇게 하면 
 - 모델: `models/experiments/nucleo_can_test.slx`, 스크립트: `scripts/read_can_uart.m`(`read_can_uart("COM4", 3)`, 파서 자체 시험 `read_can_uart("selftest")`)
 - 생성 코드 확인 위치: `work/codegen/nucleo_can_test_ert_rtw/nucleo_can_test.c`(git 제외), MathWorks 소스 `toolbox/stm32b/stm32shared/src/stm_can_hal.c`
 - 레지스터 읽기: STM32CubeProgrammer, ST-LINK Hot plug, `0x40006400`~`0x4000641C`(MCR, MSR, TSR, RF0R, RF1R, IER, ESR, BTR)
-- 커밋: TODO
+- 커밋: `be635dc`
