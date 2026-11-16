@@ -97,7 +97,11 @@ CubeMX에서 CAN1 동작 모드를 `Loopback`으로 바꿨다. 이렇게 하면 
 수신한 프레임의 첫 바이트 증가량: 1 300개, 그 밖 0개
 ```
 
-CubeMX에서 PB8 `Pull-up`을 저장하고, 점퍼를 빼고, 모델을 저장해 `Build, load and run`으로 다시 올렸다. 3차와 같은 결과다. 점퍼를 뺀 상태에서 시험한 것을 근호 님이 확인했다. CubeMX Pull-up 화면은 없다(TODO).
+CubeMX에서 PB8 `Pull-up`을 저장하고, 점퍼를 빼고, 모델을 저장해 `Build, load and run`으로 다시 올렸다. 3차와 같은 결과다. 점퍼를 뺀 상태에서 시험한 것을 근호 님이 확인했다. CubeMX CAN1 GPIO Settings 화면(근호 님 제공)에서 PB8 `CAN1_RX`가 `Pull-up`(Modified 체크), PB9 `CAN1_TX`가 `No pull-up`인 것을 확인했다.
+
+![CubeMX CAN1 GPIO Settings, PB8 Pull-up](images/109-cubemx-can1-pb8-pullup.webp)
+
+*CubeMX CAN1 > GPIO Settings. PB8 `CAN1_RX`: Alternate Function, `Pull-up`, Maximum output `Very High`, Modified 체크. PB9 `CAN1_TX`: `No pull-up and no pull-down`. 핀 그림에서 PA8 = `TIM1_CH1`, PA9 = `TIM1_CH2`, PA0 = `TIM2_CH1`, PA1 = `TIM2_CH2`도 함께 보인다.*
 
 ![점퍼를 뺀 Nucleo 보드](images/97-nucleo-can-loopback-no-jumper.webp)
 

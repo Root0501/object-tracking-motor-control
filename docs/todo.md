@@ -35,6 +35,7 @@
 - [ ] `Run`의 `target_rpm = 100`을 확정된 식 `Vref/120 × RPM_MAX`로 교체
 - [ ] 액션 언어(MATLAB / C) 중 어느 쪽이 생성 코드가 단순한지 직접 비교
 - [x] 차트 속성에서 "가변 크기 배열 지원"과 "정수 오버플로 시 포화" 끔 (2026-11-02 저장본 확인). `retry_cnt`는 최대 4까지만 올라가서 포화 없이도 안전. 생성 코드와 MISRA 점검 때 다시 평가
+- [ ] **`PWM Output` 블록의 숨은 `SampleTime`(0.1) (2026-11-16)**: 설정창에는 항목이 없고 마스크 속성이 `Visible = off`, `Enabled = off`인 숨은 파라미터다. 건드리지 않는다. 다만 듀티가 0.01 s마다 갱신되는지는 제어 모델을 만든 뒤 생성 코드의 `*_step()`에서 확인한다(이전 PWM 시험의 생성 코드는 입력이 상수라 결론이 못 됨) → [설정 노트 2-9](../study-notes/STM32-하드웨어/CubeMX와-Simulink-설정-정리.md)
 - [ ] 모델 설정: System target `ert.tlc`, 하드웨어 보드 `STM32F4xx Based`, 비유한수·연속 시간 끄기, MISRA C 목표
 - [x] `motor_pid.slx`와 `mode_chart.slx`를 알고리즘 전용 `otmc_ctrl.slx`로 합치고 입출력을 루트 Inport/Outport로 정리 (2026-11-05)
 
@@ -84,6 +85,8 @@
 - [x] [nucleo-f446re-pinout.md](nucleo-f446re-pinout.md)의 핀 대응을 ST UM1724 Rev 17 표(Table 19, 29, 10)로 확인(2026-11-15, `datasheets/UM1724_STM32_Nucleo-64_user_manual_MB1136.pdf`)
 - [x] **STM32F446xC/E 데이터시트** 저장·확인 완료(2026-11-15, `datasheets/STM32F446xCxE_datasheet.pdf`, DS10693 Rev 11, 값은 노트 5절). RM0390 Rev 9 저장 완료(2026-11-16, 16.3 MB, 엔코더 모드 표 Table 107 476쪽, bxCAN 시험 모드 30.5절 1023쪽 등 확인 가능). (원래 항목) 핀별 5 V 허용 FT 여부, 대체 기능 AF 표를 읽어 [데이터시트-읽는-법](../study-notes/STM32-하드웨어/데이터시트-읽는-법.md) 5절의 질문에 답을 채우기. 레퍼런스 매뉴얼 RM0390도 필요(엔코더 모드, 고급 타이머 MOE). 터미널이 인터넷이 막혀 있어 브라우저 저장 창으로 받는다. 보드 뒷면에서 솔더 브리지 SB13/SB14/SB62/SB63, SB46/SB52 상태 확인, Morpho 홀수/짝수 열 위치는 UM1724 그림으로 확인
 - [x] 핀 배치: TIM1 CH2/CH3(PA9/PA10)는 USART1 기본 핀과 겹침 → 블루투스는 USART6 사용 검토
+- [x] CubeMX에 TIM2 엔코더(PA0/PA1, 32비트)와 TIM1 CH2 PWM(PA9) 추가, 화면과 `.ioc`로 확인(2026-11-16, [설정 노트 2-8](../study-notes/STM32-하드웨어/CubeMX와-Simulink-설정-정리.md)). 다음: 두 엔코더와 PWM 두 채널을 한 모델에서 빌드·시험하고(`nucleo_dual_test`), `Count`의 데이터형 확인
+- [x] 두 엔코더·두 PWM 시험 (2026-11-16, **완료: PWM 두 채널, 빌드, FL(TIM3) +11519와 RR(TIM2) −11616(20초, 전진 약 3바퀴씩) 동시 확인**, [포트폴리오 14](../portfolio/14-dual-encoder-dual-pwm.md)): TIM2 `Encoder` 블록의 `Count` 데이터형(32비트라 `uint32` 예상, 미확인), `PWM Output` 채널 2 동작, FL(TIM3)과 RR(TIM2)을 손으로 돌려 부호 확인(FL 증가, RR 감소 예상), PA8/PA9 듀티를 멀티미터로 확인 → [rpm-meas-design](rpm-meas-design.md) 5절
 - [x] 핀 배치를 정할 때 `can_test.ioc`의 HAL 시간 기준 TIM5와 엔코더용 타이머(TIM2/3/4/5)가 겹치는지 확인, PWM 타이머와 엔코더 핀 충돌(PA0/PA1, PB3 SWO) 점검
 - [x] `models/experiments/can_test.slx`는 **Simulink 블록**(`CAN Read`, `CAN Write`, CAN1, 식별자 100 입력, 데이터 8바이트)을 쓴다. **2026-10-27에 `STM32F4xx Based`로 F446RE용 빌드에 성공**한 흔적이 있다(`work/legacy/can_test.elf`, `-DSTM32F446xx`, `STM32F446RETX_FLASH.ld`, `stm32f4xx_hal_can.c`, `stm_can_hal.c`). 확인 시각 2026-11-16
 - [x] **CAN 빌드 재확인과 루프백 시험 (2026-11-16, CubeMX `CAN1.Mode=CAN_MODE_LOOPBACK` 저장 확인함, 다음은 모델 구성과 UART 확인)**: (1) 현재 `.ioc`(TIM1, TIM3 추가, LL, static 끄기 이후)로 `can_test` 복사본을 `Build`만 해서 여전히 빌드되는지 확인 → **완료: 성공(2026-11-16, `nucleo_can_test.bin` 10,320 B, 사진 `portfolio/images/92`)**, (2) CubeMX에서 CAN1 모드를 `Loopback`으로 두면 트랜시버와 다른 노드 없이 보드 안에서 송수신을 확인할 수 있는지 시험(수신값을 UART로 확인). 루프백 모드의 **존재**는 ST HAL 헤더로 확인됨(`CAN_MODE_LOOPBACK` = `CAN_BTR_LBKM`, 비트 30, "Loop Back Mode (Debug)", `CAN_MODE_SILENT_LOOPBACK`도 있음). **동작 설명은 RM0390 Rev 9 30.5절(1023~1024쪽)로 확인됨**(2026-11-16, `datasheets/RM0390_STM32F446_reference_manual.pdf`): 자기가 보낸 메시지를 수신으로 취급해 수신 필터를 통과하면 수신 메일박스에 저장, ACK 오류 무시, CANRX 핀 값 무시, CANTX에서 관찰 가능, Silent와 합친 모드는 CANTX를 열성으로 유지 → [bxCAN-루프백-모드](../study-notes/STM32-하드웨어/bxCAN-루프백-모드.md). 실제 버스 시험은 SN65HVD230과 라즈베리파이 쪽(경돈) 연결 후

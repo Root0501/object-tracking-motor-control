@@ -178,6 +178,45 @@ TIM3을 고른 이유: 16비트 일반 타이머이고 PA6/PA7을 쓴다. TIM1�
 | CubeMX | CAN1 GPIO Settings에서 **PB8(`CAN1_RX`) `Pull-up`** (`.ioc`: `PB8.GPIO_PuPd=GPIO_PULLUP`, 생성된 `stm32f4xx_hal_msp.c`에서 PB8만 `GPIO_PULLUP`, PB9는 `NOPULL`) | 점퍼 대신 영구 해결. 트랜시버 없이도 CANRX가 High로 잡혀 코어가 시작한다(4차 시험 성공). 트랜시버를 연결하면 SN65HVD230의 RXD가 High를 잡아 주므로 해가 없을 것으로 보지만 실제 버스에서 확인 전 |
 | 진단 도구 | STM32CubeProgrammer, ST-LINK Hot plug, Device memory `0x40006400`, 크기 `0x20`, 32비트 | 실행 중인 보드의 CAN1 레지스터를 읽는다. MSR `INAK`, BTR `LBKM`, TSR 메일박스 상태를 확인 ([[CAN-루프백-UART-값-읽는-법]] 7절) |
 
+### 2-8. TIM2 엔코더(RR)와 TIM1 CH2 PWM(오른쪽) 추가 (2026-11-16, CubeMX 화면과 `.ioc`로 확인)
+
+핀 배정은 [pin-assignment](../../docs/pin-assignment.md). 아래 값은 TIM3 엔코더(2-5)와 TIM1 PWM(2-4)의 설정을 그대로 따른 것이고, 근호 님의 CubeMX 화면과 저장된 `.ioc`로 확인했다(아래 "확인").
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| CubeMX | TIM1 `Channel2` = `PWM Generation CH2` (핀 PA9 = `TIM1_CH2`) | 오른쪽 모터 PWM. 왼쪽(CH1, PA8)과 같은 타이머라 둘이 같은 20 kHz와 같은 주기로 동작 |
+| CubeMX | TIM1 공통 값은 그대로(Prescaler 0, Counter Period 4199, auto-reload preload Enable) | 두 채널이 주기를 공유한다. 채널 2의 PWM mode 1, Pulse 0은 채널 1과 같게 |
+| CubeMX | TIM2 `Combined Channels` = `Encoder Mode`, `Encoder Mode` = `TI1 and TI2` | A, B 모든 에지를 세는 x4 방식(TIM3과 같음) |
+| CubeMX | TIM2 Prescaler 0, Counter Period **4294967295**(32비트 최대) | TIM2는 32비트 타이머라 카운터가 0 ~ 4294967295를 순환한다. 변환 설계의 `int32` 차이 계산과 맞춤([rpm-meas-design](../../docs/rpm-meas-design.md)) |
+| CubeMX | TIM2 채널 1, 2: Polarity `Rising Edge`, IC Selection `Direct`, 분주비 `No division`, Input Filter 0 | TIM3과 같게. 신호에 지터가 있으면 필터를 올린다 |
+| CubeMX | 핀 PA0 = `TIM2_CH1`, PA1 = `TIM2_CH2` | 엔코더 RR A, B. **PA5가 아닌지 확인**(PA5는 LD2, TIM2_CH1을 PA5로 배정하는 경우가 있음) |
+| CubeMX | Driver Selector `TIM2` = `LL`, `MX_TIM2_Init`의 `Visibility (Static)` 끔 | 10(PWM)의 오류 2, 3과 같은 이유 |
+| Simulink | `PWM Output` 블록 2개(Timer `TIM1`, 채널 1과 2), `Encoder` 블록 2개(`TIM3`, `TIM2`) | 블록 구성과 `TIM2`의 `Count` 데이터형은 만들어 컴파일한 뒤 확인(TODO) |
+
+확인 (2026-11-16, CubeMX 화면과 `can_test.ioc`):
+
+- **TIM1:** `TIM1.Channel-PWM Generation2 CH2=TIM_CHANNEL_2`, 핀 `PA9 = TIM1_CH2`(채널 1은 PA8). `Period` 4199와 auto-reload preload Enable은 그대로. 채널 2의 PWM mode와 Pulse는 기본값이라 `.ioc`에 따로 저장되지 않는다.
+- **TIM2:** `TIM2.EncoderMode=TIM_ENCODERMODE_TI12`, Prescaler 0, Counter Mode Up, **Counter Period 4294967295**, Clock Division No Division, auto-reload preload Disable, 채널 1·2 모두 Rising Edge, Direct, No division, Input Filter 0. 핀 `PA0 = TIM2_CH1`, `PA1 = TIM2_CH2`(PA5로 잡히지 않았다).
+- **Project Manager:** Driver `TIM1`, `TIM2`, `TIM3` 모두 LL, `MX_TIM2_Init`은 rank 8, `Visibility (Static)` 꺼짐.
+- **남은 것:** Simulink 블록 구성(`PWM Output` 채널 2, `Encoder` TIM2)과 빌드(TODO).
+
+### 2-9. 두 엔코더·두 PWM 시험 모델 `nucleo_dual_test` (2026-11-16, 빌드와 보드 시험 완료)
+
+`nucleo_encoder_uart_test`를 복사해 만든다. 임시 복사본(`Save As`로 다른 이름)에서 같은 변경을 하고 **컴파일**한 결과이며 빌드와 보드 실행은 하지 않았다.
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| Simulink 블록 | `PWM Output`: 채널 2를 켬(`EnableChannel2`) | 한 블록에서 채널을 켜면 듀티 입력 포트가 하나 더 생긴다(컴파일로 입력 2개 확인, 둘 다 `double`). 입력 1 = 왼쪽(PA8), 입력 2 = 오른쪽(PA9) |
+| Simulink 블록 | `PWM Output`의 Sample time은 **설정창에 항목이 없다** | 마스크 파라미터 `SampleTime`(기본 0.1)이 있지만 `Visible = off`, `Enabled = off`라 화면에서 바꿀 수 없는 숨은 값이다(2026-11-16 마스크 속성으로 확인). 이 값이 무엇에 쓰이는지는 확인하지 못했다. 임시 복사본에서 0.1, -1, 0.01로 바꿔도 컴파일은 모두 통과했고, 이전 PWM 시험의 생성 코드에서 PWM 호출은 기본 주기(0.01) 단일 `step` 안에 있었다. 그래서 **건드리지 않는다** |
+| Simulink 블록 | `Constant` 75 → 입력 1, 새 `Constant` 25 → 입력 2 | 두 채널이 서로 다른 듀티로 나오는지 멀티미터로 구분(PA8 75 % ≈ 2.48 V, PA9 25 % ≈ 0.83 V 예상) |
+| Simulink 블록 | `Encoder` 복사본: Timer module `TIM2`, direction output 켬, reset input 끔, Sample time -1 | 컴파일 결과 `Count` = `uint32`, `Dir` = `boolean`(TIM3과 같은 형) |
+| Simulink 블록 | `Data Type Conversion`(`uint8`)을 하나 더 두어 TIM2 `Dir`에 연결 | `Dir`이 `boolean`이라 `Byte Pack`의 `uint8` 입력과 맞추기 위해(TIM3 때와 같은 이유) |
+| Simulink 블록 | `Byte Pack` 입력 5개 `{'uint8','uint32','uint8','uint32','uint8'}`, 출력 `uint8`, 정렬 1 | 헤더 170, FL 카운트(TIM3), FL 방향, RR 카운트(TIM2), RR 방향을 빈칸 없이 11바이트로 묶음(컴파일로 출력 11개 확인) |
+| 배선 | FL 엔코더 A → PA6(D12), B → PA7(D11)(기존). RR 엔코더 A → PA0(A0, CN8-1), B → PA1(A1, CN8-2). 두 엔코더 VCC → 3V3, GND → GND | 시험은 3.3 V 구동(이전 시험과 같음). RR의 A, B 색은 FL과 같게 연결해 전진 방향 부호를 비교 가능하게 |
+| PC | `scripts/read_encoder2_uart.m`(`serialport`, 115200) | 11바이트 프레임을 읽어 FL, RR의 순 카운트, 속도, 전진 부호를 반영한 RPM 출력. 파서 자체 시험 포함 |
+
+시험 결과 (2026-11-16, [포트폴리오 14](../../portfolio/14-dual-encoder-dual-pwm.md)): 빌드 성공(`nucleo_dual_test.bin` 10,936 B). 멀티미터로 25 % = 0.828 V, 75 % = 2.484 V, 20.05 kHz. `read_encoder2_uart`로 프레임 100.6개/초, RR(TIM2) 카운트 감소 -5705(5초), 방향 비트 모두 1, 32비트 순환 처리 확인. FL(TIM3)과 RR을 전진 방향으로 약 3바퀴씩 20초 동시에 돌린 시험에서 FL **+11519**, RR **-11616**(전진 부호 FL 증가, RR 감소)이 나왔다.
+
 ## 3. 새 주변장치를 추가하는 순서 (체크리스트)
 
 1. **CubeMX**
