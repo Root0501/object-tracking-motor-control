@@ -140,6 +140,44 @@ TIM3을 고른 이유: 16비트 일반 타이머이고 PA6/PA7을 쓴다. TIM1�
 
 **다음(제안):** CubeMX에서 CAN1 동작 모드를 `Loopback`으로 바꾸고, 보드가 보낸 프레임을 스스로 받아 UART로 확인한다. 이 방법이면 SN65HVD230이나 다른 CAN 노드 없이 송수신을 시험할 수 있다. 동작은 RM0390 Rev 9 30.5절(1023~1024쪽)로 확인했다([[bxCAN-루프백-모드]]). 모드 이름과 위치는 CubeMX 화면에서 확인한다.
 
+#### 2-7b. 루프백 설정 (2026-11-16, 화면과 `.ioc`에서 확인한 값)
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| CubeMX | CAN1 > Parameter Settings > Advanced Parameters > Operating Mode = `Loopback` (`.ioc`에 `CAN1.Mode=CAN_MODE_LOOPBACK`) | 보낸 프레임을 수신 쪽으로 되돌려 트랜시버·다른 노드 없이 송수신 확인. 실제 버스 시험 때는 `Normal`로 되돌린다 |
+| CubeMX | Prescaler 6, BS1 11 Times, BS2 2 Times → 500000 bit/s(비트 시간 2000 ns, 시간 단위 142.857 ns), 재동기 점프 1 | 라즈베리파이와 맞출 속도. 루프백에서도 값은 그대로 두어 `Normal` 전환 때 다시 안 만진다 |
+| CubeMX | Time Triggered, Automatic Bus-Off, Wake-Up, Retransmission, Receive FIFO Locked, Transmit FIFO Priority 모두 `Disable` | 기본값 그대로. 이번 시험에 필요 없음 |
+| 모델 설정 | Build action `Build, load and run`, `STM32CubeMX project file` = `C:\OTMC_Project\cubemx\can_test\can_test.ioc`, 장치 `STM32F446R(C-E)Tx`, Connectivity `st-link`, SWD, 4000 kHz, 다운로드 전 플래시 전체 삭제 켜짐 | 이전 빌드 확인 때는 `Build`였다. 이번에는 보드에 올려야 동작을 볼 수 있다 |
+| Simulink 블록 `CAN Read` | Module `CAN1`, Operation mode `Data`, Output type `Unpacked`, Read source `FIFO 0`, 식별자 유형·원격·수신 FIFO 채움·상태 출력 모두 끔, Timeout 0.001, Sample time -1 | FIFO 0에서 8바이트 데이터를 읽음. 출력 포트는 3개(출력1 `uint8` 8×1 데이터, 출력2 `uint8` 스칼라, 출력3 `uint32` 스칼라). 출력2·3의 의미는 UART 값을 보고 확인(TODO) |
+| Simulink 블록 `CAN Write` | Module `CAN1`, 식별자 100(입력 포트), 데이터 길이 8(입력 포트), 표준 11비트, Raw data, Timeout 0.001, Sample time -1 | 모델에서 읽은 값. 입력은 `uint8[8]` 데이터, 길이(8), 식별자(100) |
+
+#### 2-7c. 루프백 확인용 모델 구성 (2026-11-16, 화면과 생성 코드에서 확인한 값)
+
+보낸 것이 돌아오는지를 PC에서 숫자로 보려고 만든 구성이다. 읽는 법은 [[CAN-루프백-UART-값-읽는-법]].
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| 모델 설정 | 고정 스텝, 이산, 스텝 크기 0.01 | 이전 시험과 같은 100 Hz. 송신, 수신, UART 프레임이 한 주기에 한 번씩 돈다 |
+| 모델 설정 | 시작 0, 정지 시간 10.0 | 기본값. 보드에서 10초 뒤에 멈추는지는 확인하지 못했다(TODO, 우리는 3초씩만 받았다) |
+| Simulink 블록 | `Counter Free-Running`: 비트 수 8, 샘플 시간 0.01 | 매 스텝 1씩 늘고 255 다음 0으로 돈다. 출력이 `uint8`이라 첫 데이터 바이트로 바로 쓰고, 값이 순서대로 오는지로 "새 메시지가 왔는지"를 구분한다. 샘플 시간은 이 블록에 직접 줘야 한다 |
+| Simulink 블록 | `Constant`(`zeros(1,7,'uint8')`) + `Mux`(입력 2개) → `CAN Write` `Data` | `CAN Write`는 `uint8` 8바이트를 받는다. 카운터 1개 + 0 7개로 8바이트를 만든다(컴파일 결과 `uint8` 8개) |
+| Simulink 블록 | `Constant1` = 8 → `Length`, `Constant2` = 100 → `Id` | 데이터 길이 8(CAN 한 프레임 최대), 식별자 100(임의 선택, 11비트 범위) |
+| Simulink 블록 | `CAN Read`/`CAN Write`에서 **상태 출력**과 **FIFO 수준 출력**을 켬 | 1차 시험에서 수신이 없었는데도 성공처럼 보였다. `CAN Read`는 FIFO가 비면 값을 쓰지 않고 반환값만 1로 주므로, 반환값(상태)을 봐야 수신 여부를 알 수 있다. FIFO 수준은 송신 메일박스가 차는지, 수신이 쌓이는지 보려는 것이다 |
+| Simulink 블록 | `Byte Pack`: 출력 `uint8`, 입력 8개 `{'uint8','uint8','uint8','uint32','uint32','uint8','uint32','uint8'}`, 정렬 1 | 헤더, 데이터 8, 길이, 식별자, 수신 FIFO, 수신 상태, 송신 FIFO, 송신 상태를 빈칸 없이 24바이트로 붙인다. 정렬 1이라 패딩이 없어 PC 파서의 바이트 위치가 고정된다 |
+| Simulink 블록 | `Constant` 170 (`uint8`) → `Byte Pack` 1번 | 프레임 시작 표식. 파서는 170이 24바이트 간격으로 이어질 때만 프레임으로 인정한다 |
+| Simulink 블록 | `UART/USART Write`: module `USART2`, `Specify length` 끔, blocking 끔, `Output status` 끔 | USART2가 ST-LINK 가상 COM이라 PC로 나간다. 입력 폭(24)이 고정이라 길이 지정이 필요 없다. blocking을 끄면 전송을 기다리지 않아 10 ms 주기가 멈추지 않는다 |
+| PC | `scripts/read_can_uart.m` (`serialport`, 115200) | 24바이트 프레임을 분해해 상태와 값을 출력. 보드 없이 하는 파서 자체 시험 포함 |
+
+확인하지 못한 것: 저장본(`.slx`)이 아직 4입력 `Byte Pack`이고 상태 출력이 꺼진 옛 설정으로 읽혔다(2026-11-16 확인). 보드에는 상태 출력과 24바이트 구성이 올라갔으므로(생성 코드로 확인) 저장하지 않은 수정본으로 빌드한 것이다. 저장 후 이 표를 다시 대조한다.
+
+#### 2-7d. 루프백이 동작하게 한 마지막 조건 (2026-11-16, 시험 결과로 확인)
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| 배선 | **PB8(Arduino D15, CN5 맨 위)을 3V3에 점퍼로 연결**한 뒤 리셋 | 트랜시버가 없어 CAN1_RX(PB8)가 떠 있으면 코어가 초기화 모드(MSR `INAK` = 1)를 못 벗어났다. RX를 High(열성)로 잡으니 코어가 시작하고 송수신이 됐다. 루프백이어도 필요했다(실측, RM0390 문장만으로는 알 수 없었음) |
+| CubeMX (제안, 아직 안 함) | CAN1 GPIO Settings에서 PB8 `Pull-up` | 점퍼 대신 영구 해결. 트랜시버를 연결하면 SN65HVD230의 RXD가 High를 잡아 주므로 해가 없다. 적용 후 점퍼 없이 같은 결과가 나오는지 확인 필요 |
+| 진단 도구 | STM32CubeProgrammer, ST-LINK Hot plug, Device memory `0x40006400`, 크기 `0x20`, 32비트 | 실행 중인 보드의 CAN1 레지스터를 읽는다. MSR `INAK`, BTR `LBKM`, TSR 메일박스 상태를 확인 ([[CAN-루프백-UART-값-읽는-법]] 7절) |
+
 ## 3. 새 주변장치를 추가하는 순서 (체크리스트)
 
 1. **CubeMX**
