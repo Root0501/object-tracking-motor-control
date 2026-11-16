@@ -126,6 +126,20 @@ TIM3을 고른 이유: 16비트 일반 타이머이고 PA6/PA7을 쓴다. TIM1�
 
 프레임 크기: 1 + 4 + 1 = 6바이트, 100 Hz면 초당 600바이트라 115200 baud(약 11.5 kB/s)로 충분하다.
 
+### 2-7. CAN 시험 (`nucleo_can_test.slx`, 진행 중)
+
+이전 모델 `can_test.slx`(2026-10-27에 F446RE용 빌드에 성공했던 기록이 있음)를 복사해서, **현재 `.ioc`로도 CAN 블록이 빌드되는지** 확인했다. 결과(2026-11-16): **빌드 성공**, `nucleo_can_test.bin` 10,320 B, 생성 코드가 `MW_CAN_ReceiveMessage`, `stm_can_hal.h`를 쓰고 `stm32f4xx_hal_can.c`가 컴파일됨(사진 `portfolio/images/92`).
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| CubeMX (`can_test.ioc`) | CAN1, PB8(RX)/PB9(TX), 500 kbps(프리스케일러 6, BS1 11, BS2 2), 드라이버 HAL, `MX_CAN1_Init` static 꺼짐 | 라즈베리파이와의 통신 속도. LL에는 CAN 드라이버가 없는 것으로 알고 있어 HAL(확인 필요). `.ioc`에서 확인한 값 |
+| Simulink 블록 `CAN Write` | CAN1, Transmit, 식별자 100(입력), 데이터 길이 8(입력), 원시 데이터 `uint8[8]`, Timeout 0.001 s | 이전 모델에 저장된 값(모델에서 읽음) |
+| Simulink 블록 `CAN Read` | CAN1, Receive, FIFO 0, 표준 11비트 식별자 | 같음 |
+| 모델 설정 | `STM32F4xx Based`, `can_test.ioc`, Build action `Build` | 빌드만 확인하려고(보드에 올리지 않음) |
+| 보드 설정의 CAN 그룹 | `Accept all messages (in FIFO 0)` 켜짐, 인터럽트 꺼짐 | 폴링으로 FIFO 0을 읽는다 |
+
+**다음(제안):** CubeMX에서 CAN1 동작 모드를 `Loopback`으로 바꾸고, 보드가 보낸 프레임을 스스로 받아 UART로 확인한다. 이 방법이면 SN65HVD230이나 다른 CAN 노드 없이 송수신을 시험할 수 있다. 동작은 RM0390 Rev 9 30.5절(1023~1024쪽)로 확인했다([[bxCAN-루프백-모드]]). 모드 이름과 위치는 CubeMX 화면에서 확인한다.
+
 ## 3. 새 주변장치를 추가하는 순서 (체크리스트)
 
 1. **CubeMX**
