@@ -102,7 +102,7 @@
 ## 작업 방식 메모 (새 세션용)
 
 - **규칙 (CLAUDE.md):** 정리·설명 문서는 **묻지 않고** 알맞은 폴더에 저장한다. 하드웨어 시험을 안내할 때마다 CubeMX와 Simulink에서 설정한 것과 이유를 표로 정리하고 `CubeMX와-Simulink-설정-정리` 노트 2절에 이어 적는다. 커밋은 "커밋해"라고 할 때만 하고 푸시는 하지 않는다. 확인하지 못한 값은 지어내지 않고 `TODO`로 남긴다.
-- **ST 문서 받기:** 터미널은 인터넷이 막혀 있다(샌드박스). 지금은 브라우저 도구로 PDF 주소를 열어 **저장 창을 띄우면 근호 님이 `datasheets/`에 직접 저장**한다. PDF 글자는 `node scripts/pdf_extract_text.js 입력.pdf 출력.txt`로 추출해서 읽는다(ST 문서 3개에서 동작, 그림 PDF는 불가). 저작권상 문서 문장은 옮기지 않고 요약한다.
+- **ST 문서 받기:** 터미널은 인터넷이 막혀 있다(샌드박스). 지금은 브라우저 도구로 PDF 주소를 열어 **저장 창을 띄우면 근호 님이 `datasheets/`에 직접 저장**한다. PDF 글자는 `node scripts/pdf_extract_text.js 입력.pdf 출력.txt`로 추출해서 읽는다(ST 문서 3개에서 동작, 그림 PDF는 불가). 저작권상 문서 문장은 옮기지 않고 요약한다. 그림·표가 이미지인 PDF 쪽은 `powershell -ExecutionPolicy Bypass -File scripts/pdf_to_png.ps1 -Pdf 파일 -OutDir 폴더 -Pages 2,3`으로 PNG를 만들어 Read로 본다(`pdftoppm`이 없어 Read의 PDF 렌더는 안 됨, TB6612FNG 데이터시트로 확인, 2026-11-16).
 - **영상:** 휴대폰 영상이 HEVC(H.265)면 MATLAB `VideoReader`가 열지 못한다. H.264로 받아야 한다. 영상 분석은 `scripts/rpm_from_video.m`.
 - **AI 답은 가설이다:** 점퍼 시험 원리, 회전당 카운트(4106 가설)처럼 틀린 적이 있어서 항상 측정과 문서로 확인한다. 기억에 의존한 설명은 그렇게 표시한다.
 - **직접 만들기:** 모델은 근호 님이 손으로 만들고 Claude는 안내와 막힌 곳 도움을 한다 (`.slx`를 Claude가 대신 만들지 않는다).

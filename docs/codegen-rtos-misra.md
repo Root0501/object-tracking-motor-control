@@ -143,7 +143,7 @@ otmc_ctrl_types.h, _private.h, rtwtypes.h
 
 1. CubeMX에서 F446RE 프로젝트를 만든다. 이미 `cubemx/can_test/`에 CAN 시험 프로젝트가 있다. 그 `.ioc`를 복사해서 시작하면 클럭, CAN 설정을 재사용한다.
 2. **FreeRTOS(CMSIS-RTOS v2)** 켠다. FreeRTOS를 쓰면 HAL의 시간 기준을 SysTick이 아닌 **다른 타이머(예: TIM6)** 로 바꾼다. `can_test`에는 이미 `stm32f4xx_hal_timebase_tim.c`가 있어 그렇게 돼 있다.
-3. 주변장치: TIM(PWM 2개, 엔코더 4개 또는 입력 캡처), CAN1, USART1 또는 USART6(HC-05), GPIO(TB6612 방향, STBY).
+3. 주변장치: TIM(PWM 2개, 엔코더 2개: 2026-11-16 결정, FL과 RR), CAN1, USART6(HC-05), GPIO(TB6612 방향, STBY). 핀은 [pin-assignment.md](pin-assignment.md)(제안).
 4. 생성된 프로젝트에 **생성 코드 폴더**(`app/`)와 `otmc_io.c/.h`를 추가하고 include 경로에 넣는다. `ert_main.c`는 넣지 않는다.
 
 ### 단계 7. 태스크 구성 (RTOS 연결)
