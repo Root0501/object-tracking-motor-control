@@ -27,7 +27,7 @@
 
 ## 아직 안 한 것 / 주의
 
-- **커밋 상태:** 마지막 커밋 `ec03c4b`(포트폴리오 11, 12 해시 기록, 앞의 `8340def`이 11-15~16 실측 전체). 그 뒤 변경은 아래 "다음 시작 순서" 2번을 본다.
+- **커밋 상태:** 마지막 커밋 `7ff6f0d`(CAN 빌드 확인, RM0390 확인, 인수인계). 미커밋은 확인하지 않은 `models/otmc_ctrl.slx`뿐이다.
 - **하드웨어 (2026-11-04):** 부품은 모두 도착, 멀티미터는 11-05 도착. 멀티미터로 벅 컨버터를 6V로 맞추기 전에는 **TB6612FNG의 VM이나 모터에 연결하지 않는다.** 리튬 셀 보호회로의 과전류 차단 값, 휴대폰 OS(HC-05 vs BLE)는 아직 모른다.
 - **결정 (2026-11-05):** BT 속도 지령은 **연속 값(0~120)**, 휴대폰은 **안드로이드(HC-05 유지)**, 벅 컨버터는 입력 약 7.7V에서 **6V로 조정 완료**. 연속 값이라 `bt_cmd_zero`를 작은 임계값으로 판정할지는 제안 상태
 - **하드웨어 막힘 (2026-11-05):** 9V 배터리가 아직 없다(Nucleo용 USB 케이블은 11-09 도착). 리튬 셀 라벨은 `ZM186501P-2200`(보호회로 포함 2200 mAh, 1ICR19/66)이고 과전류 차단 값은 라벨에 없다
@@ -42,7 +42,7 @@
 (2026-11-16 기준)
 
 1. **MATLAB을 켜고 `C:\OTMC_Project\otmc.prj`를 연다.**
-2. **Claude Code를 같은 폴더에서 열고 "왔어요"라고 말한다.** (이 파일과 `docs/todo.md`를 읽고 안내한다) **커밋 상태:** 마지막 커밋 `ec03c4b`. 그 뒤 아직 커밋하지 않은 것: `docs/todo.md`, `docs/progress.md`, `portfolio/11`(RM0390 출처 추가), `portfolio/images/92`, `scripts/pdf_extract_text.js`(새 파일), `study-notes/STM32-하드웨어/`의 `bxCAN-루프백-모드`, `영상으로-RPM-측정하는-법`(새 노트)과 갱신된 `CubeMX와-Simulink-설정-정리`, `데이터시트-읽는-법`, `study-notes/목차.md`, 새 시험 모델 `models/experiments/nucleo_can_test.slx`. **내용을 확인하지 않은 `models/otmc_ctrl.slx`는 계속 제외해 왔다**(`scripts/check_otmc_ctrl.m`을 돌려 보고 커밋하거나 되돌릴지 정한다). 커밋은 "커밋해"라고 말할 때만 한다.
+2. **Claude Code를 같은 폴더에서 열고 "왔어요"라고 말한다.** (이 파일과 `docs/todo.md`를 읽고 안내한다) **커밋 상태:** 마지막 커밋 `7ff6f0d`. 남은 미커밋은 **내용을 확인하지 않은 `models/otmc_ctrl.slx`뿐이며 계속 제외해 왔다**(`scripts/check_otmc_ctrl.m`을 돌려 보고 커밋하거나 되돌릴지 정한다). 커밋은 "커밋해"라고 말할 때만 한다.
 3. **다음 본 작업: CAN 루프백 시험** (CAN Read/Write가 보드 안에서 실제로 송수신되는지, 트랜시버 없이).
    - **2a (근호 님이 직접):** CubeMX에서 `cubemx/can_test/can_test.ioc`를 열고 Pinout & Configuration > Connectivity > CAN1 > Parameter Settings에서 동작 모드를 **`Loopback`**으로 바꿔 `Ctrl+S`(`GENERATE CODE`는 누르지 않음). CAN1 Parameter Settings 화면을 Claude에게 보여 준다.
    - **2b:** `models/experiments/nucleo_can_test.slx`의 `CAN Read` 블록 설정창을 보여 주면 Claude가 구성을 정한다. 제안 구성: `CAN Write`가 식별자 100으로 첫 바이트가 1씩 늘어나는 8바이트를 매 스텝 보내고, `CAN Read`가 FIFO 0에서 읽은 값을 헤더 + 데이터로 묶어 UART(USART2)로 전송, PC에서 카운터가 1씩 늘어나는지 확인(스크립트는 `read_encoder_uart.m`을 참고해 새로 만든다). 이 모델은 `Build action`이 `Build`로 되어 있어 보드에는 올라가지 않았다. 올릴 때는 `Build, load and run`.
