@@ -168,14 +168,14 @@ TIM3을 고른 이유: 16비트 일반 타이머이고 PA6/PA7을 쓴다. TIM1�
 | Simulink 블록 | `UART/USART Write`: module `USART2`, `Specify length` 끔, blocking 끔, `Output status` 끔 | USART2가 ST-LINK 가상 COM이라 PC로 나간다. 입력 폭(24)이 고정이라 길이 지정이 필요 없다. blocking을 끄면 전송을 기다리지 않아 10 ms 주기가 멈추지 않는다 |
 | PC | `scripts/read_can_uart.m` (`serialport`, 115200) | 24바이트 프레임을 분해해 상태와 값을 출력. 보드 없이 하는 파서 자체 시험 포함 |
 
-확인하지 못한 것: 저장본(`.slx`)이 아직 4입력 `Byte Pack`이고 상태 출력이 꺼진 옛 설정으로 읽혔다(2026-11-16 확인). 보드에는 상태 출력과 24바이트 구성이 올라갔으므로(생성 코드로 확인) 저장하지 않은 수정본으로 빌드한 것이다. 저장 후 이 표를 다시 대조한다.
+저장본 확인(2026-11-16): `nucleo_can_test.slx`에 위 설정(`CAN Read` 상태·수신 FIFO 출력, `CAN Write` 상태·송신 FIFO 출력, `Byte Pack` 8입력)이 반영되어 있다.
 
 #### 2-7d. 루프백이 동작하게 한 마지막 조건 (2026-11-16, 시험 결과로 확인)
 
 | 곳 | 설정 | 이유 |
 | --- | --- | --- |
-| 배선 | **PB8(Arduino D15, CN5 맨 위)을 3V3에 점퍼로 연결**한 뒤 리셋 | 트랜시버가 없어 CAN1_RX(PB8)가 떠 있으면 코어가 초기화 모드(MSR `INAK` = 1)를 못 벗어났다. RX를 High(열성)로 잡으니 코어가 시작하고 송수신이 됐다. 루프백이어도 필요했다(실측, RM0390 문장만으로는 알 수 없었음) |
-| CubeMX (제안, 아직 안 함) | CAN1 GPIO Settings에서 PB8 `Pull-up` | 점퍼 대신 영구 해결. 트랜시버를 연결하면 SN65HVD230의 RXD가 High를 잡아 주므로 해가 없다. 적용 후 점퍼 없이 같은 결과가 나오는지 확인 필요 |
+| 배선(확인용, 풀업 적용 뒤 불필요) | **PB8(Arduino D15, CN5 맨 위)을 3V3에 점퍼로 연결**한 뒤 리셋 | 트랜시버가 없어 CAN1_RX(PB8)가 떠 있으면 코어가 초기화 모드(MSR `INAK` = 1)를 못 벗어났다. RX를 High(열성)로 잡으니 코어가 시작하고 송수신이 됐다. 루프백이어도 필요했다(실측, RM0390 문장만으로는 알 수 없었음) |
+| CubeMX | CAN1 GPIO Settings에서 **PB8(`CAN1_RX`) `Pull-up`** (`.ioc`: `PB8.GPIO_PuPd=GPIO_PULLUP`, 생성된 `stm32f4xx_hal_msp.c`에서 PB8만 `GPIO_PULLUP`, PB9는 `NOPULL`) | 점퍼 대신 영구 해결. 트랜시버 없이도 CANRX가 High로 잡혀 코어가 시작한다(4차 시험 성공). 트랜시버를 연결하면 SN65HVD230의 RXD가 High를 잡아 주므로 해가 없을 것으로 보지만 실제 버스에서 확인 전 |
 | 진단 도구 | STM32CubeProgrammer, ST-LINK Hot plug, Device memory `0x40006400`, 크기 `0x20`, 32비트 | 실행 중인 보드의 CAN1 레지스터를 읽는다. MSR `INAK`, BTR `LBKM`, TSR 메일박스 상태를 확인 ([[CAN-루프백-UART-값-읽는-법]] 7절) |
 
 ## 3. 새 주변장치를 추가하는 순서 (체크리스트)
