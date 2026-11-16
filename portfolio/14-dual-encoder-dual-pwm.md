@@ -6,7 +6,7 @@
 - PC 스크립트: `scripts/read_encoder2_uart.m`
 - 관련 문서: [핀 배정표](../docs/pin-assignment.md), [rpm_meas 변환 설계](../docs/rpm-meas-design.md), [CubeMX와 Simulink 설정 정리](../study-notes/STM32-하드웨어/CubeMX와-Simulink-설정-정리.md) 2-8, 2-9절
 - 이전 기록: [11 엔코더 입력과 UART 출력](11-encoder-tim3-uart.md), [10 PWM 출력](10-pwm-output-tim1.md)
-- 상태: **완료(무부하 손 회전 시험 범위).** PWM 두 채널(75 %, 25 %, 20 kHz)과 두 엔코더(20초, FL **+11519**, RR **−11616**, 전진 부호 FL 증가·RR 감소)가 한 모델에서 확인됐다. 모터 구동 시험은 아직이다. 커밋 해시: TODO
+- 상태: **완료(무부하 손 회전 시험 범위).** PWM 두 채널(75 %, 25 %, 20 kHz)과 두 엔코더(20초, FL **+11519**, RR **−11616**, 전진 부호 FL 증가·RR 감소)가 한 모델에서 확인됐다. 모터 구동 시험은 아직이다. 커밋 해시: `c5d9c5a`
 
 ## 목표
 
@@ -172,4 +172,4 @@ RR(TIM2): 순 카운트 -11616, 카운트 속도 -578.5/s, 전진 RPM 9.0 (부�
 
 - 모델: `models/experiments/nucleo_dual_test.slx`, 스크립트: `scripts/read_encoder2_uart.m`(`read_encoder2_uart("COM4", 5)`, 파서 자체 시험 `read_encoder2_uart("selftest")`)
 - 생성 코드: `work/codegen/nucleo_dual_test_ert_rtw/nucleo_dual_test.c`(git 제외), `setDutyCycleInPercentageChannel1/2`, `MX_TIM2_Init`
-- 커밋: TODO
+- 커밋: `c5d9c5a`
