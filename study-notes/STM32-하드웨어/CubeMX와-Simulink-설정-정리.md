@@ -217,6 +217,46 @@ TIM3을 고른 이유: 16비트 일반 타이머이고 PA6/PA7을 쓴다. TIM1�
 
 시험 결과 (2026-11-16, [포트폴리오 14](../../portfolio/14-dual-encoder-dual-pwm.md)): 빌드 성공(`nucleo_dual_test.bin` 10,936 B). 멀티미터로 25 % = 0.828 V, 75 % = 2.484 V, 20.05 kHz. `read_encoder2_uart`로 프레임 100.6개/초, RR(TIM2) 카운트 감소 -5705(5초), 방향 비트 모두 1, 32비트 순환 처리 확인. FL(TIM3)과 RR을 전진 방향으로 약 3바퀴씩 20초 동시에 돌린 시험에서 FL **+11519**, RR **-11616**(전진 부호 FL 증가, RR 감소)이 나왔다.
 
+### 2-10. HC-05 블루투스 USART6 시험 (2026-11-23, 진행 중: CubeMX 설정은 화면으로 확인, 배선·Simulink·폰 시험은 아직)
+
+CubeMX 화면 확인(2026-11-23, 근호 님 스크린샷): USART6 `Asynchronous`, 핀 `USART6_TX` = PC6, `USART6_RX` = PC7, Baud 9600, 8 Bits(Parity 포함), Parity None, Stop 1, Data Direction Receive and Transmit, Over Sampling 16. Project Manager에서 USART6 Driver = `LL`, `MX_USART6_UART_Init`의 `Visibility (Static)` 끔, 생성 순서 9번.
+
+핀 배정은 [pin-assignment](../../docs/pin-assignment.md): TX = PC6(Morpho CN10-4), RX = PC7(D9, CN5-2). 앱은 아직 없고 범용 블루투스 터미널 앱으로 시험한다.
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| CubeMX | `USART6` = `Asynchronous`, 핀 PC6 = TX, PC7 = RX | USART1의 기본 핀 PA9/PA10은 PWM과 방향 핀에 쓰고, USART2(PA2/PA3)는 ST-LINK 가상 COM이라 피함 |
+| CubeMX | Baud rate **9600**, 8 bit, Parity None, Stop 1 (TODO: HC-05 데이터 모드 기본값이 9600이라고 알려져 있으나 이 모듈의 값은 확인 전) | 글자가 깨지면 모듈 설정과 불일치 |
+| CubeMX | Driver Selector `USART6` = `LL`, `MX_USART6_UART_Init`의 `Visibility (Static)` 끔 | 다른 주변장치와 같은 이유(3절) |
+| 배선 | HC-05 `VCC` → `5V`(측정 4.78 V), `GND` → `GND`, `TXD` → PC7, `RXD` → PC6 | HC-05 전원 범위 3.6~6 V. TX와 RX는 서로 교차. 신호는 3.3 V라 레벨시프터 불필요 |
+| Simulink | `UART/USART Write`와 `UART/USART Read`의 module `USART6` (TODO: 블록 파라미터와 데이터형은 모델에서 확인) | 이전 UART 시험(2-6)과 같은 블록, module만 USART6 |
+
+Simulink 시험 모델 `nucleo_hc05_test` (2026-11-23 안내, 만들기 전, 값은 모두 계획):
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| Simulink 모델 | `nucleo_encoder_uart_test`를 `nucleo_hc05_test`로 `Save As`하고 엔코더·Byte Pack 블록은 지움 | 하드웨어 구현 설정(보드, `.ioc` 경로, 고정 스텝 0.01 s)을 그대로 물려받음 |
+| Simulink 블록 | `Counter Limited`(Upper limit 25, 출력 `uint8`, Sample time 0.1) + `Constant` 65(`uint8`) → `Add`(출력 `uint8`) → `UART/USART Write` | 'A'~'Z'가 0.1 s마다 순환하며 나가서 폰 화면에서 살아 있는지와 순서를 눈으로 확인. 초당 10바이트라 9600 baud(약 960 B/s)에 여유 |
+| Simulink 블록 | `UART/USART Write`: module `USART6`, blocking 끔, `Specify length` 끔 | 2-6과 같은 이유(10 ms 제어 루프가 전송을 기다리지 않게). 파라미터는 화면 확인 전(TODO) |
+
+확인한 값(`.ioc`, 모델, 터미널 앱 화면)은 시험 후 위 표에 반영한다.
+
+### 2-11. HC-05 AT 모드 확인용 중계 모델 `nucleo_hc05_at` (2026-11-23 안내, 만들기 전, 값은 계획)
+
+HC-05가 폰 검색에 안 떠서 모듈 상태(역할, 보율, 이름)를 보려고 한다. USB-UART 어댑터 주문은 기록이 없어 Nucleo를 중계기로 쓴다(PC ↔ USART2(ST-LINK 가상 COM) ↔ USART6 ↔ HC-05).
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| CubeMX | USART6 Baud **38400**(시험 뒤 HC-05 데이터 보율로 되돌림). USART2는 115200 그대로 | HC-05의 AT 모드 통신 속도가 보통 38400(확인 전) |
+| Simulink 블록 | `UART/USART Read`(USART2) 데이터 → `UART/USART Write`(USART6), `Output read length`(Read)와 `Specify length of data to write`(Write)를 켜고 길이 연결 | 라이브러리 블록 파라미터를 확인함(`DataLength`, `OutputLength`, `LengthOfDataToSend`). 길이를 안 주면 Write가 배열 전체를 보내 쓰레기 값이 나감 |
+| Simulink 블록 | 반대 방향으로 `Read`(USART6) → `Write`(USART2)를 하나 더 | HC-05의 응답을 PC로 돌려보냄 |
+| Simulink 블록 | Read: `DataLength` 32, blocking 끔, Sample time 0.01(TODO: 길이 포트의 데이터형은 컴파일로 확인) | 응답 한 줄(수십 바이트)을 놓치지 않는 크기와 주기(추정) |
+| PC | `serialport(COMx, 115200)`, 터미네이터 CR+LF로 `AT` 전송 | 기존 스크립트와 같은 방식 |
+
+시험 기록(2026-11-23, 근호 님 MATLAB 화면): ① HC-05 연결 상태에서 `AT` 보내기 → 응답 없음(시간 초과). ② PC6과 PC7을 점퍼로 이은 루프백 → 응답 없음. ③ 모델을 `Read`(USART2) → `Write3`(USART2) 에코로 바꾸면 `AT` + CR/LF 4바이트가 4바이트로, 이어서 32바이트를 보내면 합계 36바이트로 돌아옴. 결론: USART2 `Read`/`Write`와 길이 연결은 정상이고(Data length 32여도 4바이트가 통과함), 문제는 USART6 쪽(PC6 위치 또는 연결, 또는 HC-05)에 있다. PC6 위치는 도통으로 확인했다(CN10-3이 `SCL/D15`와 울림 = PB8, 따라서 CN10-4 = PC6). ④ 점퍼를 CN10-4(PC6)와 PC7(D9)에 연결한 USART6 루프백에서 `AT` + CR/LF 4바이트가 PC까지 돌아옴(`n = 4`) → 중계 경로(PC ↔ USART2 ↔ USART6) 전체 정상. 루프백은 양쪽 보율이 같으면 성공하므로 USART6 보율 38400 설정은 이 시험으로 검증되지 않는다. ⑤ HC-05를 AT 모드(LED 2초에 한 번)로 연결해 `AT`를 보내도 응답이 없었다. CubeMX 화면은 38400이었지만 저장된 `.ioc`는 `USART6.BaudRate=9600`이었다(`Ctrl+S` 누락, 빌드는 저장된 `.ioc`를 읽음). 저장 후 다시 빌드·시험하자 **`OK`(+ CR/LF) 4바이트 응답**이 왔다(2026-11-23). 교훈: CubeMX 화면 값이 아니라 저장된 `.ioc`를 `Select-String`으로 확인한 뒤 빌드한다.
+
+HC-05 상태 읽기 결과(2026-11-23, AT 명령 응답 화면): `VERSION:3.0-20170601`, `NAME:HC-05`, **`ROLE:1`(마스터)**, `UART:9600,0,0`(데이터 보율 9600, 정지 1, 패리티 없음), `PIN:"1234"`, `STATE:INITIALIZED`, `CMODE:0`, `ADDR:98D3:41:F6ECC1`. 해석: 마스터 역할이라 폰이 검색할 수 없었고(LED는 빠르게 깜빡였지만 페어링 대기가 아님), 데이터 보율 9600은 처음 CubeMX 값과 맞았다. 조치 계획: `AT+ROLE=0`, `AT+CMODE=1`, `AT+RESET` 후 USART6를 9600으로 되돌려 다시 빌드.
+
 ## 3. 새 주변장치를 추가하는 순서 (체크리스트)
 
 1. **CubeMX**
