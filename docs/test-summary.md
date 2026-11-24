@@ -1,0 +1,86 @@
+# 시험 정리 (한눈에 보는 목록)
+
+마지막 갱신: 2026-11-24. 지금까지 한 시험이 **무엇을 확인하려던 것이고, 어떻게 했고, 무엇이 확인됐고, 무엇이 확인되지 않았는지**를 한 곳에 모은 문서다. 세부 화면·문제 해결 과정은 `portfolio/`의 각 항목에 있고, 여기서는 링크만 건다. 값은 기록에서 확인된 것만 적었고, 모르는 값은 `TODO`로 남겼다.
+
+**갱신 규칙:** 시험을 새로 하거나 결과를 받으면 아래 알맞은 표에 한 줄을 추가·수정하고, 4장 "아직 하지 않은 시험"에서 해당 항목을 옮긴다(CLAUDE.md 작업 원칙).
+
+## 0. 시험 단계(수준) 구분
+
+같은 "통과"라도 무엇을 보증하는지가 다르다. 표의 "수준" 열이 이것이다.
+
+| 수준 | 뜻 | 보증하는 것 | 보증하지 않는 것 |
+| --- | --- | --- | --- |
+| **시뮬(가상 모터)** | PC에서 시나리오를 돌려 단언(assert)으로 확인. 모터는 1차 지연 모델(K = 1.6, τ = 0.2, **임시값**) | 알고리즘 논리가 설계대로 동작 | 실제 모터·관성·엔코더 잡음, 임시값의 타당성 |
+| **보드(무부하)** | Nucleo-F446RE에 올려 책상에서 확인. 모터 없이 손으로 돌리거나 점퍼, 멀티미터 사용 | 블록·CubeMX 설정이 보드에서 빌드·동작, 핀 배정 | 모터 구동, 부하, 전원 노이즈 |
+| **측정** | 부품·전원·모터를 멀티미터·영상으로 잰 값 | 전압, 속도, 카운트 등 실제 값 | 폐루프 제어 동작 |
+| **실주행** | 모터를 제어기로 구동 | (아직 없음) | |
+
+## 1. PC 시뮬레이션 시험 (알고리즘)
+
+| # | 시험 | 확인하려던 것 | 방법 | 결과 | 한계 | 수준 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| S1 | 모터 속도 루프 | PID로 목표 속도를 따라가는지, 포화 시 안티와인드업이 필요한지 | `motor_pid.slx`, 목표 200(모터 최대보다 큼)과 200 → 100 하강. 안티와인드업 없음/역계산(Kb=1)/고정 3방식 비교 | 목표 200: 약 2.7 s에 160 RPM에서 멈춤, 오버슈트 없음. 하강 시 **없음**은 약 0.6 s 지연 후 느리게 감소, **역계산**은 약 120까지 급강하 후 느림, **고정**은 즉시 하강(약 96까지 언더슈트 약 4 %, 105 이내 진입 약 0.4 s) → 고정(clamping) 채택 | 가상 모터 | 시뮬 | [01](../portfolio/01-motor-speed-loop.md) |
+| S2 | PID 이득 튜닝 | P, I 조합별 응답으로 이득 정하기 | P {1, 2, 5, 10} × I {0, 1, 5, 10, 20} 격자 20회 | I = 0이면 목표에 못 닿고 정상값이 이론 `100·KP/(1+KP)`와 일치(P = 1: 61.5 이론, 61 관찰 / 2: 76.2, 76 / 5: 88.9, 88 / 10: 94.1, 94). **P = 5, I = 20 채택**(약 2 s, 오버슈트 없음) | 가상 모터 기준 이득, 실물에서 재튜닝 필요 | 시뮬 | [02](../portfolio/02-pid-gain-tuning.md) |
+| S3 | 감속 제한 | 최고 속도에서 2 s 안에 정지시키는 기울기가 맞는지 | `Rate Limiter` 80 RPM/s(= 60 척도/s), 160 → 0, SDI 커서로 시각 측정 | 감속 시작 후 5 % 이하(8 RPM) **1.96 s**, 1 RPM 이하 **2.43 s** | 실물 관성 미측정 | 시뮬 | [04](../portfolio/04-decel-rate-limiter.md) |
+| S4 | mode_chart 초기 차트 | `Init → Run → Safe_Stop`, 스톨 복귀와 래치 | `check_mode_chart.m` 시나리오 5가지(단언) | 스톨 시험으로 3번 복귀 후 4번째 래치 확인 | 이후 재설계로 대체됨 | 시뮬 | [03](../portfolio/03-stateflow-mode-chart.md), `scripts/check_mode_chart.m` |
+| S5 | mode_chart 재설계 | `Drive`, `BT_Lost`(Hold → Decel → Recovering), `Safe_Stop`, `Fault_Latched` 전이 | `check_mode_chart_redesign.m` 시나리오 단언(기록상 5개 통과), 상태 전이 시각을 단언 | 전이 시각이 설계(2 s 감속, 복구 조건 등)와 일치 | 목표 계산과는 아직 분리된 시험 | 시뮬 | [05](../portfolio/05-mode-chart-redesign.md), `scripts/check_mode_chart_redesign.m` |
+| S6 | TargetCalc | 목표 = min(폰 지령, Vref 상한), CAN 두절 시 상한 유지, 상한을 받은 적 없으면 상한 없음, Vref 범위 밖은 무시 | `check_target_calc.m` 30 s 시나리오, **시각별 17점** 단언 | 17점 통과 | 가상 입력 | 시뮬 | [06](../portfolio/06-target-calc.md), `scripts/check_target_calc.m` |
+| S7 | otmc_ctrl 통합 | 차트 + TargetCalc + PID + PWM 차단이 합쳐서 동작, 스톨 중 `duty` = 0 | `check_otmc_ctrl.m` 30 s 시나리오(현재 14개 시각 점검 + `duty` 단언 + 오검출 없음) | 통과(`check_otmc_ctrl OK`): 지령 → 목표 120 → Vref 60으로 80 RPM, BT 끊김 Hold → Decel → 복귀, 스톨 시 `pwm_enable` = 0 | 가상 모터, 임시값 | 시뮬 | [07](../portfolio/07-otmc-ctrl-integration.md), `scripts/check_otmc_ctrl.m` |
+| S8 | StallDetect | 듀티 높음 + 속도 0이 0.5 s 이어지면 스톨 감지, 정상 구간에서 오검출 없음 | 같은 시나리오에 바퀴 걸림(22~23 s) 추가 | 22.5 s 감지, 24.5 s 복귀, 0.2~22.4 s 오검출 없음 | **임계값(`DUTY_MIN` 30, `RPM_STALL` 5, `T_STALL` 0.5 s)은 임시.** 실물 기동 시험으로 확정 필요 | 시뮬 | [08](../portfolio/08-stall-detect.md) |
+| S9 | RpmMeas | 엔코더 카운트 두 개에서 바퀴 RPM을 만들고, 카운터 순환(16비트, 32비트)을 안전하게 처리하는지 | `check_rpm_meas.m`: 스텝별 증가량으로 카운터를 만들어 20스텝 × 4출력을 기대값과 비교. 손 계산 시험점 ±64 → 100 RPM, ±102 → 159.375, +16 → 25, 3 → 4.6875, 한 바퀴만 정지(평균 50, min 0), 16비트 경계 3회·32비트 경계 2회 통과 | 1e-9 안에서 일치 | 입력이 모사값. 회전당 3840은 확정 사양(실측 약 3883과 1.1 % 차이, 재확인 대기) | 시뮬 | [16](../portfolio/16-rpm-meas.md), `scripts/check_rpm_meas.m` |
+| S10 | otmc_ctrl + RpmMeas 폐루프 | 엔코더 양자화 잡음(카운트 1개 = 1.5625 RPM)이 있어도 PID와 스톨 감지가 정상인지, `StallDetect`가 `rpm_min`을 쓰는지 | `check_rpm_loop.m`: 가상 모터 → 엔코더 모사 → `RpmMeas` → `otmc_ctrl`. 14개 시점 + RR 엔코더만 멈춘 구간(28~29.5 s) + **음성 대조군**(`StallDetect`를 `rpm_meas`에 연결한 복사본은 실패해야 함) | 통과. 정상 상태 측정 오차 최대 1.12 RPM, 오검출 없음, RR만 멈추면 28.8 s에 `pwm_enable` = 0. 음성 대조군은 `pwm_enable` = 1로 실패(의도대로) | 엔코더 모사가 이상적(잡음·지연 없음, 두 바퀴 같은 속도). 엔코더 없는 두 바퀴(FR, RL)는 못 봄 | 시뮬 | [16](../portfolio/16-rpm-meas.md), `scripts/check_rpm_loop.m` |
+
+## 2. 보드(Nucleo-F446RE) 시험, 무부하
+
+| # | 시험 | 확인하려던 것 | 방법 | 결과 | 한계 | 근거 |
+| --- | --- | --- | --- | --- | --- | --- |
+| B1 | 첫 구동, LED | Simulink 모델 → 코드 생성 → 다운로드가 되는지 | `nucleo_f446_test.slx`(Pulse Generator → Digital Port Write, LD2) | 빌드·다운로드·LD2 깜빡임 확인(주기 약 3.1 s, 영상 프레임으로 측정) | PWM·Encoder·CAN은 이 시점에 미확인 | [09](../portfolio/09-nucleo-f446re-bringup.md) |
+| B2 | PWM 출력 | TIM1 PWM 블록이 보드에서 동작하는지, 20 kHz 듀티 | `nucleo_pwm_test.slx`, 멀티미터 | 듀티 25/50/75 %와 20.02 kHz 확인. CubeMX 설정 오류 3개를 거쳐 해결 | 모터 미연결, 무부하 | [10](../portfolio/10-pwm-output-tim1.md) |
+| B3 | 엔코더(TIM3) + UART | Encoder 블록 빌드, B상 레벨에 따른 방향, 카운트·방향을 UART로 PC에 전송 | 점퍼 시험(PWM을 A상, B상 GND/3V3), `nucleo_encoder_uart_test.slx` + `read_encoder_uart.m`, 이후 실제 FIT0450 엔코더(3.3 V 구동)를 손/축으로 회전 | B 레벨에 따라 방향 변화, UART 3초 300프레임(100 Hz). 모터축 1회전 = **32카운트**(원판 10바퀴 ±320). 출력축 5바퀴 직접 시험 −19431, −19402(RR), +19415(FL) → 회전당 약 **3883**(3840 대비 +1.1 %). 전진 시 FL 증가, RR 감소 | 모터 구동 아님, 손 회전. 영상+UART로 얻은 4106(기어비 128 가설)은 직접 시험과 충돌해 취소 | [11](../portfolio/11-encoder-tim3-uart.md) |
+| B4 | CAN 루프백 | CAN Write → CAN Read가 보드 안에서 동작하는지, 겉보기 성공 가려내기 | `nucleo_can_test.slx` + `read_can_uart.m`, 레지스터로 원인 확인 | 식별자 100, 길이 8, 3초 300프레임, 첫 바이트 증가가 빠짐없이 1. CANRX(PB8)를 High로 잡아야 했고(점퍼 → CubeMX 내부 풀업) | **트랜시버, 라즈베리파이 연결, 500 kbps 일치, 종단 저항은 확인 안 함.** 실제 버스 시험 아님 | [13](../portfolio/13-can-loopback.md) |
+| B5 | 두 엔코더 + 두 PWM | TIM2 엔코더와 TIM1 CH2를 추가해 한 모델에서 동작 | `nucleo_dual_test.slx`, 멀티미터, 20초 손 회전 | PWM 75 %/25 % = 2.484 V/0.828 V, 20.05 kHz. 20초 FL **+11519**, RR **−11616**(전진 약 3바퀴씩, 부호 FL +, RR −). `Dir` 비트는 정지 중 마지막 방향을 유지하는 것으로 보여 속도에 쓰지 않기로 함(미검증) | 무부하 손 회전 | [14](../portfolio/14-dual-encoder-dual-pwm.md) |
+| B6 | HC-05 블루투스 | 폰 ↔ HC-05 ↔ Nucleo UART 양방향 | 구간 분리: 루프백 → USART2 에코 → PC6 도통 → AT 중계(`nucleo_hc05_at`) → 폰 터미널 수신(`nucleo_hc05_test`) → 폰에서 보낸 글자 에코(`nucleo_hc05_echo`) | 보내기: A~Z 순환 수신(9600 baud). 받기: `A`, `B`, `hello`, 46자 포함 손실 없음, 왕복 29~38 ms가 많고 170~356 ms도 있음. 폰에서 안 보이던 원인 = 모듈이 **마스터 모드(ROLE:1)** → `AT+ROLE=0`으로 해결 | 지연 통계(수십 회) 미측정, `AT+CMODE` 값 미확인, 8바이트 명령 프레임 **파서는 아직 없음** | [15](../portfolio/15-hc05-bluetooth-bringup.md) |
+| B7 | TB6612 방향·STBY 핀 로직 레벨 | 새 GPIO 5개(PB5, PB10, PA10, PA4, PB0)가 의도한 소켓에서 `Digital Port Write` 값대로 나오는지 | `nucleo_motor_test.slx`, 멀티미터(TB6612·VM 미연결). 1회차 `1,0,1,0,1`, 2회차 반대 | 1회차 D4 3.3 V, D6 0 V, D2 3.3 V, A2 0 V, A3(STBY) 3.3 V. 2회차 모두 반대로 바뀜 | **모터 방향·브레이크 실동작 미확인.** 배포 실패(`No STM32 MCU connected`)는 JP5 `E5V` + 외부 전원 없음이 원인(`U5V`로 해결) | [설정 정리 2-13](../study-notes/STM32-하드웨어/CubeMX와-Simulink-설정-정리.md), [전원 노트](../study-notes/STM32-하드웨어/Nucleo-커넥터와-솔더-브리지.md) |
+
+## 3. 하드웨어 측정 (제어기 없이 잰 값)
+
+| # | 측정 | 확인하려던 것 | 결과 | 한계 | 근거 |
+| --- | --- | --- | --- | --- | --- |
+| M1 | 벅 컨버터(XL4015) 6 V, 모터 전압 | 리튬 2직렬(약 8 V)에서 모터 6 V 공급, 전압 처짐 | 무부하 6.00 V → 모터 1개 구동 중 벅 출력 5.96~5.97 V, 모터 단자 5.92~5.94 V, 배터리 8.03~8.08 V. 처짐 0.08 V 중 벅 자체 0.03 V, 배선·접촉 0.05 V | 벅 칩 입력 하한(8 V)에 가까워 방전된 배터리에서 재시험 필요 | [12](../portfolio/12-motor-layout-encoder-magnet-interference.md) |
+| M2 | 일반 DC 모터 무부하 RPM | 부하 없는 속도와 FIT0450 사양(160 RPM) 비교 | 일반 DC 모터 약 **228 RPM**(5.9 V, 60 fps 영상 프레임 분석, `scripts/rpm_from_video.m`). FIT0450은 영상 137 RPM, UART 기준 약 145~146 RPM으로 갈려 약 5 % 불확실성 | 영상과 UART 동시 기록으로 재확인 필요(회전당 3840과 연결) | [12](../portfolio/12-motor-layout-encoder-magnet-interference.md) |
+| M3 | 엔코더 자석 간섭 | 마주 보는 두 모터의 엔코더 자석이 서로 끌리는 현상 | 한쪽을 돌리면 다른 쪽이 따라 돎(간격을 몇 mm 늘리면 멈춤). 대응: 엔코더 2개를 **대각선**(FL, RR)에만 연결, 나머지 두 모터는 자석 없는 일반 DC 모터 | 간섭 시험과 최종 배치 결정은 진행 중 | [12](../portfolio/12-motor-layout-encoder-magnet-interference.md) |
+| M4 | 5 V 벅(MP1584) 무부하 조정 | 엔코더·레벨시프터용 5 V | 5 V로 맞춤(2026-11-23). 정확한 측정값은 TODO | 부하 연결 후 유지 확인 미완 | [todo](todo.md) |
+| M5 | 엔코더 신호 레벨 (5 V 구동) | 엔코더 출력이 몇 V 논리인지, 레벨시프터 필요 여부 | 엔코더 VCC 5 V에서 **A, B High 5 V / Low 0 V**(VCC 레벨 논리). 5 V 구동 시 BSS138 레벨시프터 사용을 유지 | 소수점 값 TODO, 소비 전류 미측정. 3.3 V 구동 시험(B3, B5)은 직결 가능했던 조건 | [todo](todo.md) |
+
+## 4. 아직 하지 않은 시험
+
+| 시험 | 왜 필요한가 | 선행 조건 | 근거 |
+| --- | --- | --- | --- |
+| 모터 구동(TB6612 연결) | 방향·정지(브레이크), 듀티 대 RPM, 20 kHz에서 구동 | TB6612, 전원 구조 배선 | [roadmap](roadmap.md) |
+| 실제 모터로 `RpmMeas` 보드 시험 | 두 엔코더 값을 UART로 받아 PC에서 같은 변환, 부호·크기, 순환 구간(TIM3 6.4 s) | 엔코더 2개 연결 | [rpm-meas-design 5절](rpm-meas-design.md) |
+| 폰 명령 8바이트 프레임 파서 | `$075D76` 해석, 체크섬, 잘못된 프레임 버림, 0.3 s 끊김 판단 | 파서 설계(`BtParser`) | [bt-command-spec](bt-command-spec.md) |
+| 실제 CAN 버스(라즈베리파이 연결) | 500 kbps 일치, 트랜시버, 종단 저항, 하트비트 0.5 s | SN65HVD230 배선, 경돈 님 환경 | [teammate-can-interface](teammate-can-interface.md) |
+| 스톨 임계값 실물 확정 | `DUTY_MIN`, `RPM_STALL`, `T_STALL`은 가상 모터 기준 임시값 | 모터 구동 | [08](../portfolio/08-stall-detect.md) |
+| `RPM_MAX`, PID 이득, `T_BT_HOLD` 실측 확정 | 무부하 160 RPM이 아니라 부하 상태 값 | 모터 구동 | [CLAUDE.md](../CLAUDE.md) |
+| 회전당 카운트 재확인 | 사양 3840 대 실측 약 3883(+1.1 %) | 기준선 표시 10바퀴, 영상 + UART 동시 기록 | [todo](todo.md) |
+| 실물 관성(coast-down, 램프 추종) | 감속 제한 2 s 달성 여부 | 모터 구동 | [04](../portfolio/04-decel-rate-limiter.md) |
+| 스톨 시험(보호) | 정지전류(모터당 2.8 A)가 TB6612 채널 평균 정격을 넘으므로 PWM 차단 동작 | 모터 구동 | [CLAUDE.md](../CLAUDE.md) |
+| 전원 시험(배터리 보호회로, 전류 합산) | 모터 4개 기동 전류에서 순간 차단 여부, Nucleo 5 V 허용 전류 | 악어클립 등 | [todo](todo.md) |
+| OLED(I2C), HC-05 STATE 핀 | 상한 변화 표시, 연결 상태 | 부품 | [todo](todo.md) |
+| 코드 생성·MISRA | 알고리즘 모델 단일 코드화, 위반 수 전후 | `single` 통일, 데이터 사전 | [codegen-rtos-misra](codegen-rtos-misra.md) |
+| 시험 항목의 V모델 연결 | 요구사항 ↔ 시험 추적 | 요구사항 분석 문서 | [roadmap](roadmap.md) |
+
+## 5. 시험 스크립트 목록
+
+| 스크립트 | 대상 | 실행 |
+| --- | --- | --- |
+| `scripts/check_mode_chart.m` | 초기 `mode_chart` | `matlab -batch "run('scripts/check_mode_chart.m')"` |
+| `scripts/check_mode_chart_redesign.m` | 재설계 `mode_chart` | 〃 |
+| `scripts/check_target_calc.m` | `TargetCalc` | 〃 |
+| `scripts/check_otmc_ctrl.m` | `otmc_ctrl` 전체(스톨 포함, 입력 8·9개) | 〃 |
+| `scripts/check_rpm_meas.m` | `RpmMeas` | 〃 |
+| `scripts/check_rpm_loop.m` | `otmc_ctrl` + `RpmMeas` 폐루프(RR만 멈춤 시험 포함) | 〃 |
+| `scripts/read_encoder_uart.m`, `read_encoder2_uart.m`, `read_can_uart.m` | 보드에서 UART로 보낸 엔코더·CAN 값을 PC에서 읽음 | MATLAB에서 함수 호출(COM 포트 지정) |
+| `scripts/rpm_from_video.m` | 영상으로 RPM 측정 | MATLAB에서 실행 |
+
+모든 `check_*.m`은 원본 모델을 건드리지 않고(임시 모델에 복사해 시험) 실패하면 `error`를 낸다.
