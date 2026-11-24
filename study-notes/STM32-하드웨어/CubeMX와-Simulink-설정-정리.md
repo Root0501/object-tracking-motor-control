@@ -257,6 +257,18 @@ HC-05가 폰 검색에 안 떠서 모듈 상태(역할, 보율, 이름)를 보�
 
 HC-05 상태 읽기 결과(2026-11-23, AT 명령 응답 화면): `VERSION:3.0-20170601`, `NAME:HC-05`, **`ROLE:1`(마스터)**, `UART:9600,0,0`(데이터 보율 9600, 정지 1, 패리티 없음), `PIN:"1234"`, `STATE:INITIALIZED`, `CMODE:0`, `ADDR:98D3:41:F6ECC1`. 해석: 마스터 역할이라 폰이 검색할 수 없었고(LED는 빠르게 깜빡였지만 페어링 대기가 아님), 데이터 보율 9600은 처음 CubeMX 값과 맞았다. 조치 계획: `AT+ROLE=0`, `AT+CMODE=1`, `AT+RESET` 후 USART6를 9600으로 되돌려 다시 빌드.
 
+### 2-12. HC-05 받기(폰 → Nucleo) 에코 시험 `nucleo_hc05_echo` (2026-11-24 안내, 만들기 전, 값은 계획)
+
+CubeMX 변경 없음(USART6 9600 8N1, LL). `.ioc`의 `USART6.BaudRate=9600`을 `Select-String`으로 확인한 뒤 빌드한다.
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| Simulink 모델 | `nucleo_hc05_at`를 `nucleo_hc05_echo`로 `Save As`, USART2 `Read`·`Write3`과 `Read → Write2` 선을 지움 | 이번 시험은 폰 ↔ HC-05 ↔ Nucleo만 쓴다 |
+| Simulink 블록 | `Read1`(USART6, Data length 32, blocking 끔, `Output read length` 켬, Sample time 0.01)의 `Data`·`Length`를 `Write2`(USART6, `Specify length of data to write` 켬, blocking 끔)에 연결 | 폰이 보낸 글자를 그대로 돌려보냄. 폰 화면에 보낸 글자와 돌아온 글자가 같이 보여 받기와 보내기를 한 번에 확인. 같은 블록 조합이 USART2 에코(2-11)에서 4바이트와 32바이트로 확인됨 |
+| 폰 앱 | Serial Bluetooth Terminal에서 입력창에 글자를 보냄 | 앱의 줄 끝(newline) 설정에 따라 CR/LF가 붙을 수 있음 |
+
+시험 결과(2026-11-24, 근호 님 폰 화면): 빌드 성공. `A`, `B`, `hello`, 46자 문자열, `A` 연속 전송 모두 같은 글자가 돌아옴(손실 없음). 폰 앱 시각 기준 왕복 약 29~37 ms가 많았고 170~356 ms도 보임. Data length 32의 `Read`가 1글자도 통과하는 것은 USART2 에코(2-11)와 같다.
+
 ## 3. 새 주변장치를 추가하는 순서 (체크리스트)
 
 1. **CubeMX**
