@@ -1,7 +1,9 @@
 % 알고리즘 모델 otmc_ctrl(mode_chart + TargetCalc + 속도 PID + 스톨 감지)를 시나리오로 시험한다. 설계: docs/drive-control-design.md.
 %   입력 8개: bt_cmd, vref, control_state, hb_ok, init_done, bt_fault, reset_cmd, rpm_meas  (스톨 감지는 모델 안: duty, rpm_meas -> stall)
+%   또는 9개(2026-11-24 이후): 위 8개 + rpm_min(9번, StallDetect 입력. 이 시험에서는 rpm_meas와 같은 신호를 넣는다)
 %   출력 4개: duty(0~100), target_rpm, pwm_enable, stop_cmd
-% models/otmc_ctrl.slx가 있고 입력이 8개이면 그것을(근호 님이 만든 것) Model 블록으로, 아니면(없거나 stall 입력이 있는 이전 버전) 이 스크립트가 만든 기준 구현을 시험한다.
+% models/otmc_ctrl.slx가 있고 입력이 8개 또는 9개이면 그것을(근호 님이 만든 것) Model 블록으로, 아니면(없거나 stall 입력이 있는 이전 버전) 이 스크립트가 만든 기준 구현(9개)을 시험한다.
+% 실행 전에 forceReference 변수를 만들면 항상 기준 구현을 시험한다.
 % 가상 모터(K=1.6, tau=0.2, 임시)는 시험 모델에만 있다. 원본은 건드리지 않는다. 실행: matlab -batch "run('scripts/check_otmc_ctrl.m')"
 root = fileparts(fileparts(mfilename('fullpath')));
 userMdl = fullfile(root, 'models', 'otmc_ctrl.slx');
@@ -9,12 +11,12 @@ sys = 'oc_chk';
 if bdIsLoaded(sys), close_system(sys, 0); end
 new_system(sys);
 set_param(sys, 'SolverType', 'Fixed-step', 'Solver', 'FixedStepDiscrete', 'FixedStep', '0.01');
-useUser = isfile(userMdl);
+useUser = isfile(userMdl) && ~exist('forceReference', 'var');
 if useUser
     load_system(userMdl);
     nIn = numel(find_system('otmc_ctrl', 'SearchDepth', 1, 'BlockType', 'Inport'));
-    if nIn ~= 8
-        fprintf('models/otmc_ctrl.slx 입력이 %d개입니다(8개여야 함, stall 입력 제거 전 버전). 기준 구현을 시험합니다.\n', nIn);
+    if nIn ~= 8 && nIn ~= 9
+        fprintf('models/otmc_ctrl.slx 입력이 %d개입니다(8개 또는 9개여야 함, stall 입력 제거 전 버전). 기준 구현을 시험합니다.\n', nIn);
         close_system('otmc_ctrl', 0); useUser = false;
     end
 end
@@ -55,6 +57,7 @@ add_line(sys, P(zeroS).Outport(1), P(swIn).Inport(1)); add_line(sys, P(dtS).Outp
 add_line(sys, P(swIn).Outport(1), P(motor).Inport(1));
 add_line(sys, P(zeroS2).Outport(1), P(swOut).Inport(1)); add_line(sys, P(dtS).Outport(1), P(swOut).Inport(2)); add_line(sys, P(motor).Outport(1), P(swOut).Inport(3));
 add_line(sys, P(swOut).Outport(1), ph.Inport(8));
+if numel(ph.Inport) >= 9, add_line(sys, P(swOut).Outport(1), ph.Inport(9)); end   % rpm_min = rpm_meas (이 시험에서는 같은 신호)
 outs = {'duty', 'target_out', 'pwm_en', 'stop'};
 for k = 1:4
     tw = add_block('simulink/Sinks/To Workspace', [sys '/tw_' outs{k}], 'VariableName', ['o_' outs{k}], 'SaveFormat', 'Timeseries');
@@ -123,8 +126,8 @@ function buildReference(sub, root)
     load_system(fullfile(root, 'models', 'target_calc.slx'));
     add_block('built-in/Subsystem', sub); Simulink.SubSystem.deleteContents(sub);
     ports = {'bt_cmd', 'double'; 'vref', 'uint8'; 'control_state', 'uint8'; 'hb_ok', 'boolean'; 'init_done', 'boolean'; ...
-             'bt_fault', 'boolean'; 'reset_cmd', 'boolean'; 'rpm_meas', 'double'};
-    for i = 1:8
+             'bt_fault', 'boolean'; 'reset_cmd', 'boolean'; 'rpm_meas', 'double'; 'rpm_min', 'double'};
+    for i = 1:9
         add_block('simulink/Sources/In1', [sub '/' ports{i,1}], 'Port', num2str(i), 'OutDataTypeStr', ports{i,2}, 'Position', [20 20+50*i 50 34+50*i]);
     end
     add_block('simulink/Logic and Bit Operations/Compare To Constant', [sub '/bt_cmd_zero'], 'relop', '<=', 'const', '1', 'Position', [120 40 190 70]);
@@ -145,7 +148,7 @@ function buildReference(sub, root)
     L = @(a, b) add_line(sub, a, b, 'autorouting', 'on');
     L('bt_cmd/1', 'bt_cmd_zero/1');
     L('init_done/1', 'Chart/1'); L('bt_fault/1', 'Chart/2'); L('StallDetect/1', 'Chart/3'); L('reset_cmd/1', 'Chart/4'); L('bt_cmd_zero/1', 'Chart/5');
-    L('gate/1', 'StallDetect/1'); L('rpm_meas/1', 'StallDetect/2');
+    L('gate/1', 'StallDetect/1'); L('rpm_min/1', 'StallDetect/2');   % 스톨 감지는 두 바퀴 중 느린 쪽(rpm_min), PID는 평균(rpm_meas)
     L('bt_cmd/1', 'TargetCalc/1'); L('vref/1', 'TargetCalc/2'); L('control_state/1', 'TargetCalc/3'); L('hb_ok/1', 'TargetCalc/4'); L('Chart/2', 'TargetCalc/5');
     L('TargetCalc/1', 'err/1'); L('rpm_meas/1', 'err/2'); L('err/1', 'PID/1'); L('Chart/1', 'not_en/1'); L('not_en/1', 'PID/2');
     L('PID/1', 'gate/1'); L('Chart/1', 'gate/2'); L('zero/1', 'gate/3');
