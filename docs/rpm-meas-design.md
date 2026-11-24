@@ -58,6 +58,21 @@
 - 모터 부하에서 두 엔코더의 값이 얼마나 다른지, 평균이 의미 있는지는 실물 시험 전에는 모른다.
 - `RpmMeas`를 `otmc_ctrl` 안에 둘지 바깥에 둘지는 코드 생성과 RTOS 구조를 정할 때 확정한다([codegen-rtos-misra.md](codegen-rtos-misra.md)).
 
+## 8. 구현 안내와 시험 (2026-11-24, 근호 님이 모델을 직접 만든다)
+
+**약속(`scripts/check_rpm_meas.m`이 확인한다):** `models/rpm_meas.slx` 최상위에 서브시스템 **`RpmMeas`**. 입력 1 `cnt_fl`, 2 `cnt_rr`(둘 다 `uint32`), 출력 1 `rpm_meas`, 2 `rpm_min`, 3 `rpm_fl`, 4 `rpm_rr`(`double`). 이름과 순서가 다르면 스크립트가 바로 알려 준다. 샘플 시간 0.01 s.
+
+**블록 순서(왼쪽 앞 FL 기준, RR은 같은 구조):**
+1. `cnt_fl`을 `Sum`(`+-`)의 위 입력과 `Unit Delay`(초기값 0)에 같이 넣고 `Unit Delay` 출력을 `Sum`의 아래 입력에 넣는다.
+2. `Sum`의 **Output data type = `uint32`, Saturate on integer overflow 끔**(체크 해제). 켜 두면 카운터가 순환할 때 `10 − 65530`이 0으로 포화되어 속도가 튄다. 끄면 뺄셈이 순환(modular)한다.
+3. `Data Type Conversion`으로 **FL은 `int16`, RR은 `int32`** 로 바꾼다. **여기서도 Saturate 끔.** `uint32`의 아래 16비트가 부호 있는 차이가 된다(`0xFFF0` → −16).
+4. `Data Type Conversion` → `double` → `Gain`: FL은 `60/(3840*0.01)`(= 1.5625), RR은 **`-60/(3840*0.01)`**(전진 시 카운트가 감소하므로 부호 반대).
+5. `rpm_fl`, `rpm_rr` 출력에 각각 연결, `Sum`(`++`) → `Gain` 0.5 → `rpm_meas`, `MinMax`(최솟값, 입력 2개) → `rpm_min`.
+
+순환이 일어나는 스텝에서 Simulink가 "overflow wrap" 경고를 낼 수 있다. 의도한 동작이라 무시해도 된다.
+
+**시험:** `matlab -batch "run('scripts/check_rpm_meas.m')"`. 스텝마다 `d_fl`, `d_rr`을 정하고 카운터(FL 16비트, RR 32비트)를 만들어 넣은 뒤, 위 3절 식의 기대값과 4개 출력을 1e-9 안에서 비교한다. 시험점: ±64(100 RPM), ±102(159.375), +16(25), 3(4.6875), 한 바퀴만 정지(평균 50, min 0), FL 16비트 경계와 RR 0 경계를 아래위로 지남. 스크립트 자체는 임시 기준 모델로 먼저 통과를 확인했고, **근호 님이 만든 `models/rpm_meas.slx`도 같은 시험을 통과했다(2026-11-24, 20스텝 × 4출력)**. 기록: [포트폴리오 16](../portfolio/16-rpm-meas.md).
+
 ## 7. 보드 시험으로 확인한 것 (2026-11-16, [포트폴리오 14](../portfolio/14-dual-encoder-dual-pwm.md))
 
 - 두 엔코더(FL = TIM3 16비트, RR = TIM2 32비트)를 전진 방향으로 약 3바퀴씩 20초 돌린 결과 순 카운트 FL **+11519**, RR **−11616**이었다. 3절의 부호 규칙(FL `+`, RR `−`)이 맞다. 크기는 3 × 3840 = 11520과 0.8 % 이내다.
