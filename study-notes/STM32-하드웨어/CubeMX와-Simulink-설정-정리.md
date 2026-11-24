@@ -269,6 +269,25 @@ CubeMX 변경 없음(USART6 9600 8N1, LL). `.ioc`의 `USART6.BaudRate=9600`을 `
 
 시험 결과(2026-11-24, 근호 님 폰 화면): 빌드 성공. `A`, `B`, `hello`, 46자 문자열, `A` 연속 전송 모두 같은 글자가 돌아옴(손실 없음). 폰 앱 시각 기준 왕복 약 29~37 ms가 많았고 170~356 ms도 보임. Data length 32의 `Read`가 1글자도 통과하는 것은 USART2 에코(2-11)와 같다.
 
+### 2-13. TB6612 방향·STBY GPIO와 `nucleo_motor_test` 로직 레벨 시험 (2026-11-24 안내, 만들기 전, 값은 계획)
+
+핀 배정은 [pin-assignment](../../docs/pin-assignment.md). 이번에는 TB6612를 연결하지 않고 Nucleo 핀의 전압만 멀티미터로 확인한다(`VM` 전원 없음).
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| CubeMX | PB5(왼쪽 IN1), PB10(왼쪽 IN2), PA10(오른쪽 IN1), PA4(오른쪽 IN2), PB0(STBY)을 `GPIO_Output`으로 지정 | 같은 모듈의 A, B 입력을 묶어 쓰므로 방향 4개 + STBY 1개 |
+| CubeMX | 다섯 핀 모두 GPIO output level **Low**, Push Pull, No pull, Speed Low. 필요하면 User Label(`L_IN1` 등) | 시작 상태가 전부 Low면 STBY도 Low(대기)라 모터가 구동되지 않는 안전한 쪽(TB6612는 STBY가 Low면 출력이 꺼짐, 데이터시트 확인함) |
+| CubeMX | Driver Selector의 GPIO는 이미 `LL`. `Visibility (Static)` 설정 없음(`MX_GPIO_Init`은 항상 생성) | 별도 조치 없음. `Ctrl+S`만 |
+| Simulink 모델 | `nucleo_dual_test`를 `nucleo_motor_test`로 `Save As` | PWM 2채널(PA8, PA9)과 UART가 이미 검증됨 |
+| Simulink 블록 | `Digital Port Write` 5개, 각각 `Constant`로 구동. 블록 설정창은 `Port name`(GPIOA/GPIOB 선택), `Pin number`(핀 번호 배열 `[n]`), `Access port pins as array`(체크 유지)로 구성(근호 님 화면, 2026-11-24). 기본값이 GPIOA `[0]`(= PA0, 엔코더 TIM2_CH1)이라 **반드시 바꿔야** 한다 | 정적 레벨을 만들어 멀티미터로 읽는다 |
+| Simulink 블록 | `Digital Port Write1`~`5` = PB5 → GPIOB `[5]`, PB10 → GPIOB `[10]`, PA10 → GPIOA `[10]`, PA4 → GPIOA `[4]`, PB0 → GPIOB `[0]`(1회차 Constant 1, 0, 1, 0, 1). `Constant`의 데이터형은 TODO(근호 님이 설정 안 했다고 한 화면은 없음, 빌드는 성공) | 핀 번호만 적고 포트는 `Port name`으로 고른다 |
+| 시험 | 1회차: PB5 = 1, PB10 = 0, PA10 = 1, PA4 = 0, PB0 = 1. 2회차: PB5 = 0, PB10 = 1, PA10 = 0, PA4 = 1, PB0 = 0 | 각 핀 약 3.3 V 또는 0 V, 두 방향 조합과 STBY 전환을 확인. PWM(PA8 75 %, PA9 25 %)은 그대로 |
+
+**1회차 결과(2026-11-24, 근호 님 멀티미터, GND는 CN6):** D4(PB5) 3.3 V, D6(PB10) 0 V, D2(PA10) 3.3 V, A2(PA4) 0 V, A3(PB0, STBY) 3.3 V. 5핀 모두 기대와 일치(전압 소수점 값은 TODO). 
+**2회차 결과(Constant 전부 반대, 같은 날):** D4(PB5) 0 V, D6(PB10) 3.3 V, D2(PA10) 0 V, A2(PA4) 3.3 V, A3(PB0, STBY) 0 V. 5핀 모두 Constant를 따라 반대로 바뀜. **결론:** 방향 4핀과 STBY가 의도한 소켓(D4, D6, D2, A2, A3)에서 `Digital Port Write` 설정(GPIOB `[5]`, `[10]`, `[0]`, GPIOA `[10]`, `[4]`)대로 제어된다. 이 시험에는 TB6612와 `VM`이 없었으므로 실제 모터 방향·정지(브레이크) 동작은 아직 확인하지 않았다(모터 구동 시험은 부품·배선 후, 로직 레벨만 통과).
+
+**시험 중 겪은 문제:** 빌드는 성공했지만 배포가 `No STM32 MCU connected`로 실패했다. 원인은 JP5 캡이 `E5V`에 있는데 `VIN` 외부 전원 없이 USB만 꽂은 것(MCU에 전원 없음). `U5V`로 되돌리자 해결([전원 노트](Nucleo-커넥터와-솔더-브리지.md)). 진단 과정: PC는 ST-LINK 정상 인식, LD1 빨강(정상), 드라이브 `FAIL.TXT` "FAILED to reset/halt the target MCU", BOOT0 점퍼로도 같음 → 전원 확인으로 해결.
+
 ## 3. 새 주변장치를 추가하는 순서 (체크리스트)
 
 1. **CubeMX**
