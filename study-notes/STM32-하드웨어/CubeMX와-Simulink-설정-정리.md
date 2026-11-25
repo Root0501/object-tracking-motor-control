@@ -288,6 +288,22 @@ CubeMX 변경 없음(USART6 9600 8N1, LL). `.ioc`의 `USART6.BaudRate=9600`을 `
 
 **시험 중 겪은 문제:** 빌드는 성공했지만 배포가 `No STM32 MCU connected`로 실패했다. 원인은 JP5 캡이 `E5V`에 있는데 `VIN` 외부 전원 없이 USB만 꽂은 것(MCU에 전원 없음). `U5V`로 되돌리자 해결([전원 노트](Nucleo-커넥터와-솔더-브리지.md)). 진단 과정: PC는 ST-LINK 정상 인식, LD1 빨강(정상), 드라이브 `FAIL.TXT` "FAILED to reset/halt the target MCU", BOOT0 점퍼로도 같음 → 전원 확인으로 해결.
 
+### 2-14. 최상위 모델 `otmc_top`과 첫 보드 시험 (2026-11-25, 컴파일까지 확인, 보드 시험은 안내 단계)
+
+`models/experiments/nucleo_motor_test.slx`를 `models/otmc_top.slx`로 복사해 알고리즘 모델 3개(`otmc_ctrl`, `BtParser`, `RpmMeas`)를 이었다([설계](../../docs/top-model-design.md)). **`.ioc`는 새로 고치지 않았다**(TIM1, TIM2, TIM3, USART2, USART6, GPIO는 이전 시험에서 이미 설정됨). 아래 값은 근호 님이 보낸 화면(2026-11-25)으로 확인한 것이다.
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| CubeMX(`.ioc`) | 변경 없음. 이전 시험의 TIM1(PWM 20 kHz), TIM2·TIM3(엔코더), USART6(9600 8N1, LL), USART2(가상 COM), 방향·STBY GPIO를 그대로 사용 | 새 주변장치를 추가하지 않고 알고리즘 연결만 하는 단계라서 |
+| Simulink 모델 | 고정 스텝 `FixedStepDiscrete`, 스텝 0.01 s | 알고리즘 모델들과 같은 제어 주기(100 Hz) |
+| Simulink 블록 | `USART6 Read`: UART module `USART6`, Data type `uint8`, Data length `32`, Enable blocking mode 끔, Output read length 켬, Output status 끔, Sample time `0.01` | `BtParser`의 `rx_data`(uint8 32칸)와 `rx_len`. 블로킹을 끄면 100 Hz 루프가 안 멈춘다. 한 스텝 0.01 s에 9600 baud로 최대 약 10바이트가 오므로 32칸이면 충분 |
+| Simulink 블록 | `Encoder_FL`(TIM3), `Encoder_RR`(TIM2): `Count` 출력은 둘 다 `uint32`, `Dir`은 `boolean` | `RpmMeas`가 `uint32` 카운터를 기대하고, 16비트 TIM3의 순환도 이 형에서 처리 |
+| Simulink 블록 | `PWM_LR`(`PWM Output`, TIM1): CH1 = 왼쪽(PA8), CH2 = 오른쪽(PA9)에 `ctrl`의 `duty`(0~100)를 둘 다 연결 | 지금은 좌우 같은 듀티 |
+| Simulink 블록 | `Digital Port Write` 5개: `L_IN1` = GPIOB[5], `L_IN2` = GPIOB[10], `R_IN1` = GPIOA[10], `R_IN2` = GPIOA[4], `STBY` = GPIOB[0]. 방향 상수 1, 0, 1, 0, `STBY` = `pwm_enable` | 방향은 시작값(모터 시험에서 확정), `STBY` Low = 대기이므로 PWM 차단 신호로 씀(제안) |
+| Simulink 블록 | `Byte Pack` 입력 11개(`uint8` × 7, `int16` × 2, `uint32` × 2)로 19바이트 로그를 USART2로 전송 | PC에서 `scripts/read_top_log.m`로 읽어 `bt_cmd`, `duty`, `pwm_enable` 등을 확인 |
+
+**폰 터미널 설정 주의:** 줄 끝(newline)은 `LF`만 보내야 한다. `CR+LF`이면 `$075D76\r\n`이 되어 8번째 바이트가 `\r`이라 프레임이 버려진다(BtParser는 8번째 바이트가 `\n`(10)인지 검사).
+
 ## 3. 새 주변장치를 추가하는 순서 (체크리스트)
 
 1. **CubeMX**
