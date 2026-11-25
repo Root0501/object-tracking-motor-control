@@ -30,6 +30,7 @@
 | S9 | RpmMeas | 엔코더 카운트 두 개에서 바퀴 RPM을 만들고, 카운터 순환(16비트, 32비트)을 안전하게 처리하는지 | `check_rpm_meas.m`: 스텝별 증가량으로 카운터를 만들어 20스텝 × 4출력을 기대값과 비교. 손 계산 시험점 ±64 → 100 RPM, ±102 → 159.375, +16 → 25, 3 → 4.6875, 한 바퀴만 정지(평균 50, min 0), 16비트 경계 3회·32비트 경계 2회 통과 | 1e-9 안에서 일치 | 입력이 모사값. 회전당 3840은 확정 사양(실측 약 3883과 1.1 % 차이, 재확인 대기) | 시뮬 | [16](../portfolio/16-rpm-meas.md), `scripts/check_rpm_meas.m` |
 | S10 | otmc_ctrl + RpmMeas 폐루프 | 엔코더 양자화 잡음(카운트 1개 = 1.5625 RPM)이 있어도 PID와 스톨 감지가 정상인지, `StallDetect`가 `rpm_min`을 쓰는지 | `check_rpm_loop.m`: 가상 모터 → 엔코더 모사 → `RpmMeas` → `otmc_ctrl`. 14개 시점 + RR 엔코더만 멈춘 구간(28~29.5 s) + **음성 대조군**(`StallDetect`를 `rpm_meas`에 연결한 복사본은 실패해야 함) | 통과. 정상 상태 측정 오차 최대 1.12 RPM, 오검출 없음, RR만 멈추면 28.8 s에 `pwm_enable` = 0. 음성 대조군은 `pwm_enable` = 1로 실패(의도대로) | 엔코더 모사가 이상적(잡음·지연 없음, 두 바퀴 같은 속도). 엔코더 없는 두 바퀴(FR, RL)는 못 봄 | 시뮬 | [16](../portfolio/16-rpm-meas.md), `scripts/check_rpm_loop.m` |
 | S11 | BtParser | 8바이트 프레임을 찾고, 깨진 프레임을 버리고, 0.3 s 끊김과 `S`/`R` 규칙을 지키는지 | `check_bt_parser.m`: 12 s(1200스텝) 시나리오(두 스텝에 나뉜 프레임, 바이트 하나씩, 한 스텝에 두 프레임, 잡음, 체크섬 틀림, 범위 초과, 명령 X, 길이 부족, 불량 프레임만 1 s, `S` 후 `D090`, `D001` 해제, `R`). 독립 기준 구현과 전 스텝 비교 + 지정 시점 32개 단언 | 통과(`check_bt_parser OK`, 2026-11-25). 1200스텝 모두 기준 구현과 일치. 처음 오류 3건(서브시스템 이름, `rx_data` 형, `bt_cmd` 형)은 모델 설정 문제로 수정 | 바이트 입력이 모사값(보드 UART 아님). 기준 구현이 같은 설계에서 나와 독립성이 제한적(그래서 지정 시점 단언 병행). `UART Read`의 길이 출력 형과 `rx_data` 모양은 보드에서 확인 필요 | 시뮬 | [17](../portfolio/17-bt-parser.md), `scripts/check_bt_parser.m` |
+| S12 | BtParser + otmc_ctrl 폐루프 | 폰 명령 바이트 스트림만으로 끊김(Hold → Decel), 복구, `S` 정지 잠금과 `D001` 재개, `R` 오류 해제가 제어기에서 설계대로 보이는지, 데이터형이 그대로 이어지는지 | `check_bt_loop.m`: 30 s 시나리오(D090 → Vref 60 상한 → 프레임 중단 → 복구 → D000 → D090 → `S` → 잠금 중 D090 → D001 → D090 → `R`). BtParser 출력 1·2·3을 `otmc_ctrl` 입력 1·6·7에 연결, 가상 모터(rpm_meas = rpm_min = 참 RPM). 14개 시점 + 끊김·해제 시각 + `reset_cmd` 5스텝 단언 | 통과(`check_bt_loop OK`, 2026-11-25). 4.5 s 120 RPM, 7 s 80 RPM(상한), 13 s 80(Hold 중), 15 s 0, 16.5 s 0(복구했지만 지령 90이라 정지 유지), 20.5 s 80, 24 s 0(`S`), 25.5 s 0(잠금 중 D090 무시), 28.5 s 80(재개). 스톨 오검출 없음 | 가상 모터, 엔코더·`RpmMeas` 없이 참 RPM을 직접 되먹임, 바이트 입력은 모사. 스톨·`reset_cmd`가 래치를 푸는 동작은 이 시험에서 보지 않음 | 시뮬 | [17](../portfolio/17-bt-parser.md), `scripts/check_bt_loop.m` |
 
 ## 2. 보드(Nucleo-F446RE) 시험, 무부하
 
@@ -59,7 +60,7 @@
 | --- | --- | --- | --- |
 | 모터 구동(TB6612 연결) | 방향·정지(브레이크), 듀티 대 RPM, 20 kHz에서 구동 | TB6612, 전원 구조 배선 | [roadmap](roadmap.md) |
 | 실제 모터로 `RpmMeas` 보드 시험 | 두 엔코더 값을 UART로 받아 PC에서 같은 변환, 부호·크기, 순환 구간(TIM3 6.4 s) | 엔코더 2개 연결 | [rpm-meas-design 5절](rpm-meas-design.md) |
-| `BtParser`를 `otmc_ctrl`에 연결한 폐루프, 보드 USART6 수신 | `bt_cmd`, `bt_fault`, `reset_cmd`가 제어기에 맞게 들어가는지, `UART Read`의 길이 출력 형과 `rx_data` 모양, 폰 터미널로 `$075D76` 수신 | 시뮬 통과(S11), 보드 UART Read 블록, 폰 | [bt-parser-design](bt-parser-design.md), [bt-command-spec](bt-command-spec.md) |
+| 보드 USART6 수신 → `BtParser` | `UART Read`의 길이 출력 형과 `rx_data` 모양, 폰 터미널로 `$075D76` 수신, 실제 지연·끊김 | 보드 UART Read 블록, 폰, 최상위 통합 모델 | [bt-parser-design](bt-parser-design.md), [bt-command-spec](bt-command-spec.md) |
 | 실제 CAN 버스(라즈베리파이 연결) | 500 kbps 일치, 트랜시버, 종단 저항, 하트비트 0.5 s | SN65HVD230 배선, 경돈 님 환경 | [teammate-can-interface](teammate-can-interface.md) |
 | 스톨 임계값 실물 확정 | `DUTY_MIN`, `RPM_STALL`, `T_STALL`은 가상 모터 기준 임시값 | 모터 구동 | [08](../portfolio/08-stall-detect.md) |
 | `RPM_MAX`, PID 이득, `T_BT_HOLD` 실측 확정 | 무부하 160 RPM이 아니라 부하 상태 값 | 모터 구동 | [CLAUDE.md](../CLAUDE.md) |
@@ -82,6 +83,7 @@
 | `scripts/check_rpm_meas.m` | `RpmMeas` | 〃 |
 | `scripts/check_rpm_loop.m` | `otmc_ctrl` + `RpmMeas` 폐루프(RR만 멈춤 시험 포함) | 〃 |
 | `scripts/check_bt_parser.m` | `BtParser`(독립 기준 구현과 1200스텝 비교 + 지정 시점 단언) | 〃 |
+| `scripts/check_bt_loop.m` | `BtParser` + `otmc_ctrl` 폐루프(끊김, 복구, `S` 잠금, `R`) | 〃 |
 | `scripts/read_encoder_uart.m`, `read_encoder2_uart.m`, `read_can_uart.m` | 보드에서 UART로 보낸 엔코더·CAN 값을 PC에서 읽음 | MATLAB에서 함수 호출(COM 포트 지정) |
 | `scripts/rpm_from_video.m` | 영상으로 RPM 측정 | MATLAB에서 실행 |
 

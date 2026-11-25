@@ -110,6 +110,7 @@
 - [x] **BT 명령 프레임 형식 확정(2026-11-24 근호 님)**: [bt-command-spec](bt-command-spec.md), 8바이트 ASCII `$` + 속도 3자리 + 명령(`D`/`S`/`R`) + XOR 체크섬 2자리 + `\n`, 20 Hz. CLAUDE.md 갱신함
 - [ ] BT 명령 남은 결정: ① ~~`S` 정지의 해제·재개 규칙~~ **확정(2026-11-24): `D` 속도 1 이하일 때만 재개, 감속은 지령 0 + 감속 제한(즉시 PWM 차단 아님)** ② ~~`R` 오류 해제 사용 여부~~ **확정(2026-11-24): `reset_cmd`로 연결** ③ 앱 개발자·도구 ④ 앱 담당 팀원에게 bt-command-spec 전달
 - [ ] BT 수신 파서 설계·시험(`BtParser`): `UART/USART Read`(USART6) 바이트 스트림에서 `$`로 동기, 8바이트 검사(길이, 시작/끝 문자, 숫자, 범위 0~120, 명령 종류, 체크섬), 불량은 버리고 감시 시간 초기화 안 함, 시험 입력은 bt-command-spec 6장 표
+  - 2026-11-25(오후): ③ 끝. `check_bt_loop.m`로 BtParser → `otmc_ctrl` 폐루프 통과(끊김 Hold → Decel, 복구, `S` 잠금, `D001` 재개, `R`). 남은 것은 ② 제안 항목 확정과 ④ 보드 USART6 시험. 최상위 통합 모델(UART Read → BtParser → otmc_ctrl → PWM)은 보드 시험 때 만든다
   - 2026-11-25: 근호 님 `models/bt_parser.slx`의 `BtParser`가 `check_bt_parser.m`을 통과함(1200스텝 기준 구현 일치, 지정 시점 32개, [포트폴리오 17](../portfolio/17-bt-parser.md)). 아래 ①은 끝, 남은 것은 ② ③ ④. 모델·코드·문서는 아직 커밋 안 함
   - 2026-11-24: 설계 [bt-parser-design](bt-parser-design.md)와 시험 스크립트 `scripts/check_bt_parser.m` 준비·검증 완료(임시 MATLAB Function 구현으로 1200스텝 기준 구현 비교와 지정 시점 32개 통과). 남은 것: ① 근호 님이 `models/bt_parser.slx`에 `BtParser`를 만들고 스크립트 통과 ② 확정 전 제안 항목(초기 `bt_fault` = 1, `S`/`R` 속도 필드 무시, 도중 `$` 재동기)을 확정 ③ `otmc_ctrl`의 `bt_cmd`, `bt_fault`, `reset_cmd` 입력에 연결해 폐루프 시험 ④ 보드에서 `UART/USART Read`(USART6)에 연결해 폰 터미널로 `$075D76` 시험(`UART/USART Read`의 길이 출력 형과 `rx_data` 모양 확인)
 - [ ] CAN 수신 프레임 파서 설계: ID 0x100 필터, 4바이트 해석, 새 프레임 플래그(FIFO가 비면 출력이 갱신 안 되는 함정), 범위 검사(30/60/90/120), alive 건너뜀 카운트

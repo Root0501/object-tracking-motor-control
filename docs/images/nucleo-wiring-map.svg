@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 840.8" width="900" height="840.8" font-family="'Malgun Gothic','Apple SD Gothic Neo',sans-serif">
+<rect width="900" height="840.8" fill="#FFFFFF"/>
+<text x="40" y="30" font-size="18" font-weight="500" fill="#111827">NUCLEO-F446RE 배선 지도 (USB 커넥터를 위로 둔 방향)</text>
+<text x="40" y="50" font-size="12" fill="#6B7280">핀 이름 = Arduino 소켓 라벨 · MCU 핀. 보드의 Arduino 소켓(회색 암 소켓)에 점퍼선을 꽂는다.</text>
+<rect x="304" y="84" width="292" height="532.8" rx="12" fill="#F3F4F6" stroke="#9CA3AF" stroke-width="1"/>
+<rect x="350" y="84" width="200" height="30" rx="4" fill="#D1D5DB"/>
+<text x="450" y="99" font-size="12" fill="#374151" text-anchor="middle" dominant-baseline="central">USB 커넥터 (위쪽)</text>
+<text x="450" y="394.8" font-size="13" fill="#6B7280" text-anchor="middle">NUCLEO-F446RE</text>
+<rect x="324" y="122" width="12" height="12" rx="2" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
+<text x="344" y="128" font-size="12" fill="#6B7280" dominant-baseline="central">NC</text>
+<rect x="324" y="148" width="12" height="12" rx="2" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
+<text x="344" y="154" font-size="12" fill="#6B7280" dominant-baseline="central">IOREF</text>
+<rect x="324" y="174" width="12" height="12" rx="2" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
+<text x="344" y="180" font-size="12" fill="#6B7280" dominant-baseline="central">RESET</text>
+<rect x="324" y="200" width="12" height="12" rx="2" fill="#475569" stroke="#475569" stroke-width="1.5"/>
+<text x="344" y="206" font-size="12" fill="#111827" dominant-baseline="central">3V3</text>
+<line x1="322" y1="206" x2="300" y2="206" stroke="#475569" stroke-width="1.5"/>
+<text x="296" y="206" font-size="13" font-weight="500" fill="#475569" text-anchor="end" dominant-baseline="central">TB6612 VCC, 레벨시프터 LV</text>
+<rect x="324" y="226" width="12" height="12" rx="2" fill="#475569" stroke="#475569" stroke-width="1.5"/>
+<text x="344" y="232" font-size="12" fill="#111827" dominant-baseline="central">5V</text>
+<line x1="322" y1="232" x2="300" y2="232" stroke="#475569" stroke-width="1.5"/>
+<text x="296" y="232" font-size="13" font-weight="500" fill="#475569" text-anchor="end" dominant-baseline="central">5 V 사용처는 미정</text>
+<rect x="324" y="252" width="12" height="12" rx="2" fill="#475569" stroke="#475569" stroke-width="1.5"/>
+<text x="344" y="258" font-size="12" fill="#111827" dominant-baseline="central">GND</text>
+<line x1="322" y1="258" x2="300" y2="258" stroke="#475569" stroke-width="1.5"/>
+<text x="296" y="258" font-size="13" font-weight="500" fill="#475569" text-anchor="end" dominant-baseline="central">공통 접지</text>
+<rect x="324" y="278" width="12" height="12" rx="2" fill="#475569" stroke="#475569" stroke-width="1.5"/>
+<text x="344" y="284" font-size="12" fill="#111827" dominant-baseline="central">GND</text>
+<line x1="322" y1="284" x2="300" y2="284" stroke="#475569" stroke-width="1.5"/>
+<text x="296" y="284" font-size="13" font-weight="500" fill="#475569" text-anchor="end" dominant-baseline="central">공통 접지</text>
+<rect x="324" y="304" width="12" height="12" rx="2" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
+<text x="344" y="310" font-size="12" fill="#6B7280" dominant-baseline="central">VIN</text>
+<rect x="324" y="350.8" width="12" height="12" rx="2" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="344" y="356.8" font-size="12" fill="#111827" dominant-baseline="central">A0 · PA0</text>
+<line x1="322" y1="356.8" x2="300" y2="356.8" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="296" y="356.8" font-size="13" font-weight="500" fill="#1D4ED8" text-anchor="end" dominant-baseline="central">엔코더 RR A (레벨시프터)</text>
+<rect x="324" y="376.8" width="12" height="12" rx="2" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="344" y="382.8" font-size="12" fill="#111827" dominant-baseline="central">A1 · PA1</text>
+<line x1="322" y1="382.8" x2="300" y2="382.8" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="296" y="382.8" font-size="13" font-weight="500" fill="#1D4ED8" text-anchor="end" dominant-baseline="central">엔코더 RR B (레벨시프터)</text>
+<rect x="324" y="402.8" width="12" height="12" rx="2" fill="#C2410C" stroke="#C2410C" stroke-width="1.5"/>
+<text x="344" y="408.8" font-size="12" fill="#111827" dominant-baseline="central">A2 · PA4</text>
+<line x1="322" y1="408.8" x2="300" y2="408.8" stroke="#C2410C" stroke-width="1.5"/>
+<text x="296" y="408.8" font-size="13" font-weight="500" fill="#C2410C" text-anchor="end" dominant-baseline="central">오른쪽 방향 2 (IN2)</text>
+<rect x="324" y="428.8" width="12" height="12" rx="2" fill="#C2410C" stroke="#C2410C" stroke-width="1.5"/>
+<text x="344" y="434.8" font-size="12" fill="#111827" dominant-baseline="central">A3 · PB0</text>
+<line x1="322" y1="434.8" x2="300" y2="434.8" stroke="#C2410C" stroke-width="1.5"/>
+<text x="296" y="434.8" font-size="13" font-weight="500" fill="#C2410C" text-anchor="end" dominant-baseline="central">STBY (두 모듈 공통)</text>
+<rect x="324" y="454.8" width="12" height="12" rx="2" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
+<text x="344" y="460.8" font-size="12" fill="#6B7280" dominant-baseline="central">A4 · PC1</text>
+<rect x="324" y="480.8" width="12" height="12" rx="2" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
+<text x="344" y="486.8" font-size="12" fill="#6B7280" dominant-baseline="central">A5 · PC0</text>
+<rect x="564" y="122" width="12" height="12" rx="2" fill="#7C3AED" stroke="#7C3AED" stroke-width="1.5"/>
+<text x="556" y="128" font-size="12" fill="#111827" text-anchor="end" dominant-baseline="central">D15 · PB8</text>
+<line x1="578" y1="128" x2="600" y2="128" stroke="#7C3AED" stroke-width="1.5"/>
+<text x="604" y="128" font-size="13" font-weight="500" fill="#7C3AED" text-anchor="start" dominant-baseline="central">CAN RX (SN65HVD230 RXD)</text>
+<rect x="564" y="148" width="12" height="12" rx="2" fill="#7C3AED" stroke="#7C3AED" stroke-width="1.5"/>
+<text x="556" y="154" font-size="12" fill="#111827" text-anchor="end" dominant-baseline="central">D14 · PB9</text>
+<line x1="578" y1="154" x2="600" y2="154" stroke="#7C3AED" stroke-width="1.5"/>
+<text x="604" y="154" font-size="13" font-weight="500" fill="#7C3AED" text-anchor="start" dominant-baseline="central">CAN TX (SN65HVD230 TXD)</text>
+<rect x="564" y="174" width="12" height="12" rx="2" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
+<text x="556" y="180" font-size="12" fill="#6B7280" text-anchor="end" dominant-baseline="central">AVDD</text>
+<rect x="564" y="200" width="12" height="12" rx="2" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
+<text x="556" y="206" font-size="12" fill="#6B7280" text-anchor="end" dominant-baseline="central">GND</text>
+<rect x="564" y="226" width="12" height="12" rx="2" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
+<text x="556" y="232" font-size="12" fill="#6B7280" text-anchor="end" dominant-baseline="central">D13 · PA5</text>
+<text x="604" y="232" font-size="13" font-weight="400" fill="#6B7280" text-anchor="start" dominant-baseline="central">온보드 LED LD2</text>
+<rect x="564" y="252" width="12" height="12" rx="2" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="556" y="258" font-size="12" fill="#111827" text-anchor="end" dominant-baseline="central">D12 · PA6</text>
+<line x1="578" y1="258" x2="600" y2="258" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="604" y="258" font-size="13" font-weight="500" fill="#1D4ED8" text-anchor="start" dominant-baseline="central">엔코더 FL A (레벨시프터)</text>
+<rect x="564" y="278" width="12" height="12" rx="2" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="556" y="284" font-size="12" fill="#111827" text-anchor="end" dominant-baseline="central">D11 · PA7</text>
+<line x1="578" y1="284" x2="600" y2="284" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="604" y="284" font-size="13" font-weight="500" fill="#1D4ED8" text-anchor="start" dominant-baseline="central">엔코더 FL B (레벨시프터)</text>
+<rect x="564" y="304" width="12" height="12" rx="2" fill="#FFFFFF" stroke="#BE185D" stroke-width="1.5"/>
+<text x="556" y="310" font-size="12" fill="#111827" text-anchor="end" dominant-baseline="central">D10 · PB6</text>
+<line x1="578" y1="310" x2="600" y2="310" stroke="#BE185D" stroke-width="1.5"/>
+<text x="604" y="310" font-size="13" font-weight="500" fill="#BE185D" text-anchor="start" dominant-baseline="central">OLED SCL</text>
+<rect x="564" y="330" width="12" height="12" rx="2" fill="#0F766E" stroke="#0F766E" stroke-width="1.5"/>
+<text x="556" y="336" font-size="12" fill="#111827" text-anchor="end" dominant-baseline="central">D9 · PC7</text>
+<line x1="578" y1="336" x2="600" y2="336" stroke="#0F766E" stroke-width="1.5"/>
+<text x="604" y="336" font-size="13" font-weight="500" fill="#0F766E" text-anchor="start" dominant-baseline="central">HC-05 TXD</text>
+<rect x="564" y="356" width="12" height="12" rx="2" fill="#C2410C" stroke="#C2410C" stroke-width="1.5"/>
+<text x="556" y="362" font-size="12" fill="#111827" text-anchor="end" dominant-baseline="central">D8 · PA9</text>
+<line x1="578" y1="362" x2="600" y2="362" stroke="#C2410C" stroke-width="1.5"/>
+<text x="604" y="362" font-size="13" font-weight="500" fill="#C2410C" text-anchor="start" dominant-baseline="central">오른쪽 PWM (TB6612 #2)</text>
+<rect x="564" y="402.8" width="12" height="12" rx="2" fill="#C2410C" stroke="#C2410C" stroke-width="1.5"/>
+<text x="556" y="408.8" font-size="12" fill="#111827" text-anchor="end" dominant-baseline="central">D7 · PA8</text>
+<line x1="578" y1="408.8" x2="600" y2="408.8" stroke="#C2410C" stroke-width="1.5"/>
+<text x="604" y="408.8" font-size="13" font-weight="500" fill="#C2410C" text-anchor="start" dominant-baseline="central">왼쪽 PWM (TB6612 #1)</text>
+<rect x="564" y="428.8" width="12" height="12" rx="2" fill="#C2410C" stroke="#C2410C" stroke-width="1.5"/>
+<text x="556" y="434.8" font-size="12" fill="#111827" text-anchor="end" dominant-baseline="central">D6 · PB10</text>
+<line x1="578" y1="434.8" x2="600" y2="434.8" stroke="#C2410C" stroke-width="1.5"/>
+<text x="604" y="434.8" font-size="13" font-weight="500" fill="#C2410C" text-anchor="start" dominant-baseline="central">왼쪽 방향 2 (IN2)</text>
+<rect x="564" y="454.8" width="12" height="12" rx="2" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
+<text x="556" y="460.8" font-size="12" fill="#6B7280" text-anchor="end" dominant-baseline="central">D5 · PB4</text>
+<rect x="564" y="480.8" width="12" height="12" rx="2" fill="#C2410C" stroke="#C2410C" stroke-width="1.5"/>
+<text x="556" y="486.8" font-size="12" fill="#111827" text-anchor="end" dominant-baseline="central">D4 · PB5</text>
+<line x1="578" y1="486.8" x2="600" y2="486.8" stroke="#C2410C" stroke-width="1.5"/>
+<text x="604" y="486.8" font-size="13" font-weight="500" fill="#C2410C" text-anchor="start" dominant-baseline="central">왼쪽 방향 1 (IN1)</text>
+<rect x="564" y="506.79999999999995" width="12" height="12" rx="2" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
+<text x="556" y="512.8" font-size="12" fill="#6B7280" text-anchor="end" dominant-baseline="central">D3 · PB3</text>
+<rect x="564" y="532.8" width="12" height="12" rx="2" fill="#C2410C" stroke="#C2410C" stroke-width="1.5"/>
+<text x="556" y="538.8" font-size="12" fill="#111827" text-anchor="end" dominant-baseline="central">D2 · PA10</text>
+<line x1="578" y1="538.8" x2="600" y2="538.8" stroke="#C2410C" stroke-width="1.5"/>
+<text x="604" y="538.8" font-size="13" font-weight="500" fill="#C2410C" text-anchor="start" dominant-baseline="central">오른쪽 방향 1 (IN1)</text>
+<rect x="564" y="558.8" width="12" height="12" rx="2" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
+<text x="556" y="564.8" font-size="12" fill="#6B7280" text-anchor="end" dominant-baseline="central">D1 · PA2</text>
+<text x="604" y="564.8" font-size="13" font-weight="400" fill="#6B7280" text-anchor="start" dominant-baseline="central">ST-LINK 가상 COM</text>
+<rect x="564" y="584.8" width="12" height="12" rx="2" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1"/>
+<text x="556" y="590.8" font-size="12" fill="#6B7280" text-anchor="end" dominant-baseline="central">D0 · PA3</text>
+<text x="604" y="590.8" font-size="13" font-weight="400" fill="#6B7280" text-anchor="start" dominant-baseline="central">ST-LINK 가상 COM</text>
+<text x="316" y="72" font-size="12" fill="#6B7280" text-anchor="end">왼쪽 Arduino 소켓 CN6, CN8</text>
+<text x="584" y="72" font-size="12" fill="#6B7280">오른쪽 Arduino 소켓 CN5, CN9</text>
+<text x="40" y="650.8" font-size="14" font-weight="500" fill="#111827">Morpho 바깥줄 핀 (Arduino 소켓이 아니라 보드 가장자리 수 핀)</text>
+<rect x="40" y="664.8" width="250" height="44" rx="8" fill="#FFFFFF" stroke="#BE185D" stroke-width="1.5"/>
+<text x="54" y="679.8" font-size="13" font-weight="500" fill="#BE185D" dominant-baseline="central">CN7-21 · PB7</text>
+<text x="54" y="697.8" font-size="13" fill="#111827" dominant-baseline="central">OLED SDA</text>
+<rect x="310" y="664.8" width="250" height="44" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+<text x="324" y="679.8" font-size="13" font-weight="500" fill="#0F766E" dominant-baseline="central">CN10-4 · PC6</text>
+<text x="324" y="697.8" font-size="13" fill="#111827" dominant-baseline="central">HC-05 RXD</text>
+<rect x="580" y="664.8" width="250" height="44" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+<text x="594" y="679.8" font-size="13" font-weight="500" fill="#0F766E" dominant-baseline="central">CN10-24 · PB1</text>
+<text x="594" y="697.8" font-size="13" fill="#111827" dominant-baseline="central">HC-05 STATE</text>
+<rect x="40" y="734.8" width="12" height="12" rx="2" fill="#C2410C"/>
+<text x="58" y="740.8" font-size="12" fill="#111827" dominant-baseline="central">TB6612 모터 드라이버</text>
+<rect x="248" y="734.8" width="12" height="12" rx="2" fill="#1D4ED8"/>
+<text x="266" y="740.8" font-size="12" fill="#111827" dominant-baseline="central">엔코더 (BSS138 레벨시프터 경유)</text>
+<rect x="540" y="734.8" width="12" height="12" rx="2" fill="#7C3AED"/>
+<text x="558" y="740.8" font-size="12" fill="#111827" dominant-baseline="central">CAN</text>
+<rect x="616" y="734.8" width="12" height="12" rx="2" fill="#0F766E"/>
+<text x="634" y="740.8" font-size="12" fill="#111827" dominant-baseline="central">HC-05 블루투스</text>
+<rect x="776" y="734.8" width="12" height="12" rx="2" fill="#BE185D"/>
+<text x="794" y="740.8" font-size="12" fill="#111827" dominant-baseline="central">OLED</text>
+<rect x="40" y="762.8" width="12" height="12" rx="2" fill="#374151"/><text x="58" y="768.8" font-size="12" fill="#111827" dominant-baseline="central">채운 네모: 보드에서 시험한 핀</text>
+<rect x="300" y="762.8" width="12" height="12" rx="2" fill="#FFFFFF" stroke="#374151" stroke-width="1.5"/><text x="318" y="768.8" font-size="12" fill="#111827" dominant-baseline="central">빈 네모: 아직 시험 전(OLED)</text>
+<text x="40" y="798.8" font-size="12" fill="#6B7280">기준: docs/pin-assignment.md(2026-11-16 결정과 제안), 시험 상태는 docs/test-summary.md.</text>
+<text x="40" y="818.8" font-size="12" fill="#6B7280">TB6612는 같은 모듈의 A, B 입력을 묶어서 꽂는다(PWM, IN1, IN2 각각 두 핀씩). 왼쪽 모듈 = #1, 오른쪽 모듈 = #2.</text>
+</svg>
