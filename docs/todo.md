@@ -179,6 +179,11 @@
 - [ ] [top-model-design](top-model-design.md) 순서대로 `models/otmc_top.slx` 만들기(근호 님): `nucleo_motor_test` 복사 → 알고리즘 모델 넣기 → 연결표 → 컴파일. 확인할 것: `UART Read` 출력 형·모양, `Encoder` 카운트 형, `init_done` 필요 여부, 스톨 차단을 `STBY`로 할지
 
 - [x] 최상위 모델 `otmc_top` 1~6단계: 컴파일, 보드 배포, 폰 명령으로 `ctrl` 동작 확인(2026-11-26, [포트폴리오 18](../portfolio/18-otmc-top-board-test.md))
-- [ ] `R` 매크로(`$000R62`, 반복 끔)로 `Fault_Latched`(스톨 4번째 래치)가 풀리는지 보드에서 시험, 풀린 뒤 `D000` → `D075` 재개 확인
+- [x] `R` 매크로로 `Fault_Latched`가 풀리는 것을 보드에서 확인(2026-11-26, 포트폴리오 18)
+- [ ] **B안으로 결정(2026-11-26 근호 님)**: 래치를 푼 뒤 이전 속도 지령으로 바로 출발하는 문제를 차트에서 막는다. 할 일: ① `otmc_ctrl`의 Chart(`otmc_ctrl/Subsystem/Chart`)에서 `Init → Drive` 전이를 `[init_done && bt_cmd_zero]`로 ② `mode_chart.slx`에도 같은 변경 ③ `otmc_top`의 `ctrl` 복사본에도 같은 변경 ④ `scripts/check_reset_resume.m`(현재 모델은 22 s에서 실패하는 것이 기준)과 기존 시험 5개 재실행 ⑤ 보드에서 `R` 시험을 다시(지령 0이 올 때까지 `pwm_en` 0 유지) ⑥ 문서(drive-control-design, 포트폴리오 18)에 반영. 원래 문제 설명:(`R` 뒤 `Init → Drive`에 지령 0 조건이 없음). 제안 A: `BtParser`에서 `R`도 `S`처럼 `bt_cmd` = 0 + 정지 잠금, B: 차트에서 `Init → Drive`에 `bt_cmd_zero` 요구(또는 `Recovering` 경유), C: 앱 약속. 확정 전에는 바꾸지 않음. 반영하면 `check_bt_parser.m`, `check_otmc_ctrl.m`, `check_bt_loop.m`, 해당 문서를 갱신
 - [ ] 로그에 차트 상태 번호 추가 검토(`otmc_ctrl`의 상태 출력이 없어 지금은 `pwm_en`/`stop`/`bt_fault`로 추정)
 - [ ] 폰 앱(Serial Bluetooth Terminal) 버전과 매크로 `Delay` 허용 범위 확인(포트폴리오 18 TODO)
+
+- [x] B안 반영(2026-11-26): `otmc_ctrl`과 `otmc_top`의 `ctrl`에서 `Init → Drive` = `[init_done && bt_cmd_zero]`, `check_reset_resume.m` 통과, 기존 시험 5개 통과. 남은 것: `mode_chart.slx`(차트 단독 시험 파일)는 아직 `[init_done]`라 맞출지, 보드에서 `R` 시험 재실행(래치 → `R` → 지령 0이 올 때까지 `pwm_en` 0 유지), 문서(drive-control-design, 포트폴리오 18) 반영
+- [x] B안 보드 재시험 통과(2026-11-26, 시험 정리 B10): `R` 뒤 지령 0이 올 때까지 대기, 재시도 횟수 초기화
+- [x] `mode_chart.slx`도 `Init → Drive`를 `bt_cmd_zero` 조건으로 변경(2026-11-26 근호 님). 라벨에 대괄호가 두 겹(`[[init_done && bt_cmd_zero]]`)으로 들어가 있어 `[init_done && bt_cmd_zero]`로 고칠 것(시뮬레이션은 통과하지만 코드 생성에서 문제가 될 수 있음). 이 때문에 차트 시험 `check_mode_chart.m`의 시나리오에 시작과 리셋 때 지령 0 구간을 추가함(시험 통과)

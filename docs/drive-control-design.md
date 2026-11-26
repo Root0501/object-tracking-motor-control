@@ -100,7 +100,7 @@ Drive ──BT 끊김──► Hold (마지막 지령 유지, T_BT_HOLD = 1 s) �
 | `Comm_Stop` (`Lost`, `Recovering`) | `BT_Lost` | 입력 `comm_fault`를 `bt_fault`(= `~bt_link_ok`)로. 진입 시 `stop_cmd = 1`(감속 제한이 서서히 0으로). `Lost` → `Recovering` → `T_STABLE` 뒤 `Drive` 구조 재사용. 복귀 조건에 "속도 지령 0" 추가 |
 | (CAN 두절 상태 없음) | — | CAN 두절은 상태가 아니라 데이터 규칙: `hb_ok`가 거짓이면 `vref_lat` 갱신만 멈춤 |
 | `Safe_Stop` | `Safe_Stop` | `pwm_enable = 0` 추가 (스톨은 감속 제한을 거치지 않고 즉시 차단) |
-| `Fault_Latched` | `Fault_Latched` | 그대로 (`hasChangedTo(reset_cmd, 1)`) |
+| `Fault_Latched` | `Fault_Latched` | 그대로 (`hasChangedTo(reset_cmd, 1)`). **(2026-11-26)** 리셋 뒤 `Init → Drive`는 `[init_done && bt_cmd_zero]`: 래치를 푼 직후 이전 속도 지령으로 출발하지 않게 지령 0을 기다린다(보드 시험으로 발견, [포트폴리오 18](../portfolio/18-otmc-top-board-test.md)) |
 
 **차트의 최종 입출력 (2026-11-03, 새 모델에서 시험해 검증):** 입력 `init_done`, `bt_fault`(감지 0.3 s가 끝난 끊김 플래그), `bt_cmd_zero`(BT 속도 지령이 0), `stall`, `reset_cmd` (모두 boolean). 출력 `stop_cmd`(감속 제한이 목표를 0으로), `pwm_enable`(false면 PWM 즉시 차단). 상수는 기존 4개에 `T_BT_HOLD` = 1 추가. `bt_cmd`, `vref`, `control_state`, `hb_ok`는 차트가 아니라 **차트 밖의 목표 계산 블록**의 입력이다. (초기 상한은 기존 `SPEED_MAX` = 120이라 새 상수가 필요 없다.) 단계별 고치는 법은 [mode_chart 재설계 단계별](../study-notes/Stateflow/mode_chart-재설계-단계별.md), 검증 스크립트는 `scripts/check_mode_chart_redesign.m`.
 
