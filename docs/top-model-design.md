@@ -101,3 +101,5 @@ Encoder_RR(TIM2) ─ cnt_rr ─┴─► RpmMeas ─ rpm_meas, rpm_min ───
 `Byte Pack` 블록은 마스크 파라미터 `datatypes`(입력 형 목록)로 입력 개수가 정해진다(2026-11-25 모델에서 확인: 지금 `{'uint8','uint32','uint8','uint32','uint8'}`). 새 목록은 `{'uint8','uint8','uint8','uint8','uint8','uint8','uint8','int16','int16','uint32','uint32'}`(입력 11개). 기존 `Data Type Conversion`(방향 `uint8` 2개)은 쓰지 않는다. PC에서는 [scripts/read_top_log.m](../scripts/read_top_log.m)로 읽는다(`read_top_log("selftest")`로 파서 시험, 2026-11-25 통과).
 
 **보드 올리기 전 안전 확인:** 모터 전원(`VM`)은 연결하지 않는다. 방향·`STBY` 핀은 로직 신호만 나온다.
+
+**첫 보드 시험(2026-11-26, 통과, [포트폴리오 18](../portfolio/18-otmc-top-board-test.md)):** `Model` 블록으로 넣은 `ctrl`은 `Hardware board`/`Production hardware`/`Coder Target` 불일치로 빌드가 안 되어 **서브시스템 복사본으로 교체**했다. 폰 줄 끝은 `LF`만, 매크로는 `Send` + `Repeat Infinite` + `Delay 50 ms`. 남은 것: `R`로 래치 해제, 모터 연결 후 방향·엔코더 부호, 차트 상태 번호를 로그에 추가하는 방안.

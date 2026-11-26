@@ -177,3 +177,8 @@
 ## (추가 2026-11-25) 최상위 모델 `otmc_top`
 
 - [ ] [top-model-design](top-model-design.md) 순서대로 `models/otmc_top.slx` 만들기(근호 님): `nucleo_motor_test` 복사 → 알고리즘 모델 넣기 → 연결표 → 컴파일. 확인할 것: `UART Read` 출력 형·모양, `Encoder` 카운트 형, `init_done` 필요 여부, 스톨 차단을 `STBY`로 할지
+
+- [x] 최상위 모델 `otmc_top` 1~6단계: 컴파일, 보드 배포, 폰 명령으로 `ctrl` 동작 확인(2026-11-26, [포트폴리오 18](../portfolio/18-otmc-top-board-test.md))
+- [ ] `R` 매크로(`$000R62`, 반복 끔)로 `Fault_Latched`(스톨 4번째 래치)가 풀리는지 보드에서 시험, 풀린 뒤 `D000` → `D075` 재개 확인
+- [ ] 로그에 차트 상태 번호 추가 검토(`otmc_ctrl`의 상태 출력이 없어 지금은 `pwm_en`/`stop`/`bt_fault`로 추정)
+- [ ] 폰 앱(Serial Bluetooth Terminal) 버전과 매크로 `Delay` 허용 범위 확인(포트폴리오 18 TODO)
