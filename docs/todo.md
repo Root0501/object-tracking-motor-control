@@ -187,3 +187,8 @@
 - [x] B안 반영(2026-11-26): `otmc_ctrl`과 `otmc_top`의 `ctrl`에서 `Init → Drive` = `[init_done && bt_cmd_zero]`, `check_reset_resume.m` 통과, 기존 시험 5개 통과. 남은 것: `mode_chart.slx`(차트 단독 시험 파일)는 아직 `[init_done]`라 맞출지, 보드에서 `R` 시험 재실행(래치 → `R` → 지령 0이 올 때까지 `pwm_en` 0 유지), 문서(drive-control-design, 포트폴리오 18) 반영
 - [x] B안 보드 재시험 통과(2026-11-26, 시험 정리 B10): `R` 뒤 지령 0이 올 때까지 대기, 재시도 횟수 초기화
 - [x] `mode_chart.slx`도 `Init → Drive`를 `bt_cmd_zero` 조건으로 변경(2026-11-26 근호 님). 라벨에 대괄호가 두 겹(`[[init_done && bt_cmd_zero]]`)으로 들어가 있어 `[init_done && bt_cmd_zero]`로 고칠 것(시뮬레이션은 통과하지만 코드 생성에서 문제가 될 수 있음). 이 때문에 차트 시험 `check_mode_chart.m`의 시나리오에 시작과 리셋 때 지령 0 구간을 추가함(시험 통과)
+
+## (추가 2026-11-26) 하드웨어 제작 지침서
+
+- [ ] [hardware-build-guide](hardware-build-guide.md) 순서대로 제작(그림 1~5). 확인 필요 항목은 지침서 4장: BSS138·SN65HVD230·OLED 모듈 실물 핀 라벨, HC-05 5 V 공급원, MP1584 입력을 퓨즈 뒤에서 받는 안, 홀더 스위치 정격, USB와 E5V 동시 연결, 모터 선 연결 방식
+- [ ] 모터 1개 시험은 `nucleo_motor_test`로(otmc_top의 스톨 감지는 `rpm_min`이라 엔코더 하나만 있으면 모터가 돌아도 차단됨), 두 모터 연결 후 `otmc_top`
