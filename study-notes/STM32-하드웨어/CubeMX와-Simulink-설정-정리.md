@@ -385,6 +385,28 @@ CubeMX 변경 없음(USART6 9600 8N1, LL). `.ioc`의 `USART6.BaudRate=9600`을 `
 | PC | `read_encoder2_uart`(시험 모델), `read_top_log`(`otmc_top`) | 모델마다 UART 프레임이 다름 |
 
 
+### 2-20. 폐루프 첫 시험 `otmc_top` + 폰 (2026-12-07 안내, 시험 전)
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| CubeMX | 변경 없음 | USART6, TIM1~3, 방향 GPIO 반영됨 |
+| Simulink | `otmc_top` 수정 없이 올림 | `STBY`는 `pwm_enable`이 구동, 부팅 직후에는 명령 전까지 정지 |
+| 전원 순서 | 배터리 OFF에서 올린 뒤 ON | 보드에 남은 시험 빌드(`STBY` 1)가 모터를 돌리지 않게 |
+| 폰 | 줄 끝 LF, 매크로 Send + Repeat Infinite + Delay 50 ms, `$000D74` 먼저 | 설계 규칙: 지령 0을 받은 뒤 출발, 계속 보내지 않으면 두절 처리 |
+| PC | `read_top_log("COM4", 10)` | `tgt_rpm`과 `rpm_meas` 비교 |
+
+### 2-21. 엔코더 카운트 점프 대책: 타이머 입력 필터 (2026-12-07 채널 1 적용·확인, 채널 2는 아직)
+
+배선 분리가 어려워 필터를 먼저 적용하기로 했다(2026-12-07). 적용 전 기준: 45 s 주행·정지 반복에서 FL 점프 10회, RR 0회. **채널 1 적용 후 0회, 0회.** `.ioc`에는 `TIM2.IC1Filter=15`, `TIM3.IC1Filter=15`만 있고, 생성된 `main.c`의 채널 2는 `LL_TIM_IC_FILTER_FDIV1`(필터 없음)이다.
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| CubeMX | TIM3, TIM2의 채널 1·2 `Input Filter` 0 → **15** | 84 MHz 타이머에서 약 3 µs(32 × 8 / 84 MHz)보다 짧은 펄스를 버린다. 실제 엔코더 신호는 160 RPM에서도 High가 약 195 µs라 영향 없음 |
+| CubeMX | `Ctrl+S` 저장(`GENERATE CODE`는 누르지 않음) | 3절과 같은 이유 |
+| Simulink | 블록 변경 없이 `otmc_top` 다시 빌드 | 타이머 초기화 코드만 바뀜 |
+| PC | `read_top_log("COM4", 10)` | "역방향 점프" 횟수를 적용 전과 비교 |
+
+
 ## 3. 새 주변장치를 추가하는 순서 (체크리스트)
 
 1. **CubeMX**

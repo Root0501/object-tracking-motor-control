@@ -210,7 +210,7 @@ tb('guide-2b-tb6612-right', false);
   const y5 = rowY(0), yg = rowY(5);
   s += `<polyline points="236,${encY(0, 0)} 290,${encY(0, 0)} 290,${y5} ${bx - 8},${y5}" fill="none" stroke="${C.pwr}" stroke-width="2"/>` + L(236, encY(1, 0), 290, encY(1, 0), C.pwr, 2) + L(290, encY(1, 0), 290, encY(0, 0), C.pwr, 2);
   s += `<polyline points="236,${encY(0, 1)} 270,${encY(0, 1)} 270,${yg} ${bx - 8},${yg}" fill="none" stroke="${C.gnd}" stroke-width="4"/>` + L(236, encY(1, 1), 270, encY(1, 1), C.gnd, 4) + L(270, encY(1, 1), 270, encY(0, 1), C.gnd, 4);
-  s += T(345, y5 - 16, '5 V 레일', { size: 12, fill: C.pwr, anchor: 'start' });
+  s += T(295, y5 - 16, '5 V 벅(MP1584) OUT+', { size: 12, fill: C.pwr, anchor: 'start' });
   s += note(30, 560, 940, 120, '꽂기 규칙', [
     '• 엔코더를 5 V로 구동하면 A, B가 5 V 논리라서 반드시 레벨시프터를 거쳐 3.3 V로 낮춘다 (2026-11-24 측정, 직결 금지).',
     '• 모듈 실물의 HV/LV 라벨 위치와 채널 이름(HV1~HV4, LV1~LV4)을 확인하고 같은 번호끼리 짝이 맞게 꽂는다 (확인 필요).',

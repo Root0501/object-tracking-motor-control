@@ -75,6 +75,9 @@
 | 엔코더 FL (BSS138 LV1, LV2 경유) | A, B            | PA6, PA7 (TIM3)     | D12, D11           |                                                  |     |
 | 엔코더 RR (BSS138 LV3, LV4 경유) | A, B            | PA0, PA1 (TIM2)     | A0, A1             |                                                  |     |
 | BSS138                      | `LV`            | 3V3                 | CN6-4              |                                                  |     |
+| BSS138                      | `HV`            | **5 V 벅 `OUT+`** (Nucleo 아님) | MP1584 | **반드시 연결.** 레벨시프터는 3.3 V와 5 V를 모두 받아야 동작 |     |
+| 엔코더 FL, RR               | `VCC`           | **5 V 벅 `OUT+`** | MP1584             | `HV`와 같은 5 V                                    |     |
+| BSS138 (양쪽 `GND`), 엔코더 | `GND`           | GND                 |                    | 공통 GND                                           |     |
 | HC-05                       | `TXD`           | PC7 (USART6 RX)     | D9 (CN5-2)         |                                                  |     |
 | HC-05                       | `RXD`           | PC6 (USART6 TX)     | **Morpho CN10-4**  |                                                  |     |
 | HC-05                       | `STATE`         | PB1                 | **Morpho CN10-24** | (제안, 아직 쓰지 않음)                                   |     |
