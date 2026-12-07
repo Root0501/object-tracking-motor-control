@@ -17,10 +17,10 @@ CAN을 뺀 이유: CAN 수신 파서와 하트비트 판정이 아직 없고, BT
 
 ```
 UART Read(USART6) ─ rx_data, rx_len ─► BtParser ─ bt_cmd, bt_fault, reset_cmd ─┐
-                                                                                 ├─► otmc_ctrl ─ duty ─► PWM Output(TIM1 CH1, CH2)
+                                                                                 ├─► otmc_ctrl ─ duty ─► PWM Output(TIM1 CH1~CH4, 2026-11-27)
 Encoder_FL(TIM3) ─ cnt_fl ─┐                                                     │              ─ pwm_enable ─► STBY(PB0)
 Encoder_RR(TIM2) ─ cnt_rr ─┴─► RpmMeas ─ rpm_meas, rpm_min ──────────────────────┘              ─ target_rpm, stop_cmd ─► (로그)
-상수: vref, control_state, hb_ok, init_done ───────────────────────────────────────┘    방향 핀 상수 ─► PB5, PB10, PA10, PA4
+상수: vref, control_state, hb_ok, init_done ───────────────────────────────────────┘    방향 핀 상수 ─► PB5, PB10, PA12, PA4
 ```
 
 ## 3. 연결표
@@ -37,7 +37,7 @@ Encoder_RR(TIM2) ─ cnt_rr ─┴─► RpmMeas ─ rpm_meas, rpm_min ───
 | 상수 `hb_ok` = 1, `init_done` = 1 | `otmc_ctrl` 입력 4, 5 | boolean | 차트가 `Init`에서 안 나오면 `init_done`을 0 → 1로 바꿔 본다(TODO) |
 | `otmc_ctrl` `duty` | `PWM Output` 입력 1(왼쪽)과 2(오른쪽) | double 0~100 | 지금은 같은 값을 두 채널에 준다 |
 | `otmc_ctrl` `pwm_enable` | `Digital Port Write`(PB0 = STBY) | boolean 또는 `uint8` | `STBY` Low = 대기(출력 꺼짐). 스톨 차단을 `STBY`로 할지는 미정이므로 **제안** |
-| 상수 | `Digital Port Write`(PB5, PB10, PA10, PA4) | | 전진 레벨은 시험 중 확인. 시작값은 B7 시험의 `IN1` = 1, `IN2` = 0. 거울 배치라 한쪽이 반대일 수 있음 |
+| 상수 | `Digital Port Write`(PB5, PB10, PA12, PA4) | | 전진 레벨은 시험 중 확인. 시작값은 B7 시험의 `IN1` = 1, `IN2` = 0. 거울 배치라 한쪽이 반대일 수 있음 |
 
 핀과 포트는 [pin-assignment](pin-assignment.md)와 배선 지도([png](images/nucleo-wiring-map.png)), `Digital Port Write`의 `Port name`과 `Pin number` 설정은 [설정 노트 2-13](../study-notes/STM32-하드웨어/CubeMX와-Simulink-설정-정리.md)을 따른다.
 
@@ -70,10 +70,10 @@ Encoder_RR(TIM2) ─ cnt_rr ─┴─► RpmMeas ─ rpm_meas, rpm_min ───
 | --- | --- | --- | --- |
 | `DO_L_IN1` | PB5 (D4) | `GPIOB` / `[5]` | TB6612 #1(왼쪽) `AIN1`+`BIN1` |
 | `DO_L_IN2` | PB10 (D6) | `GPIOB` / `[10]` | #1 `AIN2`+`BIN2` |
-| `DO_R_IN1` | PA10 (D2) | `GPIOA` / `[10]` | TB6612 #2(오른쪽) `AIN1`+`BIN1` |
+| `DO_R_IN1` | PA12 (Morpho CN10-12, 2026-11-27에 PA10에서 이동) | `GPIOA` / `[12]` | TB6612 #2(오른쪽) `AIN1`+`BIN1` |
 | `DO_R_IN2` | PA4 (A2) | `GPIOA` / `[4]` | #2 `AIN2`+`BIN2` |
 | `DO_STBY` | PB0 (A3) | `GPIOB` / `[0]` | #1과 #2의 `STBY` |
-| `PWM_LR` | TIM1 CH1(PA8), CH2(PA9) | `PWM Output` | 입력 1 = 왼쪽, 입력 2 = 오른쪽 |
+| `PWM_LR` | TIM1 CH1(PA8), CH2(PA9), CH3(PA10), CH4(PA11) | `PWM Output` | 입력은 **채널 순서**: 1 = FL, 2 = RR, 3 = RL, 4 = FR. 처음에는 입력 1, 3 = 왼쪽 듀티, 입력 2, 4 = 오른쪽 듀티(같은 신호, 비율 곱은 측정 후) |
 | `Encoder_FL`, `Encoder_RR` | TIM3, TIM2 | 그대로 | |
 | `UART2_Log` | USART2 | `UART//USART Write` | 디버그 로그 |
 | `ctrl` | | `Model` 블록(`otmc_ctrl`) | `BtParser`, `RpmMeas`는 서브시스템 이름 그대로 |

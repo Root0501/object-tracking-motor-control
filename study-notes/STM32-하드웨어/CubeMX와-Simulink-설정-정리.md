@@ -304,6 +304,87 @@ CubeMX 변경 없음(USART6 9600 8N1, LL). `.ioc`의 `USART6.BaudRate=9600`을 `
 
 **폰 터미널 설정 주의:** 줄 끝(newline)은 `LF`만 보내야 한다. `CR+LF`이면 `$075D76\r\n`이 되어 8번째 바이트가 `\r`이라 프레임이 버려진다(BtParser는 8번째 바이트가 `\n`(10)인지 검사).
 
+### 2-15. 모터별 PWM 4채널로 확장 (2026-11-27 핀 확정, 안내 단계: CubeMX·모델 변경은 아직, 값은 계획)
+
+배경: FIT0450과 일반 DC 모터의 RPM이 달라 모터마다 PWM을 따로 준다([pin-assignment 6절](../../docs/pin-assignment.md)). 현재 `can_test.ioc`는 TIM1에 CH1(PA8), CH2(PA9)만 있고 `PA10`은 `R_IN1`(GPIO 출력, Locked)이다(2026-11-27 `.ioc` 확인). `PA11`, `PA12`는 쓰이지 않는다.
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| CubeMX | **먼저** PA10을 `Reset_State`로 비운다(`R_IN1` 라벨과 Locked 해제) | PA10이 GPIO 출력으로 잡혀 있으면 `TIM1_CH3`를 지정할 수 없다 |
+| CubeMX | TIM1 `Channel3` = `PWM Generation CH3`(핀 PA10 = `TIM1_CH3`), `Channel4` = `PWM Generation CH4`(핀 PA11 = `TIM1_CH4`) | RL = CH3, FR = CH4. 같은 TIM1이라 CH1, CH2와 같은 20 kHz, 같은 주기(Period 4199) |
+| CubeMX | CH3, CH4의 PWM mode 1, Pulse 0, Output polarity High는 CH1, CH2와 같게. TIM1 공통 값(Prescaler 0, Period 4199, auto-reload preload Enable)은 그대로 | 채널마다 값이 다르면 듀티 0~100 % 변환이 어긋난다 |
+| CubeMX | PA12를 `GPIO_Output`, 라벨 `R_IN1`, 시작 Low, Push Pull, No pull, Speed Low | 오른쪽 방향 1을 PA10에서 옮김. 시작이 Low면 모터가 안 도는 안전한 쪽(2-13과 같은 설정) |
+| CubeMX | 저장은 `Ctrl+S`(GENERATE CODE는 누르지 않음). Driver Selector TIM1 = `LL` 그대로 | 2-8과 같은 이유 |
+| Simulink 블록 | `PWM Output`(TIM1)에서 채널 3, 4를 켬 → 듀티 입력이 4개. 입력 순서는 **채널 순서**: 1 = FL(PA8), 2 = RR(PA9), 3 = RL(PA10), 4 = FR(PA11) | 좌우 순서가 아니라 채널 순서라 **연결을 헷갈리기 쉽다** |
+| Simulink 블록 | 처음에는 입력 3(RL)에 왼쪽 듀티(입력 1과 같은 신호), 입력 4(FR)에 오른쪽 듀티(입력 2와 같은 신호) | 비율을 측정하기 전이라 좌우 같은 듀티로 두고 `×비율`은 나중에 추가([todo](../../docs/todo.md)) |
+| Simulink 블록 | `Digital Port Write`의 `R_IN1`을 GPIOA `[10]`에서 **GPIOA `[12]`로 변경** | 안 바꾸면 PA10 핀에 방향 신호와 PWM이 둘 다 나가려 해 충돌한다 |
+| 배선 | TB6612 #1 `PWMB`(RL) → D2(PA10), #2 `PWMB`(FR) → Morpho CN10-14(PA11), #2 `AIN1`+`BIN1` → Morpho CN10-12(PA12). 기존 D2에 연결한 방향 1은 빼야 함 | 그림 2a, 2b와 [hardware-build-guide](../../docs/hardware-build-guide.md) 연결표 |
+| 시험 | 멀티미터로 PA10, PA11 듀티(예: 입력 3 = 50, 입력 4 = 25), PA12 방향 Low/High 확인 후 모터 연결 시험 | 모터를 붙이기 전에 핀 레벨을 먼저 확인 |
+
+**CubeMX 확인 (2026-11-27, 근호 님 화면과 저장된 `can_test.ioc`):** `TIM1.Channel-PWM Generation3 CH3=TIM_CHANNEL_3`, `Generation4 CH4=TIM_CHANNEL_4`가 추가됐고 `Period` 4199, auto-reload preload Enable은 그대로. 핀 `PA10 = S_TIM1_CH3`, `PA11 = S_TIM1_CH4`, `PA12 = GPIO_Output`(라벨 `R_IN1`, 화면에서 Low, Output Push Pull, No pull, Speed Low). GPIO 목록에서 PA10 `R_IN1`은 사라졌고 `Mcu.PinsNb`는 28에서 30으로 늘었다. Project Manager의 TIM1 Driver는 LL 그대로(`MX_TIM1_Init` rank 6).
+
+**모델 시험 `nucleo_motor_test4` (2026-11-27, 근호 님 화면과 생성 코드로 확인):** `nucleo_motor_test`를 `Save As`해 `PWM Output`(TIM1)의 채널 3, 4를 켜 입력 4개(CH1 FL 75, CH2 RR 25, CH3 RL 50, CH4 FR 25)로 만들었다. `R_IN1`의 `Digital Port Write3`는 GPIOA `Pin number` `[10]` → `[12]`로 바꿨고, 생성 코드의 핀 마스크가 `4096`(비트 12)로 확인됐다. 멀티미터: `Constant5` = 0 빌드는 PA12 0 V(마스크 4096, 값 0이라 정상), `Constant5` = 1로 재빌드 후 CN10-12 **3.3 V**. PA8~PA11은 근호 님이 "맞다"고 확인했다(전압 수치는 TODO). 결과는 [시험 정리 B11](../../docs/test-summary.md).
+
+확인되지 않은 것: CH3, CH4의 PWM mode·Pulse는 기본값이라 `.ioc`에 저장되지 않아 화면으로 확인하지 못했으나 PA10, PA11 출력이 맞다고 했으므로 동작은 문제없다. CH3, CH4의 20 kHz 주파수, `otmc_top` 반영, TB6612를 연결한 4모터 시험은 아직이다.
+
+### 2-16. `otmc_top`에 4채널 PWM 반영 (2026-11-27 안내 단계, 만들기 전, 값은 계획)
+
+2-15의 `nucleo_motor_test4` 핀 레벨 시험을 통과한 뒤 같은 변경을 최상위 모델에 한다. `.ioc`는 이미 바뀌었으므로 **CubeMX 변경은 없다**. 2026-11-27 모델 구조 확인(`matlab -batch`로 읽기만 함): `PWM_LR`(`PWM Output`, TIM1)은 채널 1, 2만 켜져 있고 입력 1, 2가 모두 `Ctrl1`의 출력 1(`duty`)에 연결되어 있다. `R_IN1`은 GPIOA `[10]`, 입력은 `Constant5`다.
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| Simulink 블록 | `PWM_LR`을 더블클릭해 채널 3, 4를 켬(`EnableChannel3`, `EnableChannel4`) → 입력 포트 CH3, CH4 생김 | `.ioc`의 TIM1 CH3(PA10), CH4(PA11)와 대응 |
+| Simulink 연결 | `Ctrl1`의 `duty` 선을 CH3, CH4에도 분기해서 연결. 모든 채널이 같은 듀티 | RL, FR의 비율은 측정 전이라 아직 곱하지 않음. 입력 순서는 채널 순서(1 FL, 2 RR, 3 RL, 4 FR) |
+| Simulink 블록 | `R_IN1`의 `Pin number`를 `[10]`에서 **`[12]`**로 변경(Port `GPIOA` 그대로) | PA10이 PWM CH3으로 바뀌었기 때문. 안 바꾸면 PA10에 방향 신호와 PWM이 충돌 |
+| Simulink 블록 | `Constant5` 값은 1 그대로(시작값, 모터 시험에서 확정) | 이전 시험과 같은 방향 시작값 |
+| 시험 | 빌드 후 모터 없이 PA10, PA11 듀티와 PA12 High를 멀티미터로 확인, 이전의 폰 명령 시험(B8, B10)이 그대로 되는지 재확인 | 4채널 변경이 기존 동작을 깨지 않는지 |
+
+**결과 (2026-12-04):** 모델과 생성 코드에서 채널 1~4 연결과 `R_IN1` = GPIOA[12](마스크 4096)를 확인. 보드에서 PA12 3.3 V, PA10·PA11 0 V. 모터·엔코더 없이는 스톨 보호가 0.5 s 만에 PWM을 끊고 4번째에 래치되므로 `otmc_top`에서는 멀티미터로 PWM 전압을 볼 수 없다(위 표의 "PA10, PA11 듀티를 멀티미터로 확인"은 잘못된 안내였다). 핀 출력은 2-15(`nucleo_motor_test4`)에서 확인했고, `otmc_top`의 4채널 동작은 모터 연결 시험에서 본다([시험 정리 B12](../../docs/test-summary.md)).
+
+### 2-17. TB6612 로직 배선 확인, 모터 전원 없음 (2026-12-04, 통과)
+
+제작 지침서 단계 3. TB6612 두 모듈에 로직선만 연결하고 `VM`은 연결하지 않는다. Nucleo는 USB 전원(JP5 = `U5V`). 모델은 `nucleo_motor_test4`를 다시 올린다.
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| CubeMX | 변경 없음(2-15의 `.ioc` 그대로) | 핀 구성은 이미 반영됨 |
+| Simulink 블록 | PWM 상수 FL 75, RR 25, RL 50, **FR 10** | 네 PWM 선이 뒤바뀌면 전압으로 드러남(FR을 10으로 해 RR과 구분) |
+| Simulink 블록 | `Constant3`(PB5) 1, `Constant4`(PB10) 0, `Constant5`(PA12) 1, `Constant6`(PA4) 0, `Constant7`(`STBY`) 1 | 단계 4에서 쓸 전진 시작값과 같게. `VM`이 없어 모터는 구동되지 않음 |
+| 배선 | `Vcc` → 3V3, GND 공통, `STBY` 두 모듈 → PB0, 나머지는 제작 지침서 연결표 | 로직만 확인 |
+| 시험 | 모듈 쪽 핀에서 멀티미터로 측정 | Nucleo 핀이 아니라 **모듈 핀**에서 재야 배선까지 확인됨 |
+| 주의 | 단계 4에서 `VM`을 넣기 전에 `Constant7`(`STBY`)을 0으로 되돌려 빌드 | 1인 상태로 `VM`을 넣으면 모터가 바로 돈다 |
+
+**결과 (2026-12-04):** 모듈 핀에서 모두 기대값과 일치(근호 님 확인, 개별 측정값 TODO). 생성 코드의 값(PWM 75/25/50/10, PB5 1, PB10 0, PA12 1, PA4 0, PB0 1)을 확인. **보드의 마지막 빌드는 `STBY` = 1이다.**
+
+### 2-18. 모터 1개(FL)와 `VM` 전원 (2026-12-04 안내, 시험 전, 값은 계획)
+
+제작 지침서 단계 4. FL 모터만 TB6612 #1 `AO1`(검정), `AO2`(빨강)에 연결하고, 엔코더는 3.3 V 구동으로 PA6(D12), PA7(D11)에 직접 연결한다. **이 모델에는 스톨 보호가 없다.**
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| CubeMX | 변경 없음 | TIM1 PWM, TIM3 엔코더, 방향 GPIO는 이미 반영됨 |
+| Simulink 블록 | PWM 상수 FL, RR, RL, FR 모두 25 | 낮은 듀티에서 시작해 전류를 작게 |
+| Simulink 블록 | `Constant3`(PB5) 1, `Constant4`(PB10) 0 | FL 전진 방향(건전지 시험 결과대로 배선) |
+| Simulink 블록 | 1차 빌드 `Constant7`(`STBY`) 0 → `VM` 확인 뒤 2차 빌드 1 | 전원을 넣는 순간 모터가 도는 것을 막음 |
+| 전원 순서 | 켤 때 USB → 스위치, 끌 때 스위치 → USB | 로직이 먼저 정해진 상태에서 `VM` 인가 |
+| PC | `read_encoder2_uart("COM4", 3)` | FL 카운트 방향과 RPM 확인(100 Hz, 11바이트 프레임) |
+| 시험 뒤 | `Constant7`을 0으로 빌드 | 보드에 남은 펌웨어가 다음 전원 투입 때 모터를 돌리지 않게 |
+
+
+**변경 (2026-12-07):** 근호 님이 모터 4개를 모두 TB6612에 연결했다. 한 번에 한 바퀴씩 시험한다(그 바퀴의 PWM 상수만 25, 나머지 0). 순서 FL → RL → RR → FR, 마지막에 네 개 모두 25. 방향 상수는 그대로다. 안내 시점에 저장된 모델과 마지막 생성 코드(2026-12-04 16:08)는 PWM 75/25/50/10, `STBY` 1이었다.
+
+### 2-19. 단계 5까지 제작 후 첫 시험 순서 (2026-12-07 안내, 시험 전)
+
+절차와 결과 칸은 [hardware-test-checklist](../../docs/hardware-test-checklist.md).
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| CubeMX | 변경 없음 | 필요한 핀은 반영됨 |
+| Simulink `nucleo_motor_test4` | `STBY` 0으로 시작 → 손 시험 뒤 1, 한 바퀴씩 듀티 25 | 5 V 벅과 `VM`이 같은 배터리라 엔코더에 전원을 주면 `VM`도 켜짐 |
+| Simulink `otmc_top` | 수정 없음. 방향 상수 PB5 1, PB10 0, PA12 1, PA4 0(모델 읽기로 확인) | 전진 방향, `STBY`는 `pwm_enable`이 구동 |
+| PC | `read_encoder2_uart`(시험 모델), `read_top_log`(`otmc_top`) | 모델마다 UART 프레임이 다름 |
+
+
 ## 3. 새 주변장치를 추가하는 순서 (체크리스트)
 
 1. **CubeMX**

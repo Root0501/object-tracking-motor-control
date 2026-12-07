@@ -90,7 +90,7 @@ void MX_USART6_UART_Init(void);
 #define STBY_GPIO_Port GPIOB
 #define L_IN2_Pin LL_GPIO_PIN_10
 #define L_IN2_GPIO_Port GPIOB
-#define R_IN1_Pin LL_GPIO_PIN_10
+#define R_IN1_Pin LL_GPIO_PIN_12
 #define R_IN1_GPIO_Port GPIOA
 #define TMS_Pin LL_GPIO_PIN_13
 #define TMS_GPIO_Port GPIOA

@@ -2,7 +2,7 @@
 
 작성: 2026-11-16. **근호 님이 PWM 좌우 2채널, 같은 모듈의 A·B 입력 묶기, OLED 사용을 결정했다(2026-11-16, 6절).** 나머지 핀 배정은 제안이다. 보드와 핀 위치는 [nucleo-f446re-pinout.md](nucleo-f446re-pinout.md)(UM1724 Rev 17), 대체 기능(AF)은 STM32F446 데이터시트(DS10693 Rev 11) Table 11(58~62쪽)에서 확인했다.
 
-**배선 지도 그림:** [nucleo-wiring-map.png](images/nucleo-wiring-map.png)(원본 [svg](images/nucleo-wiring-map.svg)). 아래 2절 표를 USB 커넥터를 위로 둔 보드 그림에 옮긴 것이다. 표가 바뀌면 그림도 다시 만들어야 한다.
+**배선 지도 그림:** [nucleo-wiring-map.png](images/nucleo-wiring-map.png)(원본 [svg](images/nucleo-wiring-map.svg)). 아래 2절 표를 USB 커넥터를 위로 둔 보드 그림에 옮긴 것이다. 표가 바뀌면 그림도 다시 만들어야 한다. **2026-11-27에 PWM을 모터별 4채널로 바꿔서(6절 4번) 이 그림은 PWM 핀(PA10, PA11)과 오른쪽 방향 1(PA12)이 옛 값이다. 아직 다시 그리지 않았다([todo](todo.md)).** 최신 핀은 [hardware-build-guide](hardware-build-guide.md)의 연결표와 그림 2a, 2b를 따른다.
 
 ## 1. 전제 (이미 확정된 것)
 
@@ -15,11 +15,13 @@
 
 | 신호 | MCU 핀 | 위치 | 주변장치 / AF | 연결 대상 | 상태 |
 | --- | --- | --- | --- | --- | --- |
-| 왼쪽 PWM | PA8 | D7 (CN9-8) | TIM1_CH1 (AF1) | TB6612 #1의 `PWMA`와 `PWMB` | **시험함** |
-| 오른쪽 PWM | PA9 | D8 (CN5-1) | TIM1_CH2 (AF1) | TB6612 #2의 `PWMA`와 `PWMB` | 제안 |
+| FL PWM | PA8 | D7 (CN9-8) | TIM1_CH1 (AF1) | TB6612 #1의 `PWMA` | **시험함** |
+| RL PWM | PA10 | D2 (CN9-3) | TIM1_CH3 (AF1) | TB6612 #1의 `PWMB` | **확정(2026-11-27, 6절)** |
+| RR PWM | PA9 | D8 (CN5-1) | TIM1_CH2 (AF1) | TB6612 #2의 `PWMA` | 제안 |
+| FR PWM | PA11 | **Morpho CN10-14** | TIM1_CH4 (AF1) | TB6612 #2의 `PWMB` | **확정(2026-11-27, 6절)** |
 | 왼쪽 방향 1 | PB5 | D4 (CN9-5) | GPIO 출력 | #1의 `AIN1`과 `BIN1` | 제안 |
 | 왼쪽 방향 2 | PB10 | D6 (CN9-7) | GPIO 출력 | #1의 `AIN2`와 `BIN2` | 제안 |
-| 오른쪽 방향 1 | PA10 | D2 (CN9-3) | GPIO 출력 | #2의 `AIN1`과 `BIN1` | 제안 |
+| 오른쪽 방향 1 | PA12 | **Morpho CN10-12** | GPIO 출력 | #2의 `AIN1`과 `BIN1` | **확정(2026-11-27: PA10에서 변경)** |
 | 오른쪽 방향 2 | PA4 | A2 (CN8-3) | GPIO 출력 | #2의 `AIN2`와 `BIN2` | 제안 |
 | STBY (공통) | PB0 | A3 (CN8-4) | GPIO 출력 | #1과 #2의 `STBY` | 제안 |
 | 엔코더 FL A | PA6 | D12 (CN5-5) | TIM3_CH1 (AF2) | 레벨시프터 → FL 엔코더 A | **시험함** |
@@ -43,7 +45,7 @@ AF 번호는 데이터시트 Table 11에서 읽은 것이다(PA0/PA1 AF1 = TIM2,
 
 | 자원 | 용도 | 비고 |
 | --- | --- | --- |
-| TIM1 | PWM 2채널(CH1, CH2), 84 MHz, 20 kHz | 4모터를 따로 구동하려면 CH3(PA10), CH4(PA11, Morpho)를 쓴다(4채널은 쓰지 않기로 결정, 6절) |
+| TIM1 | PWM 4채널(CH1~CH4), 84 MHz, 20 kHz | 2026-11-27 모터별 PWM으로 바꿈(6절). CH1, CH2는 시험함, CH3(PA10), CH4(PA11, Morpho)는 핀 확정(2026-11-27), CubeMX 반영(핀 레벨 시험 B11). 같은 타이머라 주파수가 같다 |
 | TIM2 | 엔코더 RR (PA0/PA1) | **32비트** 타이머. Counter Period 기본값 4294967295 |
 | TIM3 | 엔코더 FL (PA6/PA7) | 16비트, 이미 시험함 |
 | TIM5 | HAL 시간 기준 | 핀이 없고 PA0/PA1을 쓰지 않으므로 TIM2 엔코더와 **충돌하지 않는다** |
@@ -84,7 +86,7 @@ AF 번호는 데이터시트 Table 11에서 읽은 것이다(PA0/PA1 AF1 = TIM2,
 
 | 모듈 핀 | 연결 |
 | --- | --- |
-| `PWMA` + `PWMB` | 그 쪽의 PWM(왼쪽 모듈 = PA8, 오른쪽 모듈 = PA9) |
+| `PWMA`, `PWMB` | **묶지 않고** 모터마다 따로: #1 = PA8, PA10 / #2 = PA9, PA11 (2026-11-27 변경) |
 | `AIN1` + `BIN1` | 방향 1 GPIO |
 | `AIN2` + `BIN2` | 방향 2 GPIO |
 | `STBY` | PB0(두 모듈 공통) |
@@ -140,9 +142,10 @@ AF 번호는 데이터시트 Table 11에서 읽은 것이다(PA0/PA1 AF1 = TIM2,
 
 ## 6. 결정 (2026-11-16, 근호 님)
 
-1. **PWM은 좌우 2채널**(TIM1 CH1 = 왼쪽, CH2 = 오른쪽). 4채널(모터마다)은 쓰지 않는다.
-2. **같은 모듈의 A, B 입력을 묶어 쓴다.** GPIO는 방향 4개 + STBY 1개.
+1. ~~PWM은 좌우 2채널~~ → **2026-11-27에 바뀜**(아래 4번).
+2. **같은 모듈의 A, B 방향 입력(IN1, IN2)을 묶어 쓴다.** GPIO는 방향 4개 + STBY 1개. (PWM 입력을 묶는 부분은 4번으로 대체)
 3. **OLED(SSD1306)를 쓴다.** PB6(SCL), PB7(SDA)을 I2C1로 사용한다.
+4. **PWM은 모터마다 4채널(2026-11-27, 근호 님).** 이유: FIT0450과 일반 DC 모터는 같은 듀티에서 RPM이 달라서 같은 PWM을 줄 수 없다. 핀(확정, 근호 님이 제안대로 진행하라고 함, 2026-11-27): FL = PA8(CH1), RR = PA9(CH2), RL = PA10(CH3), FR = PA11(CH4, Morpho CN10-14). PA10이 `PWMB`로 쓰이므로 오른쪽 방향 1은 PA10에서 PA12(Morpho CN10-12)로 옮긴다. PWM이 모터마다 갈라진 뒤에도 방향 입력은 모듈별로 묶여 있어, 모터 선 극성은 배선으로 맞춘다(건전지 시험: FL, FR 후진, RL, RR 전진 → [hardware-build-guide](hardware-build-guide.md) 모터 연결표). 엔코더가 없는 RL, FR의 듀티는 같은 쪽 엔코더 바퀴(FL, RR)의 듀티에 비율을 곱하는 방식을 제안하며 비율은 측정으로 정한다. CubeMX와 모델(`nucleo_motor_test4`, `otmc_top`)에 반영했다.
 
 ## 7. 확인하지 못한 것
 
