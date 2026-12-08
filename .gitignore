@@ -28,3 +28,6 @@ desktop.ini
 
 # ---- 옵시디언 개인 설정 (노트 자체는 추적)
 study-notes/.obsidian/
+
+# ---- 시험 영상 (용량이 커서 제외, 대표 장면만 portfolio/images에)
+*.mp4

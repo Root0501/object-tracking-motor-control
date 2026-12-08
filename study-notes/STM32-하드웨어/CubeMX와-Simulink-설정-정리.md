@@ -407,6 +407,33 @@ CubeMX 변경 없음(USART6 9600 8N1, LL). `.ioc`의 `USART6.BaudRate=9600`을 `
 | PC | `read_top_log("COM4", 10)` | "역방향 점프" 횟수를 적용 전과 비교 |
 
 
+### 2-22. 바닥 주행과 9V 단독 구동 (2026-12-08 안내, 9V 단독 구동 통과(처음 JP5가 `U5V`라 LD3 꺼짐), 바닥 주행은 아직)
+
+순서는 [바닥 주행 준비](../../docs/floor-drive-checklist.md).
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| CubeMX, Simulink | 변경 없음(`otmc_top` 그대로) | 전원과 바닥 부하만 바꿔서 확인 |
+| 첫 주행 | JP5 = `U5V`, USB 연결 | 로그를 보며 한 번에 하나만 바꿈 |
+| 단독 구동 | JP5 = `E5V`, JP1 제거, 9V `+` → `VIN`(CN6-8) | UM1724 7.5.2절의 외부 전원 설정 |
+| 단독 구동 중 USB | 9V를 먼저 넣고 USB를 나중에 꽂음 | 순서가 바뀌면 USB가 먼저 전원을 공급해 PC나 보드에 문제 가능(UM1724) |
+
+### 2-23. `CanParser` 보드 루프백 (2026-12-08 통과, [포트폴리오 23](../../portfolio/23-can-parser-loopback.md))
+
+송신 코드: [can_test_tx_fcn](../../models/experiments/can_test_tx_fcn.m), 판정: `scripts/read_can_parser_uart.m`, 설계: [can-parser-design](../../docs/can-parser-design.md).
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| CubeMX | 변경 없음(CAN1 `Loopback`, 500 kbit/s, PB8 `Pull-up`) | 트랜시버 없이 보드 안에서 확인. `.ioc`에서 확인 |
+| 모델 | `nucleo_can_test.slx`를 `nucleo_can_parser_test.slx`로 다른 이름 저장 | 보드, CAN, UART 설정 재사용 |
+| `MATLAB Function`(송신) | Update method `Discrete`, Sample time `0.01` | 입력이 없는 블록이라 주기를 직접 지정 |
+| `Enabled Subsystem` | `CAN Write`를 넣고 `send`로 켬 | 팀원처럼 10 Hz로만 송신 |
+| `CAN Write` | Length `4`, Id `256` | 팀원 프레임(`0x100`, 4바이트) |
+| `CAN Read` | 데이터, 길이, ID, 상태 → `CanParser` | 상태가 0일 때만 새 프레임 |
+| `Byte Pack` | `{'uint8','uint8','uint8','uint8','uint8','uint16'}`, 정렬 1 | 헤더 포함 7바이트 로그 |
+| 보드 전원 | JP5가 `E5V`이면 9V를 먼저 넣고 USB를 꽂음 | 2-22와 같음 |
+
+
 ## 3. 새 주변장치를 추가하는 순서 (체크리스트)
 
 1. **CubeMX**
