@@ -445,6 +445,40 @@ CubeMX 변경 없음(USART6 9600 8N1, LL). `.ioc`의 `USART6.BaudRate=9600`을 `
 | 시험 뒤 | 송신 블록 주석 처리(`Ctrl+Shift+X`) 후 다시 올림 | 가짜 제한속도로 달리지 않게. 실제 버스에서는 같은 ID를 우리가 보내면 안 됨 |
 
 
+### 2-25. OLED(SSD1306) 첫 점등 (2026-12-09 통과)
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| 배선 | VCC 3V3, GND, SCL PB6(D10), SDA PB7(CN7-21) | [pin-assignment](../../docs/pin-assignment.md)의 결정 핀 |
+| CubeMX I2C1 | `I2C`, Fast Mode 400000, PB6/PB7 | 화면 데이터가 많아 빠른 속도. PB8/PB9는 CAN이 사용 |
+| CubeMX Advanced Settings | I2C1 드라이버 `LL`, `Visibility (Static)` 끔 | Simulink I2C 블록이 LL 드라이버 코드를 씀. 다른 주변장치와 같은 방식 |
+| 모델 | `nucleo_oled_test.slx`, 고정 스텝 0.1 s | 점등만 확인 |
+| `Constant` | `uint8([0 141 20 175 165])` | 명령 알림(0x00), 승압 켜기(0x8D 0x14), 화면 켜기(0xAF), 전체 점등(0xA5) |
+| `I2C Controller Write` | I2C1, 주소 `60`(0x3C), register access 끔, 상태 출력 켬, Sample time 0.1 | 블록이 주소를 1비트 밀어 보내므로 7비트 값을 넣음 |
+| `Compare To Zero`(==) → `Digital Port Write` GPIOA 5 | 상태 0이면 LD2 켜짐 | PC 없이 응답(ACK) 확인 |
+
+
+### 2-26. OLED 글자 표시 (2026-12-09 통과)
+
+코드: [oled_text_fcn](../../models/oled_text_fcn.m). CubeMX는 2-25 그대로.
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| 모델 | `nucleo_oled_test`의 고정 스텝 0.1 → 0.01 s | `otmc_top`과 같은 주기로 확인 |
+| `MATLAB Function` | `oled_text_fcn`, 입력은 시험용 상수 | 한 스텝에 13바이트만 만들어 제어 주기를 지킴 |
+| `I2C Controller Write` | Sample time 0.01, 나머지 2-25 그대로 | 1.28 s마다 화면 전체 갱신 |
+
+
+### 2-27. `otmc_top`에 OLED 넣기 (2026-12-09 통과, [포트폴리오 25](../../portfolio/25-oled-status-display.md))
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| CubeMX | 변경 없음(`otmc_top`도 같은 `.ioc`) | I2C1이 이미 추가됨 |
+| `otmc_top` | `MATLAB Function`(`oled_text_fcn`) + `I2C Controller Write` 복사, 상태 출력은 `Terminator` | 시험 모델 설정(0.01 s) 그대로 |
+| 입력 | `CanParser`의 `vref`, `control_state`, `hb_ok`와 `BtParser`의 `bt_fault`에서 가지 | 제어기에 들어가는 값과 같은 값을 보여 줌 |
+| 시험 | 모터 전원 끔, 폰은 `$000D74`만, 송신 블록을 잠깐 켬 | 표시만 확인. 시험 뒤 송신 블록을 다시 주석 처리 |
+
+
 ## 3. 새 주변장치를 추가하는 순서 (체크리스트)
 
 1. **CubeMX**
