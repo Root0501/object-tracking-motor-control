@@ -97,6 +97,7 @@ want = [ 0.5    0    0;     % 아직 프레임이 없음(bt_fault = 1)
         25.5    0    0;     % 잠금 중 D090은 무시
         28.5   80   80;     % D001로 해제한 뒤 D090으로 재개
         29.5   80   80];
+want(:, 2:3) = want(:, 2:3) * 100/160;   % 위 기대값은 RPM_MAX 160 기준, 100으로 환산(2026-12-10)
 n = size(want, 1); got = zeros(n, 2);
 for k = 1:n, got(k, :) = [at(out.o_target_out, want(k, 1)), at(out.o_rpm, want(k, 1))]; end
 disp(array2table([want(:, 1), want(:, 2), got(:, 1), want(:, 3), got(:, 2)], 'VariableNames', {'t_s', 'tgt_expect', 'tgt_got', 'rpm_expect', 'rpm_got'}));
@@ -107,7 +108,7 @@ assert(at(out.o_bt_fault, 0.1) == 1 && at(out.o_bt_fault, 1.1) == 0, '시작 직
 assert(at(out.o_bt_fault, 12.2) == 0 && at(out.o_bt_fault, 12.3) == 1, '끊김 판정이 마지막 프레임 후 0.3 s가 아니다');
 assert(at(out.o_bt_fault, 16.1) == 0, '연결이 돌아왔는데 bt_fault가 풀리지 않았다');
 % Hold(1 s) 후 감속: 13.0 s까지 80이고 14.0 s 근처에서 내려가는 중
-assert(at(out.o_target_out, 13.9) < 78 && at(out.o_target_out, 13.9) > 0, 'Hold 뒤 감속이 시작되지 않았다(13.9 s 목표 %.1f)', at(out.o_target_out, 13.9));
+assert(at(out.o_target_out, 13.9) < 78 * 100/160 && at(out.o_target_out, 13.9) > 0, 'Hold 뒤 감속이 시작되지 않았다(13.9 s 목표 %.1f)', at(out.o_target_out, 13.9));
 % 정지 래치: S(22.0~) 동안과 잠금 중 D090(23.0~25.95)에서 지령이 0, D001(26.0)로 풀림
 assert(at(out.o_bt_cmd, 22.5) == 0 && at(out.o_bt_cmd, 24.5) == 0, 'S 이후 bt_cmd가 0이 아니다');
 assert(at(out.o_bt_cmd, 26.2) == 1 && at(out.o_bt_cmd, 27.0) == 90, 'D001 해제 후 재개가 되지 않았다');

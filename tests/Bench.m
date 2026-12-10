@@ -3,6 +3,9 @@ classdef Bench < handle
     %   manual : 안내를 보고 사람이 폰 버튼을 누른다. 판정은 자동
     %   auto   : Stim 포트(HC-05에 이어진 COM 포트)로 20 Hz 명령을 직접 보낸다
     %   fake   : 보드 없이 설계 규칙을 흉내 낸 가상 차량(시험 프로그램 자체를 확인하는 용도)
+    properties (Constant)
+        RpmMax = 100   % 지령 120에 대응하는 RPM. 모델 Ctrl/TargetCalc/to_rpm과 같아야 한다
+    end
     properties
         Mode (1,1) string
         Mutate (1,1) string = ""   % fake 전용: 일부러 틀리게 동작시켜 판정이 잡는지 본다
@@ -134,7 +137,7 @@ classdef Bench < handle
                 switch v.mode
                     case "init",  if ~flt && (zero || m == "noZeroAfterReset"), v.mode = "drive"; end
                     case "drive", if flt, v.mode = "hold"; end
-                    case "hold",  if ~flt, v.mode = "drive"; elseif v.t >= 100, v.mode = "decel"; end
+                    case "hold",  if ~flt && m ~= "holdNoResume", v.mode = "drive"; elseif v.t >= 100, v.mode = "decel"; end
                     case "decel", if ~flt && (zero || m == "resumeNoZero"), v.mode = "drive"; end
                     case "safe",  if v.t >= 200, v.mode = "drive"; end
                     case "latched", if cmd == "R", v.mode = "init"; v.retry = 0; end
@@ -148,11 +151,12 @@ classdef Bench < handle
                 end
                 if v.mode ~= was, v.t = 0; end
                 want = 0;
-                if any(v.mode == ["drive" "hold"]), want = min(v.spd, v.cap) * 4 / 3; end
-                if on, v.tgt = v.tgt + max(-0.8, min(1.6, want - v.tgt)); else, v.tgt = 0; end
-                v.meas = v.meas + (min(v.tgt, 130) * (on && ~v.held) - v.meas) * 0.2;
-                b(:, k) = [170, v.spd, flt, on, v.mode == "decel", min(100, round(v.tgt / 1.3)), 8 * (cmd ~= "OFF"), ...
-                    typecast(int16(10 * v.tgt), 'uint8'), typecast(int16(10 * v.meas), 'uint8'), zeros(1, 8)];
+                if any(v.mode == ["drive" "hold"]), want = min(v.spd, v.cap) * Bench.RpmMax / 120; end
+                if on, v.tgt = v.tgt + max(-Bench.RpmMax / 200, min(Bench.RpmMax / 100, want - v.tgt)); else, v.tgt = 0; end
+                v.meas = v.meas + (min(v.tgt, 120) * (on && ~v.held) - v.meas) * 0.2;
+                b(:, k) = [170, v.spd, flt, on, v.mode == "decel", min(100, round(v.tgt / 1.2)), 8 * (cmd ~= "OFF"), ...
+                    typecast(int16(10 * v.tgt), 'uint8'), typecast(int16(10 * v.meas), 'uint8'), ...
+                    typecast(uint32([168000, 840000 + 168000 * (m == "jitter" && mod(k, 100) == 0)]), 'uint8')];   % 2 ms, 10 ms
             end
             obj.V = v; b = b(:);
         end

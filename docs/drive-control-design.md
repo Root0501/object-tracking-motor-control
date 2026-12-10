@@ -75,7 +75,7 @@ Drive ──BT 끊김──► Hold (마지막 지령 유지, T_BT_HOLD = 1 s) �
 
 | 항목 | 값 |
 | --- | --- |
-| 기울기 | `DECEL_RATE` = 120 척도 / 2 s = **60 척도/s** (`RPM_MAX = 160`이면 80 RPM/s) |
+| 기울기 | `DECEL_RATE` = 120 척도 / 2 s = **60 척도/s** (`RPM_MAX = 100`이면 50 RPM/s. 아래 시뮬레이션 표는 160이던 때의 값) |
 | 구현 | Simulink `Rate Limiter` 블록. Falling slew rate = −`DECEL_RATE`, Rising slew rate = `ACCEL_RATE` |
 | 위치 | `min`(사용자 지령, 상한) 바로 뒤, 척도 → RPM 변환 앞 |
 
@@ -113,7 +113,7 @@ Drive ──BT 끊김──► Hold (마지막 지령 유지, T_BT_HOLD = 1 s) �
 3. **지령 선택:** `stop_cmd`가 참이면 0, 아니면 `bt_cmd`.
 4. **상한 적용:** `min(지령, cap)`을 0~120으로 제한.
 5. **가감속 제한:** `Rate Limiter` 상승 +120, 하강 −60 척도/s (하강은 04의 2초 정지, 상승은 임시값).
-6. **척도 → RPM:** `× 160/120` (`RPM_MAX` 임시값 160).
+6. **척도 → RPM:** `× 100/120` (`RPM_MAX` = 100, 2026-12-10 결정. 그 전에는 임시 160).
 
 단계별 만드는 법은 [목표 계산 블록 단계별](../study-notes/제어/목표-계산-블록-단계별.md), 검증은 `scripts/check_target_calc.m`(시각별 기대값 17개, `check_target_calc OK`)이다.
 
@@ -121,7 +121,7 @@ Drive ──BT 끊김──► Hold (마지막 지령 유지, T_BT_HOLD = 1 s) �
 
 | 이름 | 제안 | 설명 |
 | --- | --- | --- |
-| `DECEL_RATE` | **60 척도/s (80 RPM/s) 확정** (정지 기준 속도 5% 이하) | 감속 제한 기울기. 실물 시험으로 재확인 |
+| `DECEL_RATE` | **60 척도/s 확정** (`RPM_MAX` 100에서 50 RPM/s) (정지 기준 속도 5% 이하) | 감속 제한 기울기. 실물 시험으로 재확인 |
 | `ACCEL_RATE` | 미정 | 가속 제한 기울기 |
 | `T_STABLE` | 0.5 s | BT 복구 안정 시간 (기존 값) |
 

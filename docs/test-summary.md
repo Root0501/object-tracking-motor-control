@@ -35,6 +35,7 @@
 | S14 | CanParser | 표지판 CAN 프레임(0x100, 4바이트)에서 `vref`, `control_state`, `hb_ok`, 손실 수를 만들고, 받은 것이 없는 스텝의 낡은 값을 무시하는지 | `check_can_parser.m`: 6 s(600스텝), 낡은 값, 다른 ID(100), DLC 8, `byte1`=0, 속도 45, alive 건너뜀과 255→0, 두절, 송신 쪽 재시작. 기준 구현과 전 스텝 비교 + 지정 시점 20개 단언 | 통과(`check_can_parser OK`, 근호 실행, 2026-12-08) | 입력이 모사값. 기준 구현이 같은 설계에서 나옴. 코드 생성·보드·실제 버스는 아직 | 시뮬 | `scripts/check_can_parser.m`, [can-parser-design](can-parser-design.md) |
 | S15 | OLED 글자 표시 코드 | 상한·직전 상한·CAN·BT 4줄이 맞게 그려지고, 두절·송신 쪽 재시작 때 상한 표시가 유지되는지 | `check_oled_text.m`: 보내는 바이트를 가상 SSD1306에 넣어 화면 생성(처음 RAM은 무작위) | 통과(2026-12-09). 그림으로도 글자 확인. `MATLAB Function` 블록에서 시뮬 실행 확인 | 가상 화면은 이 코드가 쓰는 명령만 흉내냄. 실제 화면 방향·보드 동작은 아직 | 시뮬 | `scripts/check_oled_text.m` |
 | S16 | 검증 자동화 일괄 실행 | PC 검사 12개를 한 번에 돌려 회귀가 없는지, 새 보드 시험의 판정 코드가 틀린 동작을 잡는지 | `run_verification`, `run_verification("selftest")`(가상 차량 + 결함 6가지) | 12/12 통과, 자체 시험 통과(2026-12-10) | 가상 차량은 설계 규칙을 옮긴 것이라 실물의 증거가 아님. 보드 시험은 B31부터 | 시뮬 | [verification-automation](verification-automation.md) |
+| S17 | `RPM_MAX` 100 적용 회귀 | 목표 환산을 바꾼 뒤 PC 검사가 새 기대값에 맞는지 | `to_rpm` 100/120, `run_verification`, `run_verification("selftest")` | 12/12 통과, 자체 시험 통과(2026-12-10) | 시뮬의 가상 모터는 최고 160 RPM 그대로. `ref_otmc_sim`(참고 모델)은 160 유지. 보드 재시험은 B41 | 시뮬 | [CLAUDE.md](../CLAUDE.md) |
 
 ## 2. 보드(Nucleo-F446RE) 시험, 무부하
 
@@ -76,6 +77,11 @@
 | B34 | 틀린 프레임 거부(자동 판정) | 체크섬이 틀린 프레임을 버리는지(받아들이지 않으면 끊김으로 판단) | `run_verification("COM4", Only="badFrame")`, 바퀴 띄움, `D075` → `$075D77` 20 Hz 반복 | 통과: 바이트는 `D075`와 같은 속도로 들어오는데(4 s에 579바이트) 끊김 판정, 지령 75 유지, 감속 정지 | 로그에는 바이트 수만 있음(값은 안내대로 설정). 범위·형식 오류는 시뮬만 | 보드·실물(바퀴 띄움) | [27](../portfolio/27-verification-automation.md) |
 | B35 | 스톨 래치와 해제(자동 판정) | 바퀴가 막히면 PWM 차단, 4번째 래치, `R`로만 해제, 해제 뒤 지령 0 전에는 출발 안 함 | `run_verification("COM4", Only="latch")`, 바퀴 띄움, FL을 손으로 잡고 `D075` → 놓고 `R` → `D000` → `D075` | 통과: 차단 4회, 재시도는 차단 2.00 s 뒤, 4번째 래치. `R` 뒤 `D075`에서 정지 유지, `D000` 뒤 102 RPM. 감지 시간(로그 FL 카운트로 계산) 1~3번째 약 0.45 s, 4번째 약 0.87 s | 4번째가 긴 것은 바퀴를 느슨하게 잡아 타이어와 휠이 헛돈 때문(조작자 관찰). 엔코더 있는 FL만 시험 | 보드·실물(바퀴 띄움) | [27](../portfolio/27-verification-automation.md) |
 | B36 | 실제 CAN 버스의 상한 유지·잘못된 값·두절 표시(자동 판정) | 송신이 끊겨도 상한 유지, 45는 무시, 새 값(90)으로만 갱신, `CAN --` 표시 | `run_verification("COM4", Only="canCap")`, 바퀴 띄움, 폰 지령 120 유지, Pi `cansend` 10 Hz로 60 → 45 → 90 | 통과: 상한 없음 160 → 60에서 80 RPM(송신 중단 뒤 유지) → 45 무시(80 유지) → 90에서 120 RPM. 실측 79.6, 120.3 RPM(끝 2 s 중앙값). OLED `CAN OK`/`CAN --`, `LIMIT 90` 눈 확인 | 두절은 송신 중단(선을 뽑는 시험 아님). 오류 프레임 수는 보지 않음 | 보드·실물(바퀴 띄움) | [27](../portfolio/27-verification-automation.md) |
+| B37 | CAN 오류 상태(실제 버스) | 프레임을 보내는 동안 오류가 늘지 않는지 | Pi에서 송신 전후 `ip -details -statistics link show can0` 비교, 보드는 `otmc_top` | 통과: 79프레임 송신(TX 18153 → 18232) 동안 `ERROR-ACTIVE` 유지, TX errors 0, bus-off 0, error-warn·error-pass 증가 없음(이전 누적 2회 그대로) | 송신 쪽(Pi)에서 본 값이며 보드의 CAN 오류 레지스터는 읽지 않음. 79프레임의 짧은 구간. `bus-errors`는 이 드라이버에서 0만 보여 근거로 쓰지 않음 | 보드·실물 | — |
+| B38 | 범위·명령 오류 프레임 거부(자동 판정) | 체크섬은 맞지만 속도 범위를 넘거나 없는 명령 글자인 프레임을 버리는지 | `run_verification("COM4", Only="badFrame")` 두 번, `BAD` 버튼 값 `$121D76`(속도 121), `$075X6A`(명령 `X`) | 두 번 모두 통과: 끊김 판정 뒤에도 344, 376바이트가 들어왔지만 버림 | 버튼 값은 조작자 확인(로그에는 바이트 수만). 숫자가 아닌 속도 자리 등은 시뮬만 | 보드·실물(바퀴 띄움) | [27](../portfolio/27-verification-automation.md) |
+| B39 | 유지 중 복구(자동 판정) | 끊김 판정 뒤 1 s 안에 다시 이어지면 속도를 유지하는지 | `run_verification("COM4", Only="holdResume")`, 바퀴 띄움, `D075`를 껐다가 다시 켬 | 통과: 끊김 판정 0.11 s 뒤 복구, 목표 최저 100 RPM(`RPM_MAX` 160) | 1회 | 보드·실물(바퀴 띄움) | [27](../portfolio/27-verification-automation.md) |
+| B40 | 제어 주기 실행 시간·간격 | 10 ms 주기를 지키는지 | `otmc_timing`(DWT 사이클 카운터), `D075` 20 s, 2008스텝 | 통과: 실행 시간 중앙값 2.23 / 최대 2.24 ms, 스텝 간격 10.000 ~ 10.000 ms | 모델 스텝 함수 안의 시간(인터럽트 진입·태스크 전환 제외). 이 시험 조건(모터 구동, BT 수신)의 최대값이며 CAN 수신 중은 따로 재지 않음 | 보드·실물(바퀴 띄움) | [27](../portfolio/27-verification-automation.md) |
+| B41 | `RPM_MAX` 100에서 자동 보드 시험 재실행 | 목표 환산을 바꾼 뒤에도 B31~B36, B39의 판정이 통과하는지 | `run_verification("COM4")` 뒤 `Only=["btLoss" "canCap"]`, 바퀴 띄움 | 7개 통과: 감속 1.95 s(최고 102 RPM), 끊김 뒤 목표 0까지 2.24 s, 유지 중 복구 0.03 s(목표 최저 62.5), `S` 정지·재개, `$075D77` 거부(376바이트), 스톨 차단 4회 래치, CAN 상한 120 → 60 → 45 무시 → 90에서 목표·실측 100 → 50 → 50 → 75 RPM | 첫 실행의 `btLoss`, `canCap` 실패는 버튼 조작(두 번 누름, 2 s 늦게 전환)이고 다시 해서 통과. `S` 뒤 `D075`는 조작자 확인. `timing`은 다시 재지 않음(B40) | 보드·실물(바퀴 띄움) | [27](../portfolio/27-verification-automation.md) |
 
 ## 3. 하드웨어 측정 (제어기 없이 잰 값)
 
@@ -102,15 +108,14 @@
 
 | 시험 | 왜 필요한가 | 선행 조건 | 근거 |
 | --- | --- | --- | --- |
-| 실제 CAN 버스의 남은 확인(수신, 인식 연결, 속도 제한은 B27~B30) | 오류 프레임, 응답 시간(`CAN --` 전환과 상한 유지는 B36) (바닥 부하 시험은 하지 않기로 함, 2026-12-10) | 경돈 님 환경 | [teammate-can-interface](teammate-can-interface.md) |
+| 실제 CAN 버스의 남은 확인(수신, 인식 연결, 속도 제한은 B27~B30) | 응답 시간(`CAN --` 전환과 상한 유지는 B36, 오류 상태는 B37) (바닥 부하 시험은 하지 않기로 함, 2026-12-10) | 경돈 님 환경 | [teammate-can-interface](teammate-can-interface.md) |
 | 스톨 임계값 실물 확정 | `DUTY_MIN`, `RPM_STALL`, `T_STALL`은 가상 모터 기준 임시값 | 모터 구동 | [08](../portfolio/08-stall-detect.md) |
-| `RPM_MAX`, PID 이득, `T_BT_HOLD` 실측 확정 | 무부하 160 RPM이 아니라 부하 상태 값 | 모터 구동 | [CLAUDE.md](../CLAUDE.md) |
+| PID 이득, `T_BT_HOLD` 실측 확정 | 가상 모터 기준 임시값. `RPM_MAX`는 100으로 결정(바닥 실측은 보류) | 모터 구동 | [CLAUDE.md](../CLAUDE.md) |
 | 회전당 카운트 재확인 | 사양 3840 대 실측 약 3883(+1.1 %) | 기준선 표시 10바퀴, 영상 + UART 동시 기록 | [todo](todo.md) |
 | 실물 관성(coast-down, 램프 추종) | 감속 제한 2 s 달성 여부 | 모터 구동 | [04](../portfolio/04-decel-rate-limiter.md) |
 | 전원 시험(배터리 보호회로, 전류 합산) | 모터 4개 기동 전류에서 순간 차단 여부, Nucleo 5 V 허용 전류 | 악어클립 등 | [todo](todo.md) |
 | OLED(I2C), HC-05 STATE 핀 | 상한 변화 표시, 연결 상태 | 부품 | [todo](todo.md) |
 | 코드 생성·MISRA | 알고리즘 모델 단일 코드화, 위반 수 전후 | `single` 통일, 데이터 사전 | [codegen-rtos-misra](codegen-rtos-misra.md) |
-| 자동 보드 시험 `holdResume`(유지 중 복구) | 1 s 안에 끊고 잇는 것은 손으로 못 함. 나머지 6개는 B31~B36에서 통과 | PC가 HC-05에 연결된 COM 포트(`Stim`), 이 PC에는 블루투스가 안 잡힘 | [verification-automation](verification-automation.md) |
 | 요구사항과 Simulink Test·Coverage 연결 | 수동 추적표는 있음([requirements-traceability](requirements-traceability.md), 2026-12-10). 도구 연결과 커버리지는 아직 | Simulink Test, Coverage | [requirements-traceability](requirements-traceability.md) |
 
 ## 5. 시험 스크립트 목록
@@ -128,5 +133,6 @@
 | `scripts/read_encoder_uart.m`, `read_encoder2_uart.m`, `read_can_uart.m` | 보드에서 UART로 보낸 엔코더·CAN 값을 PC에서 읽음 | MATLAB에서 함수 호출(COM 포트 지정) |
 | `scripts/rpm_from_video.m` | 영상으로 RPM 측정 | MATLAB에서 실행 |
 | `tests/run_verification.m` | PC 검사 일괄 실행 + 보드 자동 판정 시험 | MATLAB 명령 창에서 `run_verification("COM4")` |
+| `scripts/make_timing_model.m` | 제어 주기 측정용 모델(`otmc_timing`) 생성(B40) | `matlab -batch "run('scripts/make_timing_model.m')"` |
 
 모든 `check_*.m`은 원본 모델을 건드리지 않고(임시 모델에 복사해 시험) 실패하면 `error`를 낸다.

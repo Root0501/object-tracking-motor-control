@@ -65,6 +65,7 @@ want = [ 0.5   0;   % 지령 0
         22.5   0;
         24.25 40;   % 24 s stop_cmd=0 -> 다시 가속 중
         26.0 160];
+want(:, 2) = want(:, 2) * 100/160;   % 위 기대값은 RPM_MAX 160 기준, 100으로 환산(2026-12-10)
 got = zeros(size(want, 1), 1);
 for k = 1:size(want, 1), got(k) = y.Data(round(want(k, 1) / 0.01) + 1); end
 tbl = [want(:, 1), want(:, 2), got]; disp(array2table(tbl, 'VariableNames', {'t_s', 'expect_rpm', 'got_rpm'}));
@@ -96,7 +97,7 @@ function buildReference(sub)
     add_block('simulink/Math Operations/MinMax', [sub '/limit'], 'Function', 'min', 'Inputs', '2', 'Position', [540 300 570 350]);
     add_block('simulink/Discontinuities/Saturation', [sub '/sat'], 'UpperLimit', '120', 'LowerLimit', '0', 'Position', [610 305 650 335]);
     add_block('simulink/Discontinuities/Rate Limiter', [sub '/rate'], 'RisingSlewLimit', '120', 'FallingSlewLimit', '-60', 'Position', [690 300 750 340]);
-    add_block('simulink/Math Operations/Gain', [sub '/to_rpm'], 'Gain', '160/120', 'Position', [790 305 830 335]);
+    add_block('simulink/Math Operations/Gain', [sub '/to_rpm'], 'Gain', '100/120', 'Position', [790 305 830 335]);
     add_block('simulink/Sinks/Out1', [sub '/target_rpm'], 'Port', '1', 'Position', [870 310 900 324]);
     L = @(a, b) add_line(sub, a, b, 'autorouting', 'on');
     L('vref/1', 'vref_dbl/1'); L('control_state/1', 'cs_is_1/1'); L('vref_dbl/1', 'vref_ge_30/1'); L('vref_dbl/1', 'vref_le_120/1');

@@ -94,6 +94,7 @@ want = [ 0.05  0    0  0;   % init_done 전(Init): PWM 차단
         22.8  NaN NaN  0;   % 22.5 s 스톨 감지 -> pwm_enable 0, duty 0
         23.5  NaN NaN  0;   % Safe_Stop 대기 중
         27.0  80   80  1];  % 복귀 후 다시 80 RPM
+want(:, 2:3) = want(:, 2:3) * 100/160;   % 위 기대값은 RPM_MAX 160 기준, 100으로 환산(2026-12-10)
 n = size(want, 1); got = zeros(n, 4);
 for k = 1:n
     t = want(k, 1);

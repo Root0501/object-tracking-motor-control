@@ -490,7 +490,7 @@ CubeMX 변경 없음(USART6 9600 8N1, LL). `.ioc`의 `USART6.BaudRate=9600`을 `
 | `otmc_top` | 변경 없음, 시험용 송신 블록은 주석 처리 상태 유지 | 팀원과 같은 ID를 우리가 보내면 안 됨 |
 | 라즈베리파이 | HAT의 `CAN1` 단자에 연결, 리눅스 `can0`(`spi0.1`)를 500 kbit/s로 올려 송신 | 경돈 답변과 같은 대응. 리눅스 `can1`은 선이 없는 채널 |
 
-### 2-29. 검증 자동화 보드 시험: 설정 변경 없음 (2026-12-10, 보드에서는 실행 전)
+### 2-29. 검증 자동화 보드 시험: 설정 변경 없음 (2026-12-10, 이후 보드에서 통과)
 
 | 곳 | 설정 | 이유 |
 | --- | --- | --- |
@@ -500,6 +500,25 @@ CubeMX 변경 없음(USART6 9600 8N1, LL). `.ioc`의 `USART6.BaudRate=9600`을 `
 | 라즈베리파이 | `can0` 500 kbit/s, `cansend can0 100#<속도>010101`을 10 Hz | 사람이 표지판을 보여 주지 않고 같은 값을 반복하기 위함. 두절 판정은 0.5 s |
 
 실행 방법: `docs/verification-automation.md`
+
+### 2-30. 제어 주기 실행 시간 측정: `otmc_timing` (2026-12-10, 보드 측정 통과)
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| CubeMX | 변경 없음(SYSCLK 84 MHz) | 같은 클록에서 재야 `otmc_top`의 값이 됨 |
+| 모델 | `otmc_top` 복사본(`scripts/make_timing_model.m`) | 제어 모델을 바꾸지 않고 측정 |
+| Simulink Coder `System Outputs` 블록(최상위) | 실행 코드에서 `DWT->CYCCNT`를 읽어 간격 계산, 종료 코드에서 실행 시간 계산 | 모델 스텝 함수의 맨 앞과 맨 뒤에 코드가 들어가 블록 실행 순서와 무관하게 전체를 잼 |
+| `Data Store Memory` 2개 | `t_exec`, `t_period`, `uint32`, `ExportedGlobal` | 사용자 코드가 쓰는 전역 변수를 신호로 읽기 위해 |
+| `Byte Pack` 10·11번 입력 | 엔코더 카운트 대신 두 값 | 19바이트 로그 형식을 그대로 써서 PC 파서를 바꾸지 않음(속도 계산용 엔코더 연결은 유지) |
+| Custom Code `Source file` | `#include "stm32f4xx.h"` | `DWT`, `CoreDebug` 정의 |
+
+### 2-31. `RPM_MAX` 160 → 100 (2026-12-10, PC 검사와 보드 재시험 통과)
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| CubeMX | 변경 없음 | 목표 환산만 바뀜 |
+| Simulink `otmc_top` > `Ctrl` > `TargetCalc` > `to_rpm` | Gain `160/120` → `100/120` (`otmc_ctrl`, `target_calc`도 같게) | 바퀴를 띄워도 듀티 100 %의 최고가 약 120~125 RPM이라 160은 도달할 수 없음 |
+| Rate Limiter | 변경 없음(120, −60 척도/s) | 척도 단위라 최고에서 2 s 정지가 그대로 유지됨 |
 
 ## 3. 새 주변장치를 추가하는 순서 (체크리스트)
 

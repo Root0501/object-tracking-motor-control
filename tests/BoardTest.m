@@ -1,9 +1,9 @@
 classdef BoardTest < matlab.unittest.TestCase
     % 실물 보드(otmc_top) 시험. 이름 끝의 SPD05 등은 docs/requirements-traceability.md의 요구 번호.
     % 시간은 보드 로그(100 Hz)의 프레임 수로 잰다. run_verification으로 실행한다.
-    % shortcut: 기대 RPM(155, 80, 120)은 RPM_MAX = 160 기준, 값을 바꾸면 여기도 고친다
     properties
         bench
+        k = Bench.RpmMax / 120   % 지령(척도) 1당 RPM
     end
 
     methods (TestClassSetup)
@@ -27,11 +27,11 @@ classdef BoardTest < matlab.unittest.TestCase
             b = testCase.bench;
             testCase.start('[최고 속도 감속] 바퀴를 띄우고 모터 전원을 켜 두세요. 보드를 방금 리셋해 상한이 없어야 합니다.');
             a = b.act("D120", "D120 반복", 6);
-            testCase.assertGreaterThan(max(a.tgt), 155, '목표가 최고에 못 감 (CAN 상한이 남아 있으면 보드 리셋)');
+            testCase.assertGreaterThan(max(a.tgt), 117 * testCase.k, '목표가 최고에 못 감 (CAN 상한이 남아 있으면 보드 리셋)');
             f = b.act("D000", "D000 반복", 6);
             i = find(f.cmd == 0, 1);
             testCase.assertNotEmpty(i, 'D000이 감지되지 않음');
-            j = find(f.meas(i:end) <= 8, 1);                      % 5 % = 8 RPM
+            j = find(f.meas(i:end) <= 6 * testCase.k, 1);         % 최고의 5 %
             testCase.assertNotEmpty(j, '정지하지 않음');
             t = (j - 1) * 0.01;
             b.note(sprintf('최고 %.0f RPM에서 5%% 이하까지 %.2f s', max(a.meas), t));
@@ -43,10 +43,11 @@ classdef BoardTest < matlab.unittest.TestCase
             b = testCase.bench;
             testCase.start('[블루투스 끊김과 복구]');
             a = b.act("D075", "D075 반복", 4);
-            testCase.assertGreaterThan(a.tgt(end), 90);
+            testCase.assertGreaterThan(a.tgt(end), 68 * testCase.k);
             f = b.act("OFF", "반복 전송을 끄세요 (버튼을 다시 누름)", 7);
             i = find(f.flt == 1, 1);
             testCase.assertNotEmpty(i, '끊김이 감지되지 않음');
+            testCase.assertTrue(all(f.flt(i:end) == 1), '끊은 뒤 명령이 다시 들어옴 (버튼은 한 번만, 다시 실행)');
             j = find(f.tgt(i:end) == 0, 1);
             testCase.assertNotEmpty(j, '정지하지 않음');
             t = (j - 1) * 0.01;
@@ -61,19 +62,30 @@ classdef BoardTest < matlab.unittest.TestCase
             testCase.verifyEqual(max(c.tgt(i:end)), 0, '지령 0 없이 다시 출발함');
             b.act("D000", "D000 반복", 3);
             e = b.act("D075", "D075 반복", 4);
-            testCase.verifyGreaterThan(max(e.tgt), 90, '지령 0을 보낸 뒤에도 재개하지 않음');
+            testCase.verifyGreaterThan(max(e.tgt), 68 * testCase.k, '지령 0을 보낸 뒤에도 재개하지 않음');
             b.note('감속 뒤에는 지령 0 이후에만 재개');
             testCase.verifyTrue(b.ask('전송을 끊은 동안 OLED가 BT -- 였나요?'), 'BT -- 표시 확인 실패');
         end
 
         function holdResume_BT03(testCase)
             b = testCase.bench;
-            testCase.assumeNotEqual(b.Mode, "manual", '1초 안에 끊고 잇는 것은 손으로 못 함 (Stim 포트 필요)');
-            testCase.start('[유지 중 복구]');
-            b.act("D075", "", 4);
-            o = b.act("OFF", "", 0.6);
-            c = b.act("D075", "", 3);
-            testCase.verifyGreaterThan(min([o.tgt; c.tgt]), 90, '유지 중 복구인데 속도가 떨어짐');
+            testCase.start('[유지 중 복구] 안내가 나오면 D075를 껐다가 1초 안에 다시 켭니다 (버튼 두 번 톡톡)');
+            b.act("D075", "D075 반복", 4);
+            if b.Mode == "manual"
+                f = b.act("D075", "D075 버튼을 눌러 끄고 곧바로 다시 눌러 켜세요 (1초 안)", 8);
+            else
+                o = b.act("OFF", "", 0.6);
+                c = b.act("D075", "", 3);
+                f = struct('flt', [o.flt; c.flt], 'tgt', [o.tgt; c.tgt]);
+            end
+            i = find(f.flt == 1, 1);
+            testCase.assertNotEmpty(i, '끊김이 안 생김 (0.3 s보다 빨리 다시 켬, 다시 실행)');
+            j = find(f.flt(i:end) == 0, 1);
+            testCase.assertNotEmpty(j, '다시 켜지지 않음');
+            gap = (j - 1) * 0.01;                                 % 끊김 판정부터 복구까지, 유지 시간은 1 s
+            testCase.assertLessThan(gap, 1.0, '1 s를 넘겨 감속 구간에서 복구 (판정 불가, 다시 실행)');
+            testCase.verifyGreaterThan(min(f.tgt), 68 * testCase.k, '유지 중 복구인데 속도가 떨어짐');
+            b.note(sprintf('끊김 판정 %.2f s 만에 복구, 목표 최저 %.0f RPM', gap, min(f.tgt)));
         end
 
         function stopLock_BT04(testCase)
@@ -87,7 +99,7 @@ classdef BoardTest < matlab.unittest.TestCase
             testCase.verifyGreaterThan(sum(double(c.rxlen)), 0, '명령이 안 들어옴 (판정 불가)');
             b.act("D000", "D000 반복", 3);
             e = b.act("D075", "D075 반복", 4);
-            testCase.verifyGreaterThan(max(e.tgt), 90, '지령 0 뒤에도 재개하지 않음');
+            testCase.verifyGreaterThan(max(e.tgt), 68 * testCase.k, '지령 0 뒤에도 재개하지 않음');
             b.note('S 정지 뒤에는 지령 0 이후에만 재개');
         end
 
@@ -128,28 +140,44 @@ classdef BoardTest < matlab.unittest.TestCase
             testCase.verifyGreaterThan(max(e.meas), 30, 'R과 지령 0 뒤에도 모터가 안 돎 (R이 안 눌렸는지 확인)');
         end
 
+        function timing_RUN01(testCase)
+            % otmc_timing(scripts/make_timing_model.m)을 올렸을 때만: 로그의 cnt_fl, cnt_rr 자리에 실행 시간, 스텝 간격(CPU 사이클)
+            b = testCase.bench;
+            testCase.start('[제어 주기 측정] 보드에 otmc_timing이 올라가 있어야 합니다. 바퀴를 띄우고 모터 전원을 켜 두세요.');
+            f = b.act("D075", "D075 반복", 20);
+            cyclesPerMs = 84e3;                                   % cubemx/can_test.ioc의 SYSCLK 84 MHz
+            period = double(f.rr) / cyclesPerMs;
+            exec = double(f.fl) / cyclesPerMs;
+            testCase.assumeEqual(median(period), 10, 'AbsTol', 0.5, '측정용 모델이 아님 (otmc_timing을 올리고 실행)');
+            b.note(sprintf('실행 시간 중앙값 %.2f / 최대 %.2f ms, 스텝 간격 %.3f ~ %.3f ms (%d스텝)', ...
+                median(exec), max(exec), min(period), max(period), numel(period)));
+            testCase.verifyLessThan(max(exec), 10, '한 스텝 실행이 주기 10 ms를 넘음');
+            testCase.verifyEqual(max(abs(period - 10)), 0, 'AbsTol', 1, '스텝 간격이 10 ± 1 ms를 벗어남 (기준은 제안값)');
+        end
+
         function canCap_SPD04_CAN02_CAN03_HMI01(testCase)
             % 상한은 전원이 꺼질 때까지 남으므로 마지막에 둔다
             b = testCase.bench;
             testCase.start('[CAN 상한] Pi의 인식 프로그램을 끄고 can0을 500 kbit/s로 올려 두세요. 보드 리셋(상한 지우기).');
             a = b.act("D120", "D120 반복", 5);
-            testCase.assertGreaterThan(max(a.tgt), 155, '시작 전에 상한이 있음 (보드 리셋)');
+            testCase.assertEqual(double(a.stop(end)), 0, '버튼을 늦게 바꿔 감속 잠금 (D000에서 D120으로 1초 안에, 다시 실행)');
+            testCase.assertGreaterThan(max(a.tgt), 117 * testCase.k, '시작 전에 상한이 있음 (보드 리셋)');
 
             b.can(60, 5);
             f = b.act("D120", "D120 반복 유지", 20);
-            i = find(abs(f.tgt - 80) < 1, 1);
+            i = find(abs(f.tgt - 60 * testCase.k) < 1, 1);
             testCase.assertNotEmpty(i, '상한 60이 적용되지 않음');
             testCase.assertGreaterThan(numel(f.tgt) - i, 800, '송신이 끝난 뒤를 볼 시간이 부족함 (더 빨리 실행)');
-            testCase.verifyEqual(max(abs(f.tgt(i:end) - 80)), 0, 'AbsTol', 1, '송신이 끝난 뒤 상한이 풀림');
+            testCase.verifyEqual(max(abs(f.tgt(i:end) - 60 * testCase.k)), 0, 'AbsTol', 1, '송신이 끝난 뒤 상한이 풀림');
             b.note('상한 60 적용, 송신이 끝난 뒤에도 유지');
 
             b.can(45, 4);
             g = b.act("D120", "D120 반복 유지", 10);
-            testCase.verifyEqual(max(abs(g.tgt - 80)), 0, 'AbsTol', 1, '잘못된 값 45를 상한으로 받음');
+            testCase.verifyEqual(max(abs(g.tgt - 60 * testCase.k)), 0, 'AbsTol', 1, '잘못된 값 45를 상한으로 받음');
 
             b.can(90, 4);
             h = b.act("D120", "D120 반복 유지", 10);
-            testCase.verifyEqual(h.tgt(end), 120, 'AbsTol', 1, '상한 90이 적용되지 않음');
+            testCase.verifyEqual(h.tgt(end), 90 * testCase.k, 'AbsTol', 1, '상한 90이 적용되지 않음');
             % 로그에 hb_ok가 없어서 CAN 표시는 눈으로 확인. 45가 안 왔으면 위 판정이 무의미하므로 함께 묻는다
             testCase.verifyTrue(b.ask('45 송신 중 CAN OK였고, 지금은 CAN -- 에 LIMIT 90인가요?'), 'CAN 표시 확인 실패');
             b.act("D000", "D000 반복", 2);

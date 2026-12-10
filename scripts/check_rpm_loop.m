@@ -120,6 +120,7 @@ want = [ 0.05  0    0  0;
         22.8  NaN NaN  0;
         23.5  NaN NaN  0;
         27.0  80   80  1];
+want(:, 2:3) = want(:, 2:3) * 100/160;   % 위 기대값은 RPM_MAX 160 기준, 100으로 환산(2026-12-10)
 n = size(want, 1); got = zeros(n, 5);
 for k = 1:n
     t = want(k, 1);

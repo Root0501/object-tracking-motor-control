@@ -2,7 +2,7 @@
 %   배경: 보드 시험(포트폴리오 18)에서 R로 래치를 풀자마자 이전 속도 지령(75)으로 바로 출발했다. 래치를 푼 뒤에는 지령이 0이 될 때까지 기다려야 한다.
 % 시나리오(가상 모터, 엔코더는 참 RPM 직접): 1 s 지령 90 -> 5 s 바퀴 걸림 -> 스톨 4번 -> 래치 -> 19 s 걸림 해제 -> 20 s R 펄스(지령은 아직 90)
 %   -> 24 s 지령 0 -> 26 s 지령 90
-% 기대: 래치 중 pwm_enable 0, R 뒤 지령 90인 동안 pwm_enable 0 유지(Init 대기), 지령 0이 되면 pwm_enable 1, 이후 지령 90에서 다시 120 RPM
+% 기대: 래치 중 pwm_enable 0, R 뒤 지령 90인 동안 pwm_enable 0 유지(Init 대기), 지령 0이 되면 pwm_enable 1, 이후 지령 90에서 다시 75 RPM(RPM_MAX 100)
 % 시험 대상: models/otmc_ctrl.slx(Model 블록). 원본은 건드리지 않는다. 실행: matlab -batch "run('scripts/check_reset_resume.m')"
 % (다른 모델은 실행 전에 ctrlMdlPath 변수에 .slx 경로를 넣는다.)
 root = fileparts(fileparts(mfilename('fullpath')));
@@ -57,14 +57,14 @@ out = sim(sys, 'StopTime', num2str(T));
 at = @(sig, t) double(sig.Data(round(t / Ts) + 1));
 
 % 걸림 5 s부터 스톨이 반복되어 래치(약 13 s)
-assert(at(out.o_pwm_en, 4) == 1 && at(out.o_rpm, 4) > 100, '스톨 전에 정상 주행하지 않는다');
+assert(at(out.o_pwm_en, 4) == 1 && at(out.o_rpm, 4) > 60, '스톨 전에 정상 주행하지 않는다');
 assert(at(out.o_pwm_en, 16) == 0, '4번째 스톨 뒤 래치되지 않았다(16 s pwm_enable = %d)', at(out.o_pwm_en, 16));
 % R(20 s) 뒤에도 지령이 90인 동안은 재개하지 않는다 (제안 B의 핵심)
 assert(at(out.o_pwm_en, 22) == 0 && at(out.o_duty, 22) == 0 && at(out.o_target, 22) < 1, ...
     ['래치를 푼 직후 지령 90인데 재개했다(22 s pwm_enable %d, target %.1f). Init에서 Drive로 가는 전이에 bt_cmd_zero 조건이 필요하다'], at(out.o_pwm_en, 22), at(out.o_target, 22));
 % 지령 0이 되면 Drive로 가고, 그 뒤 지령 90에서 다시 달린다
 assert(at(out.o_pwm_en, 24.5) == 1 && at(out.o_target, 24.5) < 1, '지령 0이 된 뒤에도 재개하지 않았다(24.5 s pwm_enable %d)', at(out.o_pwm_en, 24.5));
-assert(at(out.o_pwm_en, 28) == 1 && abs(at(out.o_target, 28) - 120) < 2.5 && abs(at(out.o_rpm, 28) - 120) < 4, '지령 90으로 다시 120 RPM이 되지 않았다(28 s target %.1f, rpm %.1f)', at(out.o_target, 28), at(out.o_rpm, 28));
+assert(at(out.o_pwm_en, 28) == 1 && abs(at(out.o_target, 28) - 75) < 2.5 && abs(at(out.o_rpm, 28) - 75) < 4, '지령 90으로 다시 75 RPM이 되지 않았다(28 s target %.1f, rpm %.1f)', at(out.o_target, 28), at(out.o_rpm, 28));
 close_system(sys, 0);
 disp('check_reset_resume OK');
 

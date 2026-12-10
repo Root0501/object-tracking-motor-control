@@ -5,13 +5,14 @@ function results = run_verification(port, opt)
 %   run_verification("COM4", Stim="COM7") 명령도 PC가 보냄 (HC-05에 이어진 COM 포트가 있을 때)
 %   run_verification(..., Pi="pi@주소")   CAN 프레임도 ssh로 자동 송신 (암호 없는 ssh 설정 필요)
 %   run_verification("COM4", Only="latch") 이름에 해당 글자가 든 보드 시험만
+%   run_verification("COM4", Only=["btLoss" "canCap"])  여러 개 (통과한 시험은 빼고 다시 할 때)
 %   run_verification("selftest")          보드 없이 판정 코드 자체를 확인
 % 주의: 보드 시험은 반드시 바퀴를 띄우고 한다.
 arguments
     port (1,1) string = ""
     opt.Stim (1,1) string = ""
     opt.Pi (1,1) string = ""
-    opt.Only (1,1) string = ""
+    opt.Only (1,:) string = ""
     opt.Mutate (1,1) string = ""
 end
 root = fileparts(fileparts(mfilename('fullpath')));
@@ -22,13 +23,15 @@ import matlab.unittest.TestSuite
 if port == ""
     suite = TestSuite.fromClass(?SimTest);
 else
-    if port ~= "fake" && opt.Only == ""
+    if port ~= "fake" && all(opt.Only == "")
         suite = [TestSuite.fromClass(?SimTest), TestSuite.fromClass(?BoardTest)];
     else
         suite = TestSuite.fromClass(?BoardTest);
     end
-    if opt.Only ~= ""
+    if any(opt.Only ~= "")
         suite = suite(contains({suite.Name}, opt.Only));
+    elseif port ~= "fake"
+        suite = suite(~contains({suite.Name}, 'timing'));   % 측정용 모델이 필요해 Only="timing"으로만
     end
     opt.Port = port;
     bench = Bench(opt);
@@ -61,7 +64,7 @@ fid = fopen(fullfile(folder, "report_" + stamp + ".md"), 'w', 'n', 'UTF-8');
 fprintf(fid, '# 검증 보고서 %s\n\n| 시험 | 요구 | 결과 | 측정 |\n| --- | --- | --- | --- |\n', stamp);
 for r = results
     name = extractAfter(r.Name, '/');
-    req = regexp(name, '(SPD|CAN|BT|SAF|HMI)(\d\d)', 'tokens');
+    req = regexp(name, '(SPD|CAN|BT|SAF|HMI|RUN)(\d\d)', 'tokens');
     req = strjoin(cellfun(@(c) ['R-' c{1} '-' c{2}], req, 'UniformOutput', false), ', ');
     state = '통과';
     if r.Failed, state = '**실패**'; elseif r.Incomplete, state = '건너뜀'; end
@@ -84,7 +87,7 @@ end
 % 2) 일부러 틀리게 만든 가상 차량에서는 해당 시험이 실패해야 한다(판정이 실제로 잡는지)
 r = run_verification("fake");
 assert(all([r.Passed]), '가상 차량(정상)에서 실패한 시험이 있음');
-cases = ["resumeNoZero" "btLoss"; "noLock" "stopLock"; "acceptBad" "badFrame"; ...
+cases = ["resumeNoZero" "btLoss"; "holdNoResume" "holdResume"; "jitter" "timing"; "noLock" "stopLock"; "acceptBad" "badFrame"; ...
     "noZeroAfterReset" "latch"; "acceptAny" "canCap"; "forgetCap" "canCap"];
 for k = 1:size(cases, 1)
     r = run_verification("fake", Mutate=cases(k, 1), Only=cases(k, 2));
