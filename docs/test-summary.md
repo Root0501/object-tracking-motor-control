@@ -1,6 +1,6 @@
 # 시험 정리 (한눈에 보는 목록)
 
-마지막 갱신: 2026-11-24. 지금까지 한 시험이 **무엇을 확인하려던 것이고, 어떻게 했고, 무엇이 확인됐고, 무엇이 확인되지 않았는지**를 한 곳에 모은 문서다. 세부 화면·문제 해결 과정은 `portfolio/`의 각 항목에 있고, 여기서는 링크만 건다. 값은 기록에서 확인된 것만 적었고, 모르는 값은 `TODO`로 남겼다.
+마지막 갱신: 2026-12-10. 요구사항별로 보려면 [추적표](requirements-traceability.md). 지금까지 한 시험이 **무엇을 확인하려던 것이고, 어떻게 했고, 무엇이 확인됐고, 무엇이 확인되지 않았는지**를 한 곳에 모은 문서다. 세부 화면·문제 해결 과정은 `portfolio/`의 각 항목에 있고, 여기서는 링크만 건다. 값은 기록에서 확인된 것만 적었고, 모르는 값은 `TODO`로 남겼다.
 
 **갱신 규칙:** 시험을 새로 하거나 결과를 받으면 아래 알맞은 표에 한 줄을 추가·수정하고, 4장 "아직 하지 않은 시험"에서 해당 항목을 옮긴다(CLAUDE.md 작업 원칙).
 
@@ -103,7 +103,7 @@
 | 전원 시험(배터리 보호회로, 전류 합산) | 모터 4개 기동 전류에서 순간 차단 여부, Nucleo 5 V 허용 전류 | 악어클립 등 | [todo](todo.md) |
 | OLED(I2C), HC-05 STATE 핀 | 상한 변화 표시, 연결 상태 | 부품 | [todo](todo.md) |
 | 코드 생성·MISRA | 알고리즘 모델 단일 코드화, 위반 수 전후 | `single` 통일, 데이터 사전 | [codegen-rtos-misra](codegen-rtos-misra.md) |
-| 시험 항목의 V모델 연결 | 요구사항 ↔ 시험 추적 | 요구사항 분석 문서 | [roadmap](roadmap.md) |
+| 요구사항과 Simulink Test·Coverage 연결 | 수동 추적표는 있음([requirements-traceability](requirements-traceability.md), 2026-12-10). 도구 연결과 커버리지는 아직 | Simulink Test, Coverage | [requirements-traceability](requirements-traceability.md) |
 
 ## 5. 시험 스크립트 목록
 
