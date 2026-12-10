@@ -38,6 +38,7 @@
 | S17 | `RPM_MAX` 100 적용 회귀 | 목표 환산을 바꾼 뒤 PC 검사가 새 기대값에 맞는지 | `to_rpm` 100/120, `run_verification`, `run_verification("selftest")` | 12/12 통과, 자체 시험 통과(2026-12-10) | 시뮬의 가상 모터는 최고 160 RPM 그대로. `ref_otmc_sim`(참고 모델)은 160 유지. 보드 재시험은 B41 | 시뮬 | [CLAUDE.md](../CLAUDE.md) |
 | S18 | MISRA C:2023 모델 점검 1차 | 지금 모델과 코드 생성 설정이 MISRA 권장에서 얼마나 벗어나는지 | Model Advisor(Simulink Check) 13개 점검, `otmc_top`(`811c0a5`), 모델 변경 없음 | 10개 통과, 3개 경고: 설정 16개, 부호 있는 정수 비트 연산 3곳, 실수 등식 비교 2곳 | 생성 C 코드는 분석하지 않음(Polyspace 없음). "MISRA 만족"의 증거가 아님 | PC 정적 점검 | [misra-check](misra-check.md) |
 | S19 | MISRA 설정 16개 변경 | 권장값으로 바꿔도 점검·컴파일·회귀에 문제가 없는지 | `set_misra_config.m`, 재점검, 코드 생성·링크(업로드 없음), `run_verification` | 11개 통과 / 2개 경고, 링크 성공, text 24236 → 24276바이트, PC 검사 12/12 | 보드 시험은 B42. PC 검사는 생성 코드를 실행하지 않음 | PC | [misra-check](misra-check.md) |
+| S20 | 워치독 추가 빌드 확인 | 코드가 생성·링크되고 판정 코드가 틀린 동작을 잡는지 | `add_watchdog.m`, `make_watchdog_test.m`, 코드 생성·링크(업로드 없음), `run_verification`, `selftest` | 두 모델 링크 성공, 생성 코드에 IWDG 설정·갱신 확인, PC 검사 12/12, 자체 시험 통과 | 보드 확인은 B43, B44 | PC | [verification-automation](verification-automation.md) |
 
 ## 2. 보드(Nucleo-F446RE) 시험, 무부하
 
@@ -85,6 +86,8 @@
 | B40 | 제어 주기 실행 시간·간격 | 10 ms 주기를 지키는지 | `otmc_timing`(DWT 사이클 카운터), `D075` 20 s, 2008스텝 | 통과: 실행 시간 중앙값 2.23 / 최대 2.24 ms, 스텝 간격 10.000 ~ 10.000 ms | 모델 스텝 함수 안의 시간(인터럽트 진입·태스크 전환 제외). 이 시험 조건(모터 구동, BT 수신)의 최대값이며 CAN 수신 중은 따로 재지 않음 | 보드·실물(바퀴 띄움) | [27](../portfolio/27-verification-automation.md) |
 | B41 | `RPM_MAX` 100에서 자동 보드 시험 재실행 | 목표 환산을 바꾼 뒤에도 B31~B36, B39의 판정이 통과하는지 | `run_verification("COM4")` 뒤 `Only=["btLoss" "canCap"]`, 바퀴 띄움 | 7개 통과: 감속 1.95 s(최고 102 RPM), 끊김 뒤 목표 0까지 2.24 s, 유지 중 복구 0.03 s(목표 최저 62.5), `S` 정지·재개, `$075D77` 거부(376바이트), 스톨 차단 4회 래치, CAN 상한 120 → 60 → 45 무시 → 90에서 목표·실측 100 → 50 → 50 → 75 RPM | 첫 실행의 `btLoss`, `canCap` 실패는 버튼 조작(두 번 누름, 2 s 늦게 전환)이고 다시 해서 통과. `S` 뒤 `D075`는 조작자 확인. `timing`은 다시 재지 않음(B40) | 보드·실물(바퀴 띄움) | [27](../portfolio/27-verification-automation.md) |
 | B42 | MISRA 설정 변경 뒤 보드 회귀 | 코드 생성 설정 16개를 바꾼 빌드에서도 동작이 같은지 | `run_verification("COM4", Only=[6개])`, 바퀴 띄움, `otmc_top` text 24276바이트 | 감속 1.92 s, 끊김 뒤 목표 0까지 2.24 s, 유지 중 복구 0.09 s, `S` 정지·재개, `$075D77` 거부(416바이트), 스톨 차단 4회 래치 | `btLoss`는 OLED 확인 질문에 Enter만 눌러 실패로 기록됨(측정 항목은 통과, `BT --`는 조작자 확인). `S` 뒤 `D075`를 누른 것은 조작자 확인. `canCap`, `timing`은 다시 하지 않음 | 보드·실물(바퀴 띄움) | [28](../portfolio/28-misra-model-check.md) |
+| B43 | 워치독 리셋과 모터 정지 | 제어 스텝이 멈추면 리셋되고, 지령 0 전에는 다시 출발하지 않는지 | `otmc_wdtest`(모터 3 s 뒤 스텝에서 무한 루프), `run_verification("COM4", Only="watchdog")`, 바퀴 띄움, 지령 75 | 통과: 62.5 RPM에서 멈춘 뒤 듀티 0, 0.5 s에 9.3 RPM, 1 s에 0.0 RPM. 지령 75가 계속 와도 정지, `D000` 뒤 재개 | 멈춤 방식 한 가지(스텝 안 루프). 리셋까지 걸린 시간은 재지 않음 | 보드·실물(바퀴 띄움) | [29](../portfolio/29-watchdog.md) |
+| B44 | 워치독을 넣은 빌드의 보드 회귀 | 워치독 때문에 정상 동작 중 리셋되거나 동작이 달라지지 않는지 | `otmc_top`(text 24244바이트), `run_verification("COM4", Only=[6개])`, 바퀴 띄움 | 6개 통과: 감속 1.92 s, 끊김 뒤 2.24 s, 유지 중 복구 0.11 s, `S` 정지·재개, `$075D77` 거부(402바이트), 스톨 차단 4회 | `S` 뒤 `D075`를 누른 것은 조작자 확인. `canCap`은 라즈베리파이가 없어 못 함(B41은 이전 빌드), `timing`은 다시 재지 않음 | 보드·실물(바퀴 띄움) | [29](../portfolio/29-watchdog.md) |
 
 ## 3. 하드웨어 측정 (제어기 없이 잰 값)
 

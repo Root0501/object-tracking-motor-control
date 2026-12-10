@@ -60,6 +60,13 @@ run_verification("COM4", Only=["btLoss" "canCap"])  % 실패한 것만 다시 (�
 
 측정용 모델은 DWT 사이클 카운터(84 MHz)로 스텝 시작과 끝을 재서 로그의 `cnt_fl`, `cnt_rr` 자리에 실행 시간과 스텝 간격을 싣는다. 실행 시간은 모델 스텝 함수 안에서 잰 값이라 인터럽트 진입·태스크 전환 시간은 빠진다. 전체 실행(`Only` 없이)에는 포함되지 않는다.
 
+## 3-1. 워치독 시험 (R-SAF-04)
+
+1. `matlab -batch "run('scripts/make_watchdog_test.m')"`: 모터가 3 s 돌면 스텝이 일부러 멈추는 `otmc_wdtest`를 만든다.
+2. `otmc_wdtest`를 열어 `Ctrl+B`로 올린다.
+3. `run_verification("COM4", Only="watchdog")`. 시작 전에 보드 리셋 버튼을 누른다. `D075`를 보내면 3초쯤 뒤 바퀴가 서고, 지령 0을 보내기 전에는 다시 돌지 않아야 한다.
+4. **끝나면 `otmc_top`을 다시 올린다.**
+
 ## 4. 이 프로그램으로 닫히지 않는 것
 
 | 요구 | 이유 |

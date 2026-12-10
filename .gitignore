@@ -34,3 +34,5 @@ study-notes/.obsidian/
 
 # ---- scripts/make_timing_model.m이 만드는 측정용 모델
 models/experiments/otmc_timing.slx
+# ---- scripts/make_watchdog_test.m이 만드는 시험용 모델
+models/experiments/otmc_wdtest.slx

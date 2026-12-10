@@ -31,7 +31,7 @@ else
     if any(opt.Only ~= "")
         suite = suite(contains({suite.Name}, opt.Only));
     elseif port ~= "fake"
-        suite = suite(~contains({suite.Name}, 'timing'));   % 측정용 모델이 필요해 Only="timing"으로만
+        suite = suite(~contains({suite.Name}, ["timing" "watchdog"]));   % 시험용 모델이 필요해 Only로만
     end
     opt.Port = port;
     bench = Bench(opt);
@@ -88,7 +88,7 @@ end
 r = run_verification("fake");
 assert(all([r.Passed]), '가상 차량(정상)에서 실패한 시험이 있음');
 cases = ["resumeNoZero" "btLoss"; "holdNoResume" "holdResume"; "jitter" "timing"; "noLock" "stopLock"; "acceptBad" "badFrame"; ...
-    "noZeroAfterReset" "latch"; "acceptAny" "canCap"; "forgetCap" "canCap"];
+    "noZeroAfterReset" "latch"; "noZeroAfterReset" "watchdog"; "acceptAny" "canCap"; "forgetCap" "canCap"];
 for k = 1:size(cases, 1)
     r = run_verification("fake", Mutate=cases(k, 1), Only=cases(k, 2));
     assert(any([r.Failed]), '결함 "%s"를 %s 시험이 못 잡음', cases(k, 1), cases(k, 2));

@@ -528,6 +528,15 @@ CubeMX 변경 없음(USART6 9600 8N1, LL). `.ioc`의 `USART6.BaudRate=9600`을 `
 | 모델 구성 파라미터 16개(`scripts/set_misra_config.m`) | 형변환 `Standards`, 괄호 `Maximum`, 부호 있는 시프트 끔, 코드 대체 라이브러리 `None` 등([misra-check](../../docs/misra-check.md) 표) | MISRA C:2023 구성 파라미터 점검 통과 |
 | 확인 | 코드 생성·컴파일·링크, text 24236 → 24276바이트 | 업로드 없이 빌드가 되는지 확인 |
 
+### 2-33. 독립 워치독(IWDG) 추가 (2026-12-10, 보드 시험 통과)
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| CubeMX | 변경 없음 | IWDG는 레지스터를 직접 써서 켠다. LSI 클록은 IWDG를 시작하면 자동으로 켜짐 |
+| `otmc_top` `Watchdog`(코드 삽입 블록 `System Outputs`, 최상위) | 첫 스텝에서 시작(`PR` = 3(/32), `RLR` = 99), 매 스텝 끝에서 갱신 | 스텝이 약 100 ms 안 돌면 리셋. 블록셋에 워치독 블록이 없음 |
+| Custom Code 헤더 | `#include "stm32f4xx.h"` | `IWDG` 레지스터 정의 |
+| 시험용 `otmc_wdtest` | 모터가 3 s 돌면 `for(;;)`로 멈춤, 워치독 리셋 뒤에는 멈추지 않음 | 리셋과 모터 정지를 확인(`scripts/make_watchdog_test.m`) |
+
 ## 3. 새 주변장치를 추가하는 순서 (체크리스트)
 
 1. **CubeMX**

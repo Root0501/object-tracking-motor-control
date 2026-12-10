@@ -155,6 +155,30 @@ classdef BoardTest < matlab.unittest.TestCase
             testCase.verifyEqual(max(abs(period - 10)), 0, 'AbsTol', 1, '스텝 간격이 10 ± 1 ms를 벗어남 (기준은 제안값)');
         end
 
+        function watchdog_SAF04(testCase)
+            % otmc_wdtest(scripts/make_watchdog_test.m)를 올렸을 때만: 모터가 3 s 돌면 스텝이 일부러 멈춘다
+            b = testCase.bench;
+            testCase.start('[워치독] 보드에 otmc_wdtest가 올라가 있어야 합니다. 바퀴를 띄우고 모터 전원을 켠 뒤 보드를 리셋하세요.');
+            if b.Mode == "fake"
+                a = b.act("D075", "", 3);
+                b.reboot();
+                c = b.act("D075", "", 3);
+                f = struct('cmd', [a.cmd; c.cmd], 'tgt', [a.tgt; c.tgt], 'meas', [a.meas; c.meas]);
+            else
+                f = b.act("D075", "D075 반복 (3초쯤 뒤 바퀴가 서면 정상, 그대로 두기)", 10);
+            end
+            i = find(diff(double(f.tgt)) < -20, 1);   % 감속 제한으로는 한 스텝에 이만큼 못 줄어든다
+            testCase.assertNotEmpty(i, '리셋이 안 보임 (otmc_wdtest를 올리고 보드를 리셋한 뒤 다시 실행)');
+            testCase.assertEqual(f.cmd(end), 75, 'D075가 계속 들어오지 않음 (판정 불가)');
+            testCase.assertGreaterThan(numel(f.tgt) - i, 200, '리셋 뒤를 볼 시간이 부족함');
+            testCase.verifyEqual(max(f.tgt(i+1:end)), 0, '리셋 뒤 지령 0 없이 다시 출발함');
+            testCase.verifyLessThan(max(abs(f.meas(i+100:end))), 5, '리셋 1 s 뒤에도 바퀴가 돎');
+            b.note(sprintf('스텝 멈춤 뒤 리셋, 리셋 1 s 뒤 최대 %.1f RPM', max(abs(f.meas(i+100:end)))));
+            b.act("D000", "D000 반복", 3);
+            e = b.act("D075", "D075 반복", 4);
+            testCase.verifyGreaterThan(max(e.meas), 30, '지령 0을 보낸 뒤에도 모터가 안 돎');
+        end
+
         function canCap_SPD04_CAN02_CAN03_HMI01(testCase)
             % 상한은 전원이 꺼질 때까지 남으므로 마지막에 둔다
             b = testCase.bench;

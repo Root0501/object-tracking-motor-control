@@ -14,7 +14,7 @@ classdef Bench < handle
     end
     properties (Access = private)
         Log, Stim, Pi (1,1) string = ""
-        V                           % fake 상태
+        V, V0                       % fake 상태와 부팅 직후 상태
     end
 
     methods
@@ -26,6 +26,7 @@ classdef Bench < handle
                 obj.Mode = "fake";
                 obj.V = struct('age', 30, 'spd', 0, 'lock', false, 'mode', "init", 't', 0, 'retry', 0, 'stallT', 0, ...
                     'tgt', 0, 'meas', 0, 'cap', 120, 'can', 0, 'canLeft', 0, 'held', false, 'rst', false);
+                obj.V0 = obj.V;
                 return
             end
             obj.Log = serialport(opt.Port, 115200);
@@ -80,6 +81,10 @@ classdef Bench < handle
             else
                 fprintf('   >> 지금 Pi에서 실행하세요:  %s\n', cmd);
             end
+        end
+
+        function reboot(obj)
+            obj.V = obj.V0;      % fake 전용: 보드 리셋(상태와 저장한 상한이 지워짐)
         end
 
         function note(obj, text)
