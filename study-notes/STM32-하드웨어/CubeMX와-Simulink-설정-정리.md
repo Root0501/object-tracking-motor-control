@@ -520,6 +520,14 @@ CubeMX 변경 없음(USART6 9600 8N1, LL). `.ioc`의 `USART6.BaudRate=9600`을 `
 | Simulink `otmc_top` > `Ctrl` > `TargetCalc` > `to_rpm` | Gain `160/120` → `100/120` (`otmc_ctrl`, `target_calc`도 같게) | 바퀴를 띄워도 듀티 100 %의 최고가 약 120~125 RPM이라 160은 도달할 수 없음 |
 | Rate Limiter | 변경 없음(120, −60 척도/s) | 척도 단위라 최고에서 2 s 정지가 그대로 유지됨 |
 
+### 2-32. MISRA 권장 설정 적용 (2026-12-10, 보드 시험 통과)
+
+| 곳 | 설정 | 이유 |
+| --- | --- | --- |
+| CubeMX | 변경 없음 | 핀·클럭·주변장치는 그대로 |
+| 모델 구성 파라미터 16개(`scripts/set_misra_config.m`) | 형변환 `Standards`, 괄호 `Maximum`, 부호 있는 시프트 끔, 코드 대체 라이브러리 `None` 등([misra-check](../../docs/misra-check.md) 표) | MISRA C:2023 구성 파라미터 점검 통과 |
+| 확인 | 코드 생성·컴파일·링크, text 24236 → 24276바이트 | 업로드 없이 빌드가 되는지 확인 |
+
 ## 3. 새 주변장치를 추가하는 순서 (체크리스트)
 
 1. **CubeMX**
