@@ -142,6 +142,11 @@
 ## 8. 문서·기록·시험 자동화
 
 - [x] 요구사항–시험 추적표(확정 결정 19개와 시험 번호) → [requirements-traceability](requirements-traceability.md) (2026-12-10)
+- [x] 검증 자동화 프로그램 작성(2026-12-10) → [verification-automation](verification-automation.md)
+- [x] 자동 보드 시험을 실제 보드에서 실행: `decel`, `btLoss`, `stopLock`, `badFrame`, `latch`, `canCap` 통과(2026-12-10, B31~B36). `holdResume`은 PC 블루투스가 있어야 함
+- [ ] `RPM_MAX` 제안 검토: 바퀴 띄움에서도 듀티 100 %가 약 120 RPM(B31). 160을 유지할지 낮출지 정하기
+- [ ] 정지 뒤 듀티 5 % 잔류(B31 로그) 원인 확인: 목표 0일 때 PWM을 끌지 검토
+- [x] 스톨 4번째 감지가 약 0.87 s로 길었던 원인: 바퀴를 느슨하게 잡아 타이어와 휠이 헛돔(조작자 관찰, B35)
 - [ ] 요구사항 분석 문서(배경·시스템 요구, 팀원 파트 포함), 시스템 아키텍처 최종(drawio의 시스템 아키텍처 페이지에 BT·CAN 변경, 엔코더 2개, PWM 2채널 반영)
 - [ ] Simulink Coverage로 상태·전이 커버리지, Simulink Test로 시험 항목을 요구사항에 연결(설치됨)
 - [ ] 포트폴리오 03의 `TODO`: `Step` 설정값(`Step2`는 사진 28 있음), 기본 전이 빨간색 해소 확인 화면
