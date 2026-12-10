@@ -153,7 +153,9 @@
 - [ ] 정지 뒤 듀티 5 % 잔류(B31 로그) 원인 확인: 목표 0일 때 PWM을 끌지 검토
 - [x] 스톨 4번째 감지가 약 0.87 s로 길었던 원인: 바퀴를 느슨하게 잡아 타이어와 휠이 헛돔(조작자 관찰, B35)
 - [x] 요구사항 분석 문서(2026-12-10) → [requirements-analysis](requirements-analysis.md)
-- [ ] 시스템 아키텍처 최종(drawio의 시스템 아키텍처 페이지에 BT·CAN 변경, 엔코더 2개, PWM 4채널 반영)
+- [x] 시스템 아키텍처 최종(2026-12-10, [system-architecture](system-architecture.md), `scripts/gen_architecture.js`)
+- [ ] drawio의 "스테이트플로우" 페이지(2026-11-03)를 최종 차트와 대조해 갱신
+- [ ] 모터 전원 커패시터(1000 µF + 0.1 µF) 장착 여부 확인(근호)
 - [x] 워치독(IWDG) 추가(2026-12-10, `scripts/add_watchdog.m`, 빌드 확인)
 - [x] 워치독 보드 시험 통과, `otmc_top`을 올리고 6개 재시험 통과(2026-12-10, B43, B44)
 - [ ] Simulink Coverage로 상태·전이 커버리지, Simulink Test로 시험 항목을 요구사항에 연결(설치됨)

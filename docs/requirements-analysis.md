@@ -14,6 +14,8 @@
 
 ## 2. 시스템 구성
 
+자세한 구성, 핀, 소프트웨어 구조는 [시스템 아키텍처](system-architecture.md)에 있다.
+
 ```mermaid
 flowchart LR
     CAM[카메라] --> PI["Raspberry Pi 4<br/>표지판 인식 (팀원)"]
