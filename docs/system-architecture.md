@@ -13,7 +13,7 @@
 | 구성 요소 | 역할 | 담당 |
 | --- | --- | --- |
 | 카메라, Raspberry Pi 4 | 속도제한 표지판 인식, CAN 송신 | 팀원 경돈 |
-| CAN HAT(MCP2518FD), SN65HVD230 | CAN 버스 양 끝 | 팀원 / 근호 |
+| CAN HAT(MCP2515), SN65HVD230 | CAN 버스 양 끝 | 팀원 / 근호 |
 | 휴대폰(BT 터미널 앱), HC-05 | 속도 조종 | 근호 |
 | Nucleo-F446RE | 속도 상한, 모드, 속도 제어, 보호 | 근호 |
 | TB6612FNG ×2, DC 모터 ×4 | 구동. FL·RR은 FIT0450(엔코더), RL·FR은 일반 DC([제작 지침서](hardware-build-guide.md)) | 근호 |

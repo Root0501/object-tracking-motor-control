@@ -13,7 +13,7 @@ const C = { mcu: ['#EEF4FF', '#1D4ED8'], hw: ['#FFFFFF', '#374151'], enc: ['#E0F
 const arch = { id: 'arch', name: '시스템 아키텍처', svg: 'system-architecture', W: 1520, H: 900 };
 arch.boxes = [
   ['cam', 30, 100, 150, 80, 'ext', '카메라'],
-  ['pi', 240, 90, 200, 100, 'ext', 'Raspberry Pi 4', '표지판 인식 (팀원)', 'CAN HAT (MCP2518FD)'],
+  ['pi', 240, 90, 200, 100, 'ext', 'Raspberry Pi 4', '표지판 인식 (팀원)', 'CAN HAT (MCP2515)'],
   ['xcv', 510, 100, 150, 80, 'hw', 'SN65HVD230', 'CAN 트랜시버', '3V3'],
   ['phone', 30, 230, 150, 70, 'ext', '휴대폰', 'BT 터미널 앱'],
   ['hc05', 240, 230, 200, 70, 'hw', 'HC-05', '블루투스 SPP, 5V'],
