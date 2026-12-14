@@ -39,6 +39,7 @@
 | S18 | MISRA C:2023 모델 점검 1차 | 지금 모델과 코드 생성 설정이 MISRA 권장에서 얼마나 벗어나는지 | Model Advisor(Simulink Check) 13개 점검, `otmc_top`(`811c0a5`), 모델 변경 없음 | 10개 통과, 3개 경고: 설정 16개, 부호 있는 정수 비트 연산 3곳, 실수 등식 비교 2곳 | 생성 C 코드는 분석하지 않음(Polyspace 없음). "MISRA 만족"의 증거가 아님 | PC 정적 점검 | [misra-check](misra-check.md) |
 | S19 | MISRA 설정 16개 변경 | 권장값으로 바꿔도 점검·컴파일·회귀에 문제가 없는지 | `set_misra_config.m`, 재점검, 코드 생성·링크(업로드 없음), `run_verification` | 11개 통과 / 2개 경고, 링크 성공, text 24236 → 24276바이트, PC 검사 12/12 | 보드 시험은 B42. PC 검사는 생성 코드를 실행하지 않음 | PC | [misra-check](misra-check.md) |
 | S20 | 워치독 추가 빌드 확인 | 코드가 생성·링크되고 판정 코드가 틀린 동작을 잡는지 | `add_watchdog.m`, `make_watchdog_test.m`, 코드 생성·링크(업로드 없음), `run_verification`, `selftest` | 두 모델 링크 성공, 생성 코드에 IWDG 설정·갱신 확인, PC 검사 12/12, 자체 시험 통과 | 보드 확인은 B43, B44 | PC | [verification-automation](verification-automation.md) |
+| S21 | MISRA 코드 3곳 수정 확인 | 동작이 같고 비트 연산 경고가 없어지는지 | `fix_misra_code.m`, 전후 함수 출력 비교, `check_*`, Model Advisor, 코드 생성·링크(업로드 없음) | 출력 같음(OLED 14336스텝, BtParser 200000스텝), PC 검사 12/12, 비트 연산 점검 통과, 실수 비교 1건(PID, 편차) | **보드에서 실행 전** | PC | [misra-check](misra-check.md) |
 
 ## 2. 보드(Nucleo-F446RE) 시험, 무부하
 

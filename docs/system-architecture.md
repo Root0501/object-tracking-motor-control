@@ -1,6 +1,6 @@
 # 시스템 아키텍처 (최종)
 
-작성 2026-12-10. 보드에 올라간 `models/otmc_top.slx`(블록, 상태 차트), CubeMX 설정(`cubemx/can_test/can_test.ioc`), [핀 배정](pin-assignment.md)을 기준으로 정리했다. 요구사항은 [요구사항 분석](requirements-analysis.md), 시험 결과는 [시험 정리](test-summary.md)에 있다.
+작성 2026-12-10, 갱신 2026-12-14. 보드에 올라간 `models/otmc_top.slx`(블록, 상태 차트), CubeMX 설정(`cubemx/can_test/can_test.ioc`), [핀 배정](pin-assignment.md)을 기준으로 정리했다. 요구사항은 [요구사항 분석](requirements-analysis.md), 시험 결과는 [시험 정리](test-summary.md)에 있다.
 
 ## 1. 전체 그림
 
@@ -16,7 +16,7 @@
 | CAN HAT(MCP2518FD), SN65HVD230 | CAN 버스 양 끝 | 팀원 / 근호 |
 | 휴대폰(BT 터미널 앱), HC-05 | 속도 조종 | 근호 |
 | Nucleo-F446RE | 속도 상한, 모드, 속도 제어, 보호 | 근호 |
-| TB6612FNG ×2, FIT0450 ×4 | 구동(왼쪽 2개, 오른쪽 2개) | 근호 |
+| TB6612FNG ×2, DC 모터 ×4 | 구동. FL·RR은 FIT0450(엔코더), RL·FR은 일반 DC([제작 지침서](hardware-build-guide.md)) | 근호 |
 | 엔코더 2개(FL, RR), BSS138 | 속도 되먹임 | 근호 |
 | OLED SSD1306 | 상한·직전 상한·CAN·BT 표시 | 근호 |
 
@@ -63,6 +63,8 @@ flowchart LR
 - 속도 값은 0~120 척도로 통일하고, 마지막에 `RPM = 척도 / 120 × RPM_MAX(100)`로 바꾼다.
 
 ## 5. 모드 (상태 차트)
+
+진입 동작과 전이 조건까지 그린 그림: [stateflow.svg](images/stateflow.svg)(drawio "스테이트플로우" 페이지와 같음).
 
 ```mermaid
 stateDiagram-v2
@@ -114,4 +116,5 @@ stateDiagram-v2
 - 엔코더 없는 RL, FR은 되먹임도 스톨 감지도 없다.
 - HC-05 `STATE` 핀(PB1)은 배정만 했고 쓰지 않는다.
 - 5 V 전류 합산(Nucleo 5V 핀의 HC-05)은 재지 않았다(TODO).
-- 모터 전원 커패시터(1000 µF + 0.1 µF)의 실제 장착 여부는 기록이 없다(TODO). 그래서 그림에 넣지 않았다.
+- 모터 전원 커패시터(1000 µF + 0.1 µF)와 모터 단자 4곳의 0.1 µF, 차체 충전 포트(XT30)는 장착했다(2026-12-14 근호 확인). 노이즈 억제 효과는 재지 않았다.
+- RL·FR(일반 DC)은 FL·RR과 같은 듀티를 받는다. 속도 차이에 따른 바퀴 끌림과 발열은 확인하지 않았다.

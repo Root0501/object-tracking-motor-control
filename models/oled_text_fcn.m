@@ -42,7 +42,7 @@ else
         tx(2:13) = uint8(0);
         for i = 1:5
             tall = uint16(0);             % 5x7 글자를 세로 2배로
-            for b = 0:6
+            for b = uint8(0):uint8(6)
                 if bitand(g(i), bitshift(uint8(1), b)) ~= uint8(0)
                     tall = bitor(tall, bitshift(uint16(3), 2 * b));
                 end

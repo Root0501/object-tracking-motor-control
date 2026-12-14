@@ -72,7 +72,7 @@ for i = 1:n                                     % n이 0이면 한 번도 안 �
         idx      = idx + 1;
         buf(idx) = b;
 
-        if idx == FRAME_LEN
+        if idx >= FRAME_LEN
             % 8바이트가 모였다. 검사 결과와 상관없이 다음 프레임을 위해 비운다.
             idx = 0;
 
@@ -94,7 +94,7 @@ for i = 1:n                                     % n이 0이면 한 번도 안 �
             ok = ok && (c == CH_D || c == CH_S || c == CH_R);
 
             % -- 검사 3: 체크섬(6~7번째, 16진수 두 글자)이 2~5번째 XOR과 같은가 --
-            x  = bitxor(bitxor(buf(2), buf(3)), bitxor(buf(4), buf(5)));   % uint8 XOR
+            x = buf(2); for q = uint8(3):uint8(5), x = bitxor(x, buf(q)); end   % uint8 XOR
             h1 = hexv(buf(6));                  % 16진수 글자 -> 0~15(아니면 -1)
             h2 = hexv(buf(7));
             ok = ok && (h1 >= 0) && (h2 >= 0) && (16 * h1 + h2 == double(x));

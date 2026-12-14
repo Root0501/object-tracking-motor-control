@@ -22,7 +22,7 @@ flowchart LR
     PI -- "CAN 500 kbit/s" --> MCU["Nucleo-F446RE<br/>속도 상한, 모드, PID"]
     PHONE["휴대폰<br/>블루투스 터미널 앱"] -- "HC-05, UART" --> MCU
     MCU -- "PWM 4채널, 방향" --> DRV["TB6612FNG ×2"]
-    DRV --> MOT["FIT0450 모터 ×4"]
+    DRV --> MOT["DC 모터 ×4<br/>FL·RR: FIT0450"]
     ENC["엔코더 2개<br/>FL, RR"] --> MCU
     MCU -- I2C --> OLED[OLED]
 ```
@@ -68,8 +68,8 @@ flowchart LR
 | 속도 환산 | 목표 RPM = 척도 / 120 × `RPM_MAX`(100). 실측 최고가 약 120~125 RPM이라 여유를 둠 |
 | 되먹임 | 엔코더는 왼쪽 앞, 오른쪽 뒤 2개. 출력축 1회전 3840카운트 |
 | 개발 방식 | Simulink 모델 기반, Embedded Coder 생성 코드, 베어메탈 |
-| 코딩 표준 | MISRA C:2023을 목표로 모델 점검([결과](misra-check.md): 11 통과 / 2 경고). 생성 코드 분석은 못 함 |
-| 하드웨어 | Nucleo-F446RE, TB6612FNG, FIT0450(6 V, 동작 상한 7.5 V) |
+| 코딩 표준 | MISRA C:2023을 목표로 모델 점검([결과](misra-check.md): 12 통과 / 1 경고, 편차 기록). 생성 코드 분석은 못 함 |
+| 하드웨어 | Nucleo-F446RE, TB6612FNG, FIT0450(FL·RR, 6 V, 동작 상한 7.5 V)과 일반 DC 모터(RL·FR) |
 
 ## 6. 위험과 대응
 
