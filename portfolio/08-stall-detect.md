@@ -6,7 +6,7 @@
 - 관련 노트: [스톨 감지 블록 단계별](../study-notes/제어/스톨-감지-블록-단계별.md), [모터 스톨과 복귀](../study-notes/안전/모터-스톨과-복귀.md), [래치 고정 상태](../study-notes/안전/래치-고정-상태.md)
 - 관련 문서: [주행 제어 구조](../docs/drive-control-design.md), [코드 생성·RTOS·MISRA](../docs/codegen-rtos-misra.md) 스톨 복귀
 - 이전 기록: [07 otmc_ctrl 통합](07-otmc-ctrl-integration.md)
-- 상태: **구현 완료, 시나리오 시험 통과(`check_otmc_ctrl OK`). 임계값은 임시값이고 실물 기동 시험으로 확정해야 한다**
+- 상태: **구현 완료, 시나리오 시험 통과(`check_otmc_ctrl OK`). 임계값은 임시값이고 실물 기동 시험으로 확정해야 한다. 실물(바퀴 띄움)의 차단·재시도·래치 동작은 [21](21-closed-loop-first-drive.md), [27](27-verification-automation.md)에서 확인**
 
 ## 목표
 

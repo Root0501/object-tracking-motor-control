@@ -6,7 +6,7 @@
 - 관련 노트: [otmc_ctrl 합치기 단계별](../study-notes/제어/otmc_ctrl-합치기-단계별.md)
 - 관련 문서: [주행 제어 구조](../docs/drive-control-design.md)
 - 이전 기록: [03 Stateflow](03-stateflow-mode-chart.md), [05 mode_chart 재설계](05-mode-chart-redesign.md), [06 TargetCalc](06-target-calc.md)
-- 상태: **통합 완료, 시나리오 시험 통과(`check_otmc_ctrl OK`). 가상 모터 기준이며 실물·코드 생성은 아직**
+- 상태: **통합 완료, 시나리오 시험 통과(`check_otmc_ctrl OK`). 가상 모터 기준. 실물·코드 생성은 `otmc_top`으로 [18](18-otmc-top-board-test.md), [21](21-closed-loop-first-drive.md)에서 확인**
 
 ## 목표
 

@@ -6,7 +6,7 @@
 - PC 스크립트: `scripts/read_can_uart.m`
 - 관련 노트: [CAN 루프백 UART 값 읽는 법](../study-notes/STM32-하드웨어/CAN-루프백-UART-값-읽는-법.md), [bxCAN 루프백 모드](../study-notes/STM32-하드웨어/bxCAN-루프백-모드.md), [CubeMX와 Simulink 설정 정리](../study-notes/STM32-하드웨어/CubeMX와-Simulink-설정-정리.md) 2-7절
 - 이전 기록: [11 엔코더 입력과 UART 출력](11-encoder-tim3-uart.md)
-- 상태: **보드 안 루프백에서 `CAN Write`가 보낸 프레임을 `CAN Read`가 그대로 받는 것을 확인했다**(식별자 100, 길이 8, 3초 300프레임, 첫 바이트 증가가 빠짐없이 1). CANRX(PB8)를 High로 잡아야 했고, 처음에는 점퍼로, 이어서 CubeMX 내부 풀업으로 해결해 점퍼 없이 재현했다. 트랜시버·라즈베리파이 연결·500 kbps 일치·종단 저항은 확인하지 못했다. 커밋 해시: `be635dc`(루프백 기록), 풀업 변경은 `f1ebf90`
+- 상태: **보드 안 루프백에서 `CAN Write`가 보낸 프레임을 `CAN Read`가 그대로 받는 것을 확인했다**(식별자 100, 길이 8, 3초 300프레임, 첫 바이트 증가가 빠짐없이 1). CANRX(PB8)를 High로 잡아야 했고, 처음에는 점퍼로, 이어서 CubeMX 내부 풀업으로 해결해 점퍼 없이 재현했다. 트랜시버·라즈베리파이 연결·500 kbps 일치·종단 저항은 이 시험에서는 확인하지 못했다(실제 버스는 [26](26-can-real-bus-end-to-end.md)에서 확인). 커밋 해시: `be635dc`(루프백 기록), 풀업 변경은 `f1ebf90`
 
 ## 목표
 

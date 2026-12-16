@@ -5,7 +5,7 @@
 - 관련 노트: [목표 계산 블록 단계별](../study-notes/제어/목표-계산-블록-단계별.md), [감속 제한과 관성 측정](../study-notes/제어/감속-제한과-관성-측정.md)
 - 관련 문서: [주행 제어 구조](../docs/drive-control-design.md) 2~4장, 5-1장
 - 이전 기록: [04 감속 제한](04-decel-rate-limiter.md), [05 mode_chart 재설계](05-mode-chart-redesign.md)
-- 상태: **구현 완료, 시나리오 시험(시각별 17점) 통과. `mode_chart`, 속도 PID와의 연결은 아직**
+- 상태: **구현 완료, 시나리오 시험(시각별 17점) 통과. `mode_chart`, 속도 PID와의 연결은 [07](07-otmc-ctrl-integration.md)에서 완료**
 
 ## 목표
 

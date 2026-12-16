@@ -6,7 +6,7 @@
 - 시험 스크립트: `scripts/check_bt_parser.m`(Claude가 작성. 독립 기준 구현과 모든 스텝을 비교하고 손으로 정한 시점 32개를 단언)
 - 관련 문서: [BtParser 설계](../docs/bt-parser-design.md), [명령 프레임 사양](../docs/bt-command-spec.md), 학습 노트 [MATLAB Function 블록과 BtParser 코드](../study-notes/Simulink-도구/MATLAB-Function-블록과-BtParser-코드.md), [UART 프레임 ASCII와 이진 비교](../study-notes/STM32-하드웨어/UART-프레임-ASCII와-이진-비교.md)
 - 이전 기록: [15 HC-05 블루투스 연결](15-hc05-bluetooth-bringup.md)(폰 → HC-05 → USART6 수신 경로)
-- 상태: **구현과 시뮬레이션 시험 통과(PC만, 보드 없음).** 1200스텝이 기준 구현과 모두 일치하고 지정 시점 32개 단언 통과. `otmc_ctrl` 연결과 보드(USART6) 시험은 아직이다. 커밋 해시: `5327e5b`(BtParser 구현과 시험), 연결 시험 커밋은 TODO
+- 상태: **구현과 시뮬레이션 시험 통과(PC만, 보드 없음).** 1200스텝이 기준 구현과 모두 일치하고 지정 시점 32개 단언 통과. `otmc_ctrl` 연결과 보드(USART6) 시험은 [18](18-otmc-top-board-test.md)에서 했다. 커밋 해시: `5327e5b`(BtParser 구현과 시험), 연결 시험 커밋은 TODO
 
 ## 목표
 

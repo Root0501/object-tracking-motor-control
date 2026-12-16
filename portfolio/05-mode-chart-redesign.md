@@ -5,7 +5,7 @@
 - 관련 노트: [mode_chart 재설계 단계별](../study-notes/Stateflow/mode_chart-재설계-단계별.md), [전이 라벨과 약어](../study-notes/Stateflow/전이-라벨과-약어.md), [래치와 고정 상태](../study-notes/안전/래치-고정-상태.md)
 - 관련 문서: [주행 제어 구조](../docs/drive-control-design.md) 3-1장, 5장
 - 이전 기록: [03 Stateflow 모드 차트](03-stateflow-mode-chart.md), [04 감속 제한](04-decel-rate-limiter.md)
-- 상태: **재설계 완료. 복사본에서 시나리오 5개 단언 통과. 목표 계산 블록과의 연결은 아직**
+- 상태: **재설계 완료. 복사본에서 시나리오 5개 단언 통과. 목표 계산 블록과의 연결은 [07](07-otmc-ctrl-integration.md)에서 완료**
 
 ## 목표
 

@@ -5,7 +5,7 @@
 - 읽기 스크립트: `scripts/read_top_log.m`(Claude가 작성, 19바이트 로그 프레임 파서와 자체 시험 포함)
 - 관련 문서: [최상위 모델 설계](../docs/top-model-design.md), [시험 정리 B8](../docs/test-summary.md), 설정 노트 [CubeMX와 Simulink 설정 정리 2-14](../study-notes/STM32-하드웨어/CubeMX와-Simulink-설정-정리.md)
 - 이전 기록: [17 BtParser](17-bt-parser.md), [16 RpmMeas](16-rpm-meas.md), [15 HC-05 블루투스](15-hc05-bluetooth-bringup.md)
-- 상태: **통과(모터 전원·엔코더 없음).** 폰 명령 → HC-05 → USART6 → `BtParser` → `otmc_ctrl`이 보드에서 동작하고, 스톨 감지와 재시도(3회) 후 래치, `R`로 래치 해제까지 시뮬레이션 설계대로 나왔다. 단 **래치를 푼 뒤 이전 속도 지령으로 바로 출발하는 문제**를 발견했고, `Init → Drive`에 지령 0 조건을 넣어(B안) 고친 뒤 보드에서 확인했다. 모터 구동과 엔코더 값은 아직. 커밋 해시: TODO(이 기록과 같은 커밋)
+- 상태: **통과(모터 전원·엔코더 없음).** 폰 명령 → HC-05 → USART6 → `BtParser` → `otmc_ctrl`이 보드에서 동작하고, 스톨 감지와 재시도(3회) 후 래치, `R`로 래치 해제까지 시뮬레이션 설계대로 나왔다. 단 **래치를 푼 뒤 이전 속도 지령으로 바로 출발하는 문제**를 발견했고, `Init → Drive`에 지령 0 조건을 넣어(B안) 고친 뒤 보드에서 확인했다. 모터 구동과 엔코더 값은 [19](19-first-power-on-encoder.md)~[21](21-closed-loop-first-drive.md)에서 확인했다. 커밋 해시: TODO(이 기록과 같은 커밋)
 
 ## 목표
 

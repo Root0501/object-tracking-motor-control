@@ -5,7 +5,7 @@
 - CubeMX 설정: `cubemx/can_test/can_test.ioc` (이전에 만든 CAN 시험용 프로젝트를 재사용)
 - 관련 문서: [코드 생성·RTOS·MISRA](../docs/codegen-rtos-misra.md)
 - 이전 기록: [08 스톨 감지](08-stall-detect.md)
-- 상태: **빌드, 다운로드, LD2 깜빡임 확인 완료. PWM·Encoder·CAN 블록은 아직 빌드하지 않았다**
+- 상태: **빌드, 다운로드, LD2 깜빡임 확인 완료. PWM·Encoder·CAN 블록은 이후 [10](10-pwm-output-tim1.md), [11](11-encoder-tim3-uart.md), [13](13-can-loopback.md)에서 빌드·확인**
 
 ## 목표
 

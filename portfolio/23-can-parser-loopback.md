@@ -3,7 +3,7 @@
 - 날짜: 2026-12-08
 - 모델: `models/can_parser.slx`(서브시스템 `CanParser`), 보드 시험 `models/experiments/nucleo_can_parser_test.slx`
 - 설계: [can-parser-design](../docs/can-parser-design.md), 프레임 합의: [teammate-can-interface](../docs/teammate-can-interface.md)
-- 상태: **PC 검사 통과, 보드 안 CAN 루프백 통과.** 트랜시버·라즈베리파이를 연결한 실제 버스와 `otmc_top` 통합은 아직이다
+- 상태: **PC 검사 통과, 보드 안 CAN 루프백 통과.** `otmc_top` 통합은 [24](24-can-speed-cap.md), 트랜시버·라즈베리파이를 연결한 실제 버스는 [26](26-can-real-bus-end-to-end.md)에서 확인했다
 
 ## 목표
 
