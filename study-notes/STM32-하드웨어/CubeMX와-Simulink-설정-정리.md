@@ -267,7 +267,7 @@ CubeMX 변경 없음(USART6 9600 8N1, LL). `.ioc`의 `USART6.BaudRate=9600`을 `
 | Simulink 블록 | `Read1`(USART6, Data length 32, blocking 끔, `Output read length` 켬, Sample time 0.01)의 `Data`·`Length`를 `Write2`(USART6, `Specify length of data to write` 켬, blocking 끔)에 연결 | 폰이 보낸 글자를 그대로 돌려보냄. 폰 화면에 보낸 글자와 돌아온 글자가 같이 보여 받기와 보내기를 한 번에 확인. 같은 블록 조합이 USART2 에코(2-11)에서 4바이트와 32바이트로 확인됨 |
 | 폰 앱 | Serial Bluetooth Terminal에서 입력창에 글자를 보냄 | 앱의 줄 끝(newline) 설정에 따라 CR/LF가 붙을 수 있음 |
 
-시험 결과(2026-11-24, 근호 님 폰 화면): 빌드 성공. `A`, `B`, `hello`, 46자 문자열, `A` 연속 전송 모두 같은 글자가 돌아옴(손실 없음). 폰 앱 시각 기준 왕복 약 29~37 ms가 많았고 170~356 ms도 보임. Data length 32의 `Read`가 1글자도 통과하는 것은 USART2 에코(2-11)와 같다.
+시험 결과(2026-11-24, 근호 님 폰 화면): 빌드 성공. `A`, `B`, `hello`, 46자 문자열, `A` 연속 전송 모두 같은 글자가 돌아옴(손실 없음). 폰 앱 시각 기준 왕복 약 29\~37 ms가 많았고 170\~356 ms도 보임. Data length 32의 `Read`가 1글자도 통과하는 것은 USART2 에코(2-11)와 같다.
 
 ### 2-13. TB6612 방향·STBY GPIO와 `nucleo_motor_test` 로직 레벨 시험 (2026-11-24 안내, 만들기 전, 값은 계획)
 

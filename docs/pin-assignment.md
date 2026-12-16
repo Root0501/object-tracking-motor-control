@@ -150,6 +150,6 @@ AF 번호는 데이터시트 Table 11에서 읽은 것이다(PA0/PA1 AF1 = TIM2,
 ## 7. 확인하지 못한 것
 
 - PA0/PA1과 PA4/PB0/PB1의 5 V 허용 여부. 엔코더는 BSS138을 거치는 확정 설계라 상관없지만, 레벨시프터를 생략하는 안을 검토하려면 데이터시트 Table 10으로 확인해야 한다(TODO).
-- 위 핀의 Arduino 소켓/Morpho 위치는 [nucleo-f446re-pinout.md](nucleo-f446re-pinout.md)(UM1724 표)로 대조했다. 근호 님이 보낸 실물 사진(2026-11-16, USB를 위로 둔 방향)에서 Arduino 소켓 라벨 순서(오른쪽 `D15`~`D0`, 왼쪽 `IOREF`~`VIN`과 `A0`~`A5`)가 표와 같은 것을 확인했다. Morpho 바깥 핀은 사진에 라벨이 없어 표로만 대조했다.
+- 위 핀의 Arduino 소켓/Morpho 위치는 [nucleo-f446re-pinout.md](nucleo-f446re-pinout.md)(UM1724 표)로 대조했다. 근호 님이 보낸 실물 사진(2026-11-16, USB를 위로 둔 방향)에서 Arduino 소켓 라벨 순서(오른쪽 `D15`\~`D0`, 왼쪽 `IOREF`\~`VIN`과 `A0`\~`A5`)가 표와 같은 것을 확인했다. Morpho 바깥 핀은 사진에 라벨이 없어 표로만 대조했다.
 - 솔더 브리지 SB46/SB52가 켜져 있으면 PB8/PB9가 A4/A5와 연결된다. 이번 배정은 A4/A5를 쓰지 않는다.
 - `.ioc`에는 아직 TIM2, TIM1_CH2, USART6, 방향 GPIO가 없다(추가할 때 Driver `LL`, `Visibility (Static)` 끄기 규칙을 지킨다).

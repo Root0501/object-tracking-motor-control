@@ -32,7 +32,7 @@
 - **PWM 4채널(모터별)** 로 바꿔 CubeMX, `models/experiments/nucleo_motor_test4.slx`, `models/otmc_top.slx`에 반영했다. 핀 확인 완료([시험 정리](test-summary.md) B11, B12). `otmc_top`의 4채널 동작은 모터 연결 후 확인한다.
 - 전원 체인에서 6 V 벅 확인(M6), TB6612 두 모듈 로직 배선 통과(B13).
 - 근호 님이 **제작 지침서 단계 5까지 배선**했다(모터 4개, 엔코더 2개 + BSS138). 2026-12-07에 모터를 처음 구동했다.
-- [첫 시험 순서](hardware-test-checklist.md): **1~6번 모두 통과**(B14~B18, 2026-12-07): 폐루프 40 RPM, `S` 정지, 끊김 감속, 스톨 차단. (0번은 GND 도통만 확인)
+- [첫 시험 순서](hardware-test-checklist.md): **1\~6번 모두 통과**(B14\~B18, 2026-12-07): 폐루프 40 RPM, `S` 정지, 끊김 감속, 스톨 차단. (0번은 GND 도통만 확인)
 
 ### 해결: 5 V 벅(MP1584) 출력 0 V (2026-12-07)
 
@@ -55,22 +55,22 @@
 
 ## 한 줄 요약
 
-주행 방식(폰 BT 조종 + 라즈베리파이 속도 상한)을 정하고, **속도 루프(PID + 감속 제한)**, **모드 차트(`mode_chart`)**, **목표 계산 블록(`TargetCalc`)** 을 직접 만들어 시험까지 끝냈고, 2026-11-05에 셋과 PWM 차단을 합친 알고리즘 모델 `otmc_ctrl.slx`를 완성했다(시나리오 시험 통과, 포트폴리오 07). **부품은 모두 도착했다**(멀티미터와 Nucleo용 USB 케이블은 11-09 도착, 9V 배터리는 2026-11-16 구입). 2026-11-09에 스톨 감지 `StallDetect`를 넣어 모델 쪽 알고리즘을 마쳤고, **2026-11-10에 Nucleo-F446RE 첫 구동(LED, PWM 20 kHz, Encoder 방향 응답, UART 100 Hz 수신)을 마쳤다**(포트폴리오 09~11). **2026-11-15~16에는 실제 FIT0450 엔코더를 시험해 회전당 카운트와 좌우 부호를 정하고(포트폴리오 11), 일반 DC 모터 RPM과 엔코더 자석 간섭을 검토하고(포트폴리오 12), ST 문서(UM1724, 데이터시트, RM0390)로 핀과 CAN 루프백 동작을 확인하고, CAN Read/Write 블록이 현재 `.ioc`로 빌드됨을 확인했다.** **2026-11-16 오후에는 CAN 루프백 송수신을 확인하고(겉보기 성공을 가려내 레지스터로 원인 CANRX를 찾음, 포트폴리오 13), 엔코더 2개(FL, RR)와 PWM 좌우 2채널을 결정해 핀 배정표와 `rpm_meas` 설계를 만들고, TB6612FNG 데이터시트를 확인하고, 두 엔코더와 두 PWM을 한 모델에서 보드로 시험했다(포트폴리오 14).** 다음은 TB6612로 모터 1개를 구동하는 준비와 시험이다.
+주행 방식(폰 BT 조종 + 라즈베리파이 속도 상한)을 정하고, **속도 루프(PID + 감속 제한)**, **모드 차트(`mode_chart`)**, **목표 계산 블록(`TargetCalc`)** 을 직접 만들어 시험까지 끝냈고, 2026-11-05에 셋과 PWM 차단을 합친 알고리즘 모델 `otmc_ctrl.slx`를 완성했다(시나리오 시험 통과, 포트폴리오 07). **부품은 모두 도착했다**(멀티미터와 Nucleo용 USB 케이블은 11-09 도착, 9V 배터리는 2026-11-16 구입). 2026-11-09에 스톨 감지 `StallDetect`를 넣어 모델 쪽 알고리즘을 마쳤고, **2026-11-10에 Nucleo-F446RE 첫 구동(LED, PWM 20 kHz, Encoder 방향 응답, UART 100 Hz 수신)을 마쳤다**(포트폴리오 09\~11). **2026-11-15\~16에는 실제 FIT0450 엔코더를 시험해 회전당 카운트와 좌우 부호를 정하고(포트폴리오 11), 일반 DC 모터 RPM과 엔코더 자석 간섭을 검토하고(포트폴리오 12), ST 문서(UM1724, 데이터시트, RM0390)로 핀과 CAN 루프백 동작을 확인하고, CAN Read/Write 블록이 현재 `.ioc`로 빌드됨을 확인했다.** **2026-11-16 오후에는 CAN 루프백 송수신을 확인하고(겉보기 성공을 가려내 레지스터로 원인 CANRX를 찾음, 포트폴리오 13), 엔코더 2개(FL, RR)와 PWM 좌우 2채널을 결정해 핀 배정표와 `rpm_meas` 설계를 만들고, TB6612FNG 데이터시트를 확인하고, 두 엔코더와 두 PWM을 한 모델에서 보드로 시험했다(포트폴리오 14).** 다음은 TB6612로 모터 1개를 구동하는 준비와 시험이다.
 
 ## 지금까지 한 것
 
 - **프로젝트 구조:** `otmc.prj` (MATLAB 프로젝트), `models/`, `scripts/`, `data/`, `docs/`, `study-notes/`(주제 폴더와 한글 파일명, `목차.md`), `portfolio/`, `work/`(산출물, git 제외)
 - **참조 모델 (정답 참고용, 막혔을 때만):** `models/reference/ref_otmc_ctrl.slx`, `ref_otmc_sim.slx` (예전 설계 기준이라 지금 결정과 다른 부분이 있다)
-- **속도 루프 `models/motor_pid.slx` (직접 제작):** `Step → Add → Rate Limiter → Sum(+,−) → PID(z) → 가상 모터(1차 지연, K=1.6, τ=0.2 임시) → Scope`. PID P=5, I=20, D=0, 안티와인드업 고정, 출력 0~100. **`Rate Limiter` 상승 160, 하강 −80 RPM/s**: 160 → 0 감속에서 속도 5% 이하까지 1.96 s, 1 RPM 이하까지 2.43 s (SDI 측정). 포트폴리오 01, 02, 04
+- **속도 루프 `models/motor_pid.slx` (직접 제작):** `Step → Add → Rate Limiter → Sum(+,−) → PID(z) → 가상 모터(1차 지연, K=1.6, τ=0.2 임시) → Scope`. PID P=5, I=20, D=0, 안티와인드업 고정, 출력 0\~100. **`Rate Limiter` 상승 160, 하강 −80 RPM/s**: 160 → 0 감속에서 속도 5% 이하까지 1.96 s, 1 RPM 이하까지 2.43 s (SDI 측정). 포트폴리오 01, 02, 04
 - **모드 차트 `models/mode_chart.slx` (직접 제작, 재설계 완료):** 솔버 Fixed-step 0.01 s, 차트 이산 0.01 s
   - 상태 8개: `Init`, `Drive`, `Safe_Stop`, `Fault_Latched`, `BT_Lost`(`Hold`, `Decel`, `Recovering`), 전이 14개
   - 입력 `init_done`, `bt_fault`, `stall`, `reset_cmd`, `bt_cmd_zero`, 출력 `pwm_enable`(PWM 즉시 차단), `stop_cmd`(감속 정지), 상수 `T_RETRY_WAIT`=2, `N_RETRY_MAX`=3, `T_OK_RESET`=10, `T_STABLE`=0.5, `T_BT_HOLD`=1
   - `reset_cmd`는 상승 에지(`hasChangedTo`)로 읽음. 스톨 3번 복귀, 4번째 래치, 수동 리셋 확인. BT 두절은 감지 0.3 s → `Hold` 1 s → `Decel`. 포트폴리오 03, 05
-  - **시험:** `scripts/check_mode_chart.m`(시나리오 A~E 단언, 원본 불변) 통과
-- **목표 계산 블록 `models/target_calc.slx` (직접 제작, 2026-11-04 완료):** 서브시스템 `TargetCalc`, 입력 `bt_cmd`, `vref`, `control_state`, `hb_ok`, `stop_cmd` → 출력 `target_rpm`. 구조: 유효 판정(AND 4입력) → 상한 저장(`Switch` + `Unit Delay` 초기값 120) → 지령 선택(`stop_cmd`면 0) → `min` → `Saturation`(0~120) → `Rate Limiter`(+120, −60) → `Gain`(160/120). **시험:** `scripts/check_target_calc.m` 17점 통과(`check_target_calc OK`, 허용 오차 2.5 RPM). 포트폴리오 06
+  - **시험:** `scripts/check_mode_chart.m`(시나리오 A\~E 단언, 원본 불변) 통과
+- **목표 계산 블록 `models/target_calc.slx` (직접 제작, 2026-11-04 완료):** 서브시스템 `TargetCalc`, 입력 `bt_cmd`, `vref`, `control_state`, `hb_ok`, `stop_cmd` → 출력 `target_rpm`. 구조: 유효 판정(AND 4입력) → 상한 저장(`Switch` + `Unit Delay` 초기값 120) → 지령 선택(`stop_cmd`면 0) → `min` → `Saturation`(0\~120) → `Rate Limiter`(+120, −60) → `Gain`(160/120). **시험:** `scripts/check_target_calc.m` 17점 통과(`check_target_calc OK`, 허용 오차 2.5 RPM). 포트폴리오 06
 - **설계 문서:** `docs/drive-control-design.md`(주행 방식 결정 10개, 신호 흐름, 차트 사양, 목표 계산 블록 5-1장, 시험 항목), `docs/codegen-rtos-misra.md`(STM32 RTOS·MISRA 코드 생성 절차), `docs/OTMC_architecture_stateflow.drawio`(스테이트플로우 페이지를 새 결정으로 갱신, 시스템 아키텍처 페이지는 그대로), `docs/todo.md`(전체 할 일 목록)
 - **환경:** Simulink Check, Coverage, Test 설치. Polyspace는 쓸 수 없음. `NUCLEO-F446RE` 보드 이름은 없고 `STM32F4xx Based`는 있음
-- **기록:** 포트폴리오 01~14(사진은 `portfolio/images/`), 학습 노트와 `study-notes/목차.md`
+- **기록:** 포트폴리오 01\~14(사진은 `portfolio/images/`), 학습 노트와 `study-notes/목차.md`
 
 ## 확정된 주행 방식 (2026-11-03, 근호 님)
 
@@ -128,8 +128,8 @@
 ## 완료 (2026-11-15~16): 엔코더 실측, 모터 검토, ST 문서, CAN 빌드
 
 - **엔코더 실측 (포트폴리오 11):** TIM3 엔코더 x4로 **모터축 1회전 = 32카운트**(원판 10바퀴 ±320 양방향 확인). 출력축 직접 5바퀴: 뒤오른쪽 −19431, −19402, 앞왼쪽 +19415 → 회전당 약 3883. **결정(CLAUDE.md 확정 사항): RPM 변환에 회전당 3840(32 × 120)을 쓴다.** **좌우 부호가 반대**(오른쪽 모터 전진 = 카운트 감소, 왼쪽 = 증가, 같은 엔코더 배선 기준). 처음 영상 + UART로 얻은 4106(기어비 128 가설)은 직접 시험과 충돌해 취소했다. 점퍼 시험 원리 오류(B 고정이면 ±1 진동)와 PC 스크립트의 `double` 입력 버그를 바로잡은 과정이 포트폴리오에 있다.
-- **모터 검토 (포트폴리오 12):** 마주 보는 두 모터의 엔코더 자석이 서로 끌려 한쪽을 돌리면 다른 쪽이 따라 돈다(간격을 몇 mm 늘리면 멈춤). 대응안: 간격 늘리기, 엇갈림 배치, 엔코더 2개만 사용(**A안 권고:** 같은 FIT0450 4개 중 엔코더 2개 연결, **대각선 배치**). 일반 DC 모터 무부하 약 **228 RPM**(5.9 V, 영상 프레임 분석 `scripts/rpm_from_video.m`), FIT0450은 영상 137 RPM이지만 UART 기준으로는 약 145 RPM이라 **영상 RPM에 약 5 % 불확실성**이 있다(동시 기록으로 검증 예정). 전압: 벅 출력 5.96~5.97 V, 모터 단자 5.92~5.94 V, 배터리 8.03~8.08 V(벅 칩 입력 하한 8 V에 근접, 방전 시 재시험).
-- **ST 문서:** `datasheets/`에 UM1724 Rev 17, STM32F446 데이터시트(DS10693 Rev 11), RM0390 Rev 9(git 제외 폴더). [nucleo-f446re-pinout.md](nucleo-f446re-pinout.md)에 Arduino·Morpho 핀 대응과 솔더 브리지를 정리. 핵심: PA6, PA7, PA8, PB8, PB9, PA2, PA3, PA9~PA11은 **5 V 허용(FT)**, PA5(LD2)는 TTa. 엔코더 5 V 신호는 데이터시트 기준 입력 범위 안이지만 확정 설계(BSS138)는 바꾸지 않았다. RM0390 Table 107로 엔코더 방향 규칙, 30.5절로 bxCAN 루프백 동작을 확인.
+- **모터 검토 (포트폴리오 12):** 마주 보는 두 모터의 엔코더 자석이 서로 끌려 한쪽을 돌리면 다른 쪽이 따라 돈다(간격을 몇 mm 늘리면 멈춤). 대응안: 간격 늘리기, 엇갈림 배치, 엔코더 2개만 사용(**A안 권고:** 같은 FIT0450 4개 중 엔코더 2개 연결, **대각선 배치**). 일반 DC 모터 무부하 약 **228 RPM**(5.9 V, 영상 프레임 분석 `scripts/rpm_from_video.m`), FIT0450은 영상 137 RPM이지만 UART 기준으로는 약 145 RPM이라 **영상 RPM에 약 5 % 불확실성**이 있다(동시 기록으로 검증 예정). 전압: 벅 출력 5.96\~5.97 V, 모터 단자 5.92\~5.94 V, 배터리 8.03\~8.08 V(벅 칩 입력 하한 8 V에 근접, 방전 시 재시험).
+- **ST 문서:** `datasheets/`에 UM1724 Rev 17, STM32F446 데이터시트(DS10693 Rev 11), RM0390 Rev 9(git 제외 폴더). [nucleo-f446re-pinout.md](nucleo-f446re-pinout.md)에 Arduino·Morpho 핀 대응과 솔더 브리지를 정리. 핵심: PA6, PA7, PA8, PB8, PB9, PA2, PA3, PA9\~PA11은 **5 V 허용(FT)**, PA5(LD2)는 TTa. 엔코더 5 V 신호는 데이터시트 기준 입력 범위 안이지만 확정 설계(BSS138)는 바꾸지 않았다. RM0390 Table 107로 엔코더 방향 규칙, 30.5절로 bxCAN 루프백 동작을 확인.
 - **CAN:** 2026-10-27에 `can_test.slx`(`CAN Read`, `CAN Write`)가 F446RE용 빌드에 성공했던 흔적이 있고, **2026-11-16에 현재 `.ioc`(TIM1, TIM3, LL, static 변경 이후)로 `nucleo_can_test.slx`가 다시 빌드에 성공**했다(`Build`만, 보드에 올리지 않음). 송수신은 아직.
 - **도구와 노트:** `scripts/read_encoder_uart.m`(카운트 속도와 RPM 출력), `rpm_from_video.m`, `pdf_extract_text.js`. 노트 `Nucleo-커넥터와-솔더-브리지`, `데이터시트-읽는-법`, `UART-프레임과-파서-시험`, `HAL과-LL-드라이버`, `영상으로-RPM-측정하는-법`, `bxCAN-루프백-모드` 등.
 
