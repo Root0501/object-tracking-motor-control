@@ -155,4 +155,4 @@ Drive ──BT 끊김──► Hold (마지막 지령 유지, T_BT_HOLD = 1 s) �
 | 지령 프레임이 0.3 s 안에 계속 도착 | 끊김으로 오판하지 않음 (앱이 10 Hz 이상 주기 전송) |
 | 스톨 | 즉시 PWM 차단 (감속 제한 없음), 기존 복귀 시험 유지 |
 
-관련: [스테이트플로우 다이어그램](OTMC_architecture_stateflow.drawio)(2026-11-03 갱신), [코드 생성·RTOS·MISRA](codegen-rtos-misra.md), [할 일 목록](todo.md), [`전이-라벨과-약어`](../study-notes/Stateflow/전이-라벨과-약어.md)
+관련: [스테이트플로우 다이어그램](OTMC_architecture_stateflow.drawio)(2026-11-03 갱신), [코드 생성·RTOS·MISRA](codegen-rtos-misra.md), 할 일 목록, [`전이-라벨과-약어`](../study-notes/Stateflow/전이-라벨과-약어.md)

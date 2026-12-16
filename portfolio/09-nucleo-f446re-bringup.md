@@ -93,7 +93,7 @@ Simulink의 등록된 보드 목록에는 Nucleo F401RE와 F411RE는 있지만 *
 
 - `Digital Port Write` 하나만 확인했다. **PWM Output, Encoder, CAN Read/Write 블록이 F446RE에서 빌드되는지는 아직 모른다.** 이것이 남은 확인 1의 핵심이다.
 - Timers 그룹에는 PWM 주파수·핀 항목이 없었다. PWM 설정이 블록 쪽에 있는지는 블록을 열어 봐야 한다.
-- `can_test.ioc`는 HAL 시간 기준으로 TIM5를 쓴다. 엔코더에 TIM2/3/4/5를 쓰려면 겹칠 수 있어 핀 배치 때 확인해야 한다(`docs/todo.md`).
+- `can_test.ioc`는 HAL 시간 기준으로 TIM5를 쓴다. 엔코더에 TIM2/3/4/5를 쓰려면 겹칠 수 있어 핀 배치 때 확인해야 한다.
 - 스케줄러는 `Baremetal` + `SysTick`이다. RTOS 적용은 별도 단계다.
 - 이 모델은 `double`을 쓰지 않는 단순 모델이다. `otmc_ctrl`의 코드 생성(`double` → `single`, MISRA)은 아직 하지 않았다.
 - 스케줄러의 주기 정확도는 3초 영상으로만 봤다. 긴 시간의 오차는 모른다.

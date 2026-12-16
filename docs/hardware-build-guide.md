@@ -1,6 +1,6 @@
 # 하드웨어 제작 지침서 (부품 도착 후, 그림으로 보는 배선)
 
-작성 2026-11-26. 부품이 모두 도착한 뒤 **무엇을 어디에 꽂는지**를 그림과 표로 정리한 지침서다. 제작 단계의 개요는 [hardware-build-plan](hardware-build-plan.md), 핀 배정의 근거는 [pin-assignment](pin-assignment.md), 전원 체인 배선도는 [power-chain-wiring](power-chain-wiring.md)이다.
+작성 2026-11-26. 부품이 모두 도착한 뒤 **무엇을 어디에 꽂는지**를 그림과 표로 정리한 지침서다. 핀 배정의 근거는 [pin-assignment](pin-assignment.md), 전원 체인 배선도는 [power-chain-wiring](power-chain-wiring.md)이다.
 
 **읽는 법:** 확정된 것은 그대로, 근거가 부족한 것은 **(제안)** 또는 **(확인 필요)** 로 표시했다. 모듈 실물의 핀 위치와 라벨은 부품마다 다를 수 있어서, 항상 **모듈에 인쇄된 이름**을 보고 꽂는다. 그림 파일은 [docs/images/](images/)에 있고 원본(SVG)과 생성 스크립트(`scripts/gen_hw_guide_images.js`)도 같이 있다.
 
@@ -237,7 +237,7 @@
 
 ### 단계 8. 차체 조립과 4모터
 
-1. 두 판 사이(아래층)에 모터 4개와 엔코더, 모터 배터리, TB6612 ×2, 벅, 퓨즈를 둔다. 위 판에는 Nucleo, 9V 배터리, 브레드보드, HC-05, SN65HVD230, OLED를 둔다([hardware-build-plan 단계 E](hardware-build-plan.md)).
+1. 두 판 사이(아래층)에 모터 4개와 엔코더, 모터 배터리, TB6612 ×2, 벅, 퓨즈를 둔다. 위 판에는 Nucleo, 9V 배터리, 브레드보드, HC-05, SN65HVD230, OLED를 둔다.
 2. 전원 분배는 **KF350 단자대**와 굵은 선으로 하고, 신호선은 커넥터로 만들어 빠지지 않게 한다.
 3. **RL을 #1의 B 채널, FR을 #2의 B 채널**에 추가한다(그림 5). 모터를 **1개 → 2개 → 4개**로 늘리며 매번 전압 처짐, 벅 발열, 전류를 기록한다.
 4. 일반 DC 모터(FR, RL)는 같은 듀티에서 FIT0450과 RPM이 달라(2026-11-27 근호 님 관찰) PWM을 모터마다 따로 준다. 엔코더가 없는 RL, FR은 같은 쪽 엔코더 바퀴(FL, RR)의 듀티에 **비율**을 곱해서 보정하는 방식을 제안한다. 비율 값은 4모터 시험에서 측정해서 정한다(속도 루프는 FL, RR 엔코더 2개만 쓴다).
@@ -283,7 +283,6 @@
 
 ## 5. 관련 문서
 
-- 제작 단계 개요와 차체 구조: [hardware-build-plan](hardware-build-plan.md)
 - 핀 배정과 TB6612 진리표: [pin-assignment](pin-assignment.md)
 - 전원 체인 배선도: [power-chain-wiring](power-chain-wiring.md)
 - 폰 시험 방법: [bt-phone-test-guide](bt-phone-test-guide.md)

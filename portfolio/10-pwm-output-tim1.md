@@ -121,8 +121,8 @@ f_PWM = 84,000,000 / ((0 + 1) × (4199 + 1)) = 20,000 Hz
 
 - **무부하 시험이다.** 모터와 TB6612FNG를 붙였을 때의 거동(소음, 발열, 데드존)은 확인하지 않았다. 20 kHz는 그때 다시 정한다.
 - 멀티미터는 평균 전압과 주파수·듀티만 본다. 파형의 상승·하강 모양과 지터는 보지 못했다.
-- 채널 1개(PA8)만 시험했다. 4채널 사용 시 PA9·PA10이 USART1 기본 핀과 겹치므로 블루투스는 USART6 사용을 검토해야 한다(`docs/todo.md`).
-- 이 `.ioc`는 HAL 시간 기준으로 TIM5를 쓴다. 엔코더에 TIM2~5를 모두 쓰려면 충돌을 확인해야 한다(`docs/todo.md`).
+- 채널 1개(PA8)만 시험했다. 4채널 사용 시 PA9·PA10이 USART1 기본 핀과 겹치므로 블루투스는 USART6 사용을 검토해야 한다.
+- 이 `.ioc`는 HAL 시간 기준으로 TIM5를 쓴다. 엔코더에 TIM2~5를 모두 쓰려면 충돌을 확인해야 한다.
 - `.ioc` 파일 이름이 `can_test`라 모터 프로젝트에 맞게 정리할지 결정해야 한다.
 - 다음 순서: Encoder 블록 → CAN Read/Write 블록 → `otmc_ctrl`의 `duty`를 PWM에 연결.
 - 재현: `models/experiments/nucleo_pwm_test.slx`, `cubemx/can_test/can_test.ioc`, git 커밋 `a605609`.

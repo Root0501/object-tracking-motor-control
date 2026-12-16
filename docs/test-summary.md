@@ -35,7 +35,7 @@
 | S14 | CanParser | 표지판 CAN 프레임(0x100, 4바이트)에서 `vref`, `control_state`, `hb_ok`, 손실 수를 만들고, 받은 것이 없는 스텝의 낡은 값을 무시하는지 | `check_can_parser.m`: 6 s(600스텝), 낡은 값, 다른 ID(100), DLC 8, `byte1`=0, 속도 45, alive 건너뜀과 255→0, 두절, 송신 쪽 재시작. 기준 구현과 전 스텝 비교 + 지정 시점 20개 단언 | 통과(`check_can_parser OK`, 근호 실행, 2026-12-08) | 입력이 모사값. 기준 구현이 같은 설계에서 나옴. 코드 생성·보드·실제 버스는 아직 | 시뮬 | `scripts/check_can_parser.m`, [can-parser-design](can-parser-design.md) |
 | S15 | OLED 글자 표시 코드 | 상한·직전 상한·CAN·BT 4줄이 맞게 그려지고, 두절·송신 쪽 재시작 때 상한 표시가 유지되는지 | `check_oled_text.m`: 보내는 바이트를 가상 SSD1306에 넣어 화면 생성(처음 RAM은 무작위) | 통과(2026-12-09). 그림으로도 글자 확인. `MATLAB Function` 블록에서 시뮬 실행 확인 | 가상 화면은 이 코드가 쓰는 명령만 흉내냄. 실제 화면 방향·보드 동작은 아직 | 시뮬 | `scripts/check_oled_text.m` |
 | S16 | 검증 자동화 일괄 실행 | PC 검사 12개를 한 번에 돌려 회귀가 없는지, 새 보드 시험의 판정 코드가 틀린 동작을 잡는지 | `run_verification`, `run_verification("selftest")`(가상 차량 + 결함 6가지) | 12/12 통과, 자체 시험 통과(2026-12-10) | 가상 차량은 설계 규칙을 옮긴 것이라 실물의 증거가 아님. 보드 시험은 B31부터 | 시뮬 | [verification-automation](verification-automation.md) |
-| S17 | `RPM_MAX` 100 적용 회귀 | 목표 환산을 바꾼 뒤 PC 검사가 새 기대값에 맞는지 | `to_rpm` 100/120, `run_verification`, `run_verification("selftest")` | 12/12 통과, 자체 시험 통과(2026-12-10) | 시뮬의 가상 모터는 최고 160 RPM 그대로. `ref_otmc_sim`(참고 모델)은 160 유지. 보드 재시험은 B41 | 시뮬 | [CLAUDE.md](../CLAUDE.md) |
+| S17 | `RPM_MAX` 100 적용 회귀 | 목표 환산을 바꾼 뒤 PC 검사가 새 기대값에 맞는지 | `to_rpm` 100/120, `run_verification`, `run_verification("selftest")` | 12/12 통과, 자체 시험 통과(2026-12-10) | 시뮬의 가상 모터는 최고 160 RPM 그대로. `ref_otmc_sim`(참고 모델)은 160 유지. 보드 재시험은 B41 | 시뮬 | CLAUDE.md |
 | S18 | MISRA C:2023 모델 점검 1차 | 지금 모델과 코드 생성 설정이 MISRA 권장에서 얼마나 벗어나는지 | Model Advisor(Simulink Check) 13개 점검, `otmc_top`(`811c0a5`), 모델 변경 없음 | 10개 통과, 3개 경고: 설정 16개, 부호 있는 정수 비트 연산 3곳, 실수 등식 비교 2곳 | 생성 C 코드는 분석하지 않음(Polyspace 없음). "MISRA 만족"의 증거가 아님 | PC 정적 점검 | [misra-check](misra-check.md) |
 | S19 | MISRA 설정 16개 변경 | 권장값으로 바꿔도 점검·컴파일·회귀에 문제가 없는지 | `set_misra_config.m`, 재점검, 코드 생성·링크(업로드 없음), `run_verification` | 11개 통과 / 2개 경고, 링크 성공, text 24236 → 24276바이트, PC 검사 12/12 | 보드 시험은 B42. PC 검사는 생성 코드를 실행하지 않음 | PC | [misra-check](misra-check.md) |
 | S20 | 워치독 추가 빌드 확인 | 코드가 생성·링크되고 판정 코드가 틀린 동작을 잡는지 | `add_watchdog.m`, `make_watchdog_test.m`, 코드 생성·링크(업로드 없음), `run_verification`, `selftest` | 두 모델 링크 성공, 생성 코드에 IWDG 설정·갱신 확인, PC 검사 12/12, 자체 시험 통과 | 보드 확인은 B43, B44 | PC | [verification-automation](verification-automation.md) |
@@ -97,8 +97,8 @@
 | M1 | 벅 컨버터(XL4015) 6 V, 모터 전압 | 리튬 2직렬(약 8 V)에서 모터 6 V 공급, 전압 처짐 | 무부하 6.00 V → 모터 1개 구동 중 벅 출력 5.96\~5.97 V, 모터 단자 5.92\~5.94 V, 배터리 8.03\~8.08 V. 처짐 0.08 V 중 벅 자체 0.03 V, 배선·접촉 0.05 V | 벅 칩 입력 하한(8 V)에 가까워 방전된 배터리에서 재시험 필요 | [12](../portfolio/12-motor-layout-encoder-magnet-interference.md) |
 | M2 | 일반 DC 모터 무부하 RPM | 부하 없는 속도와 FIT0450 사양(160 RPM) 비교 | 일반 DC 모터 약 **228 RPM**(5.9 V, 60 fps 영상 프레임 분석, `scripts/rpm_from_video.m`). FIT0450은 영상 137 RPM, UART 기준 약 145~146 RPM으로 갈려 약 5 % 불확실성 | 영상과 UART 동시 기록으로 재확인 필요(회전당 3840과 연결) | [12](../portfolio/12-motor-layout-encoder-magnet-interference.md) |
 | M3 | 엔코더 자석 간섭 | 마주 보는 두 모터의 엔코더 자석이 서로 끌리는 현상 | 한쪽을 돌리면 다른 쪽이 따라 돎(간격을 몇 mm 늘리면 멈춤). 대응: 엔코더 2개를 **대각선**(FL, RR)에만 연결, 나머지 두 모터는 자석 없는 일반 DC 모터 | 간섭 시험과 최종 배치 결정은 진행 중 | [12](../portfolio/12-motor-layout-encoder-magnet-interference.md) |
-| M4 | 5 V 벅(MP1584) 무부하 조정 | 엔코더·레벨시프터용 5 V | 5 V로 맞춤(2026-11-23). 정확한 측정값은 TODO | 부하 연결 후 유지 확인 미완 | [todo](todo.md) |
-| M5 | 엔코더 신호 레벨 (5 V 구동) | 엔코더 출력이 몇 V 논리인지, 레벨시프터 필요 여부 | 엔코더 VCC 5 V에서 **A, B High 5 V / Low 0 V**(VCC 레벨 논리). 5 V 구동 시 BSS138 레벨시프터 사용을 유지 | 소수점 값 TODO, 소비 전류 미측정. 3.3 V 구동 시험(B3, B5)은 직결 가능했던 조건 | [todo](todo.md) |
+| M4 | 5 V 벅(MP1584) 무부하 조정 | 엔코더·레벨시프터용 5 V | 5 V로 맞춤(2026-11-23). 정확한 측정값은 TODO | 부하 연결 후 유지 확인 미완 | todo |
+| M5 | 엔코더 신호 레벨 (5 V 구동) | 엔코더 출력이 몇 V 논리인지, 레벨시프터 필요 여부 | 엔코더 VCC 5 V에서 **A, B High 5 V / Low 0 V**(VCC 레벨 논리). 5 V 구동 시 BSS138 레벨시프터 사용을 유지 | 소수점 값 TODO, 소비 전류 미측정. 3.3 V 구동 시험(B3, B5)은 직결 가능했던 조건 | todo |
 | M6 | 전원 체인: 벅(HW-316E) 입력 단락 확인과 출력 전압 | 전원을 넣기 전에 `IN+`↔`IN−`가 단락이 아닌지, 새 전원 체인에서 벅 출력이 6 V인지 | 멀티미터 저항 모드: **41 kΩ** → 단락 아님. 전원 투입 후 벅 `OUT` **약 6 V**(2026-12-04, 소수점 값 TODO) | 입력 전압, 모듈 표시값, 부하 인가, 충전 포트는 아직. 측정 때 연결 상태(퓨즈·XT30)는 TODO | [제작 지침서 단계 1](hardware-build-guide.md) |
 | M7 | 전원 체인: 5 V 벅(MP1584)을 퓨즈 뒤에서 분기 | 새 전원 체인에 연결해도 5 V가 나오는지 | 멀티미터: MP1584 `OUT` **약 5 V**(2026-12-04, 소수점 값 TODO) | **무부하.** 엔코더·BSS138·HC-05 부하, 5 V 전류 합산, 이때 XL4015 6 V 재확인은 아직(TODO) | [제작 지침서 단계 2](hardware-build-guide.md) |
 | M8 | 단계 5 배선 후 전원 투입(모터 정지, `STBY` 0) | 부하(BSS138, 엔코더)를 연결한 상태의 `VM`, 5 V, 3.3 V | **일부 불합격(2026-12-07).** 두 TB6612 `VM` 정상, BSS138 `LV` 정상, **5 V 벅 출력 없음**, `HV` 0.9 V. 가변저항을 돌려도 0 V(2026-12-07). MP1584 `IN+`↔`IN−`는 약 1 V에서 서서히 0 V(입력 전원이 닿지 않는 것으로 추정). MP1584 `IN+` 선 ↔ 배터리 `−`는 8.14 V(`IN−` 쪽 연결을 의심). **해결(2026-12-07): 원인은 납땜 불량, 다시 납땜하니 벅 출력 5 V**(근호 님 확인). 단, **BSS138 `HV`는 여전히 0.2 V**(2026-12-07). **원인: `HV`를 5 V 벅에 연결하지 않음. 연결 후 B14 통과** | 개별 전압과 불량 납땜 위치 TODO. 부하 연결 상태의 5 V, `HV` 재확인과 엔코더 시험은 아직 | [첫 시험 순서](hardware-test-checklist.md) |
@@ -117,11 +117,11 @@
 | --- | --- | --- | --- |
 | 실제 CAN 버스의 남은 확인(수신, 인식 연결, 속도 제한은 B27~B30) | 응답 시간(`CAN --` 전환과 상한 유지는 B36, 오류 상태는 B37) (바닥 부하 시험은 하지 않기로 함, 2026-12-10) | 경돈 님 환경 | [teammate-can-interface](teammate-can-interface.md) |
 | 스톨 임계값 실물 확정 | `DUTY_MIN`, `RPM_STALL`, `T_STALL`은 가상 모터 기준 임시값 | 모터 구동 | [08](../portfolio/08-stall-detect.md) |
-| PID 이득, `T_BT_HOLD` 실측 확정 | 가상 모터 기준 임시값. `RPM_MAX`는 100으로 결정(바닥 실측은 범위 제외) | 모터 구동 | [CLAUDE.md](../CLAUDE.md) |
-| 회전당 카운트 재확인 | 사양 3840 대 실측 약 3883(+1.1 %) | 기준선 표시 10바퀴, 영상 + UART 동시 기록 | [todo](todo.md) |
+| PID 이득, `T_BT_HOLD` 실측 확정 | 가상 모터 기준 임시값. `RPM_MAX`는 100으로 결정(바닥 실측은 범위 제외) | 모터 구동 | CLAUDE.md |
+| 회전당 카운트 재확인 | 사양 3840 대 실측 약 3883(+1.1 %) | 기준선 표시 10바퀴, 영상 + UART 동시 기록 | todo |
 | 실물 관성(coast-down, 램프 추종) | 감속 제한 2 s 달성 여부 | 모터 구동 | [04](../portfolio/04-decel-rate-limiter.md) |
-| 전원 시험(배터리 보호회로, 전류 합산) | 모터 4개 기동 전류에서 순간 차단 여부, Nucleo 5 V 허용 전류 | 악어클립 등 | [todo](todo.md) |
-| OLED(I2C), HC-05 STATE 핀 | 상한 변화 표시, 연결 상태 | 부품 | [todo](todo.md) |
+| 전원 시험(배터리 보호회로, 전류 합산) | 모터 4개 기동 전류에서 순간 차단 여부, Nucleo 5 V 허용 전류 | 악어클립 등 | todo |
+| OLED(I2C), HC-05 STATE 핀 | 상한 변화 표시, 연결 상태 | 부품 | todo |
 | MISRA 경고 수정 뒤 재점검 | 남은 경고 2건(S19) 수정 전후 비교 | 코드 수정 | [misra-check](misra-check.md) |
 | 요구사항과 Simulink Test·Coverage 연결 | 수동 추적표는 있음([requirements-traceability](requirements-traceability.md), 2026-12-10). 도구 연결과 커버리지는 아직 | Simulink Test, Coverage | [requirements-traceability](requirements-traceability.md) |
 

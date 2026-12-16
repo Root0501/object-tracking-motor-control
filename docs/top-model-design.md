@@ -11,7 +11,7 @@
 | `duty` → PWM 2채널, 방향 핀 4개, `STBY` | 4모터 따로 구동(좌우 2채널로 확정) |
 | 디버그 UART(USART2)로 값 몇 개를 PC로 | |
 
-CAN을 뺀 이유: CAN 수신 파서와 하트비트 판정이 아직 없고, BT 경로와 모터 경로를 먼저 보드에서 확인하는 것이 단계상 맞다(roadmap의 모터 한 개 → 좌우 → 4개 순서와 같다).
+CAN을 뺀 이유: CAN 수신 파서와 하트비트 판정이 아직 없고, BT 경로와 모터 경로를 먼저 보드에서 확인하는 것이 단계상 맞다(모터 한 개 → 좌우 → 4개 순서와 같다).
 
 ## 2. 구조
 
@@ -49,7 +49,7 @@ Encoder_RR(TIM2) ─ cnt_rr ─┴─► RpmMeas ─ rpm_meas, rpm_min ───
 4. **연결표(3절) 순서대로 선을 잇는다.** 한 번에 하나씩 이어 **컴파일(Ctrl+D)** 하고, 형 불일치 오류가 나면 그 줄만 고친다.
 5. **시뮬레이션 상태로 확인:** 하드웨어 블록은 PC에서 돌지 않으므로 컴파일만 확인한다. 시나리오 시험은 이미 `check_bt_loop.m`이 한다.
 6. **보드에 올리기(모터는 아직 연결하지 않은 상태):** 폰에서 `$075D76`을 보내면 `target_rpm`이 올라가는 것을 UART 로그(USART2)로 본다. 엔코더가 안 돌면 스톨 감지가 0.5 s 뒤 PWM을 끄는 것이 **정상 동작**이다(듀티는 높은데 속도가 0).
-7. **모터 1개 연결(전원 체인 A1~A5 후):** 방향·STBY·듀티와 엔코더 부호를 시험한다([hardware-build-plan](hardware-build-plan.md) 단계 A).
+7. **모터 1개 연결(전원 체인 A1~A5 후):** 방향·STBY·듀티와 엔코더 부호를 시험한다.
 
 ## 5. 시험·기록
 
@@ -80,7 +80,7 @@ Encoder_RR(TIM2) ─ cnt_rr ─┴─► RpmMeas ─ rpm_meas, rpm_min ───
 
 ## 8. 진행 기록과 로그 프레임 (2026-11-25)
 
-**진행:** 1단계(복사 저장), 2단계(알고리즘 블록 3개와 연결), 3단계(상수, 출력 연결), 4단계(엔코더 → `RpmMeas`, `USART6 Read` → `BtParser`)까지 만들고 컴파일 통과(근호 님). 화면으로 확인한 것: `Encoder_FL`, `Encoder_RR`의 `Count`는 모두 `uint32`, `Dir`은 `boolean`, `USART6 Read`는 USART6, `uint8`, Data length 32, 블로킹 끔, Output read length 켬, Sample time 0.01, `Length` 출력은 `double`. 방향 상수는 `L_IN1` = 1, `L_IN2` = 0, `R_IN1` = 1, `R_IN2` = 0(시작값, 모터 시험에서 확정). 맨 아래 `Digital Port Write`는 GPIOA[5](LD2)로 엔코더 `Dir` 표시용이라 지워도 된다.
+**진행:** 1단계(복사 저장), 2단계(알고리즘 블록 3개와 연결), 3단계(상수, 출력 연결), 4단계(엔코더 → `RpmMeas`, `USART6 Read` → `BtParser`)까지 만들고 컴파일 통과(근호 님). 화면으로 확인한 것: `Encoder_FL`, `Encoder_RR`의 `Count`는 모두 `uint32`, `Dir`은 `boolean`, `USART6 Read`는 USART6, `uint8`, Data length 32, 블로킹 끔, Output read length 켬, Sample time 0.01, `Length` 출력은 `double`. 방향 상수는 `L_IN1` = 1, `L_IN2` = 0, `R_IN1` = 1, `R_IN2` = 0(시작값, 모터 시험에서 확정). 맨 아래 `Digital Port Write`는 GPIOA5로 엔코더 `Dir` 표시용이라 지워도 된다.
 
 **로그 프레임(제안, USART2, 115200 baud, 100 Hz, 19바이트, 리틀 엔디안):**
 

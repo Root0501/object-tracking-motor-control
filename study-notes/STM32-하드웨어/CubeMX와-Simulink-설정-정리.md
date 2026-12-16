@@ -316,7 +316,7 @@ CubeMX 변경 없음(USART6 9600 8N1, LL). `.ioc`의 `USART6.BaudRate=9600`을 `
 | CubeMX | PA12를 `GPIO_Output`, 라벨 `R_IN1`, 시작 Low, Push Pull, No pull, Speed Low | 오른쪽 방향 1을 PA10에서 옮김. 시작이 Low면 모터가 안 도는 안전한 쪽(2-13과 같은 설정) |
 | CubeMX | 저장은 `Ctrl+S`(GENERATE CODE는 누르지 않음). Driver Selector TIM1 = `LL` 그대로 | 2-8과 같은 이유 |
 | Simulink 블록 | `PWM Output`(TIM1)에서 채널 3, 4를 켬 → 듀티 입력이 4개. 입력 순서는 **채널 순서**: 1 = FL(PA8), 2 = RR(PA9), 3 = RL(PA10), 4 = FR(PA11) | 좌우 순서가 아니라 채널 순서라 **연결을 헷갈리기 쉽다** |
-| Simulink 블록 | 처음에는 입력 3(RL)에 왼쪽 듀티(입력 1과 같은 신호), 입력 4(FR)에 오른쪽 듀티(입력 2와 같은 신호) | 비율을 측정하기 전이라 좌우 같은 듀티로 두고 `×비율`은 나중에 추가([todo](../../docs/todo.md)) |
+| Simulink 블록 | 처음에는 입력 3(RL)에 왼쪽 듀티(입력 1과 같은 신호), 입력 4(FR)에 오른쪽 듀티(입력 2와 같은 신호) | 비율을 측정하기 전이라 좌우 같은 듀티로 두고 `×비율`은 나중에 추가(todo) |
 | Simulink 블록 | `Digital Port Write`의 `R_IN1`을 GPIOA `[10]`에서 **GPIOA `[12]`로 변경** | 안 바꾸면 PA10 핀에 방향 신호와 PWM이 둘 다 나가려 해 충돌한다 |
 | 배선 | TB6612 #1 `PWMB`(RL) → D2(PA10), #2 `PWMB`(FR) → Morpho CN10-14(PA11), #2 `AIN1`+`BIN1` → Morpho CN10-12(PA12). 기존 D2에 연결한 방향 1은 빼야 함 | 그림 2a, 2b와 [hardware-build-guide](../../docs/hardware-build-guide.md) 연결표 |
 | 시험 | 멀티미터로 PA10, PA11 듀티(예: 입력 3 = 50, 입력 4 = 25), PA12 방향 Low/High 확인 후 모터 연결 시험 | 모터를 붙이기 전에 핀 레벨을 먼저 확인 |

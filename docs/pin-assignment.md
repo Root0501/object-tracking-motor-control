@@ -2,7 +2,7 @@
 
 작성: 2026-11-16. **근호 님이 PWM 좌우 2채널, 같은 모듈의 A·B 입력 묶기, OLED 사용을 결정했다(2026-11-16, 6절).** 나머지 핀 배정은 제안이다. 보드와 핀 위치는 [nucleo-f446re-pinout.md](nucleo-f446re-pinout.md)(UM1724 Rev 17), 대체 기능(AF)은 STM32F446 데이터시트(DS10693 Rev 11) Table 11(58~62쪽)에서 확인했다.
 
-**배선 지도 그림:** [nucleo-wiring-map.png](images/nucleo-wiring-map.png)(원본 [svg](images/nucleo-wiring-map.svg)). 아래 2절 표를 USB 커넥터를 위로 둔 보드 그림에 옮긴 것이다. 표가 바뀌면 그림도 다시 만들어야 한다. **2026-11-27에 PWM을 모터별 4채널로 바꿔서(6절 4번) 이 그림은 PWM 핀(PA10, PA11)과 오른쪽 방향 1(PA12)이 옛 값이다. 아직 다시 그리지 않았다([todo](todo.md)).** 최신 핀은 [hardware-build-guide](hardware-build-guide.md)의 연결표와 그림 2a, 2b를 따른다.
+**배선 지도 그림:** [nucleo-wiring-map.png](images/nucleo-wiring-map.png)(원본 [svg](images/nucleo-wiring-map.svg)). 아래 2절 표를 USB 커넥터를 위로 둔 보드 그림에 옮긴 것이다. 표가 바뀌면 그림도 다시 만들어야 한다. **2026-11-27에 PWM을 모터별 4채널로 바꿔서(6절 4번) 이 그림은 PWM 핀(PA10, PA11)과 오른쪽 방향 1(PA12)이 옛 값이다. 아직 다시 그리지 않았다(todo).** 최신 핀은 [hardware-build-guide](hardware-build-guide.md)의 연결표와 그림 2a, 2b를 따른다.
 
 ## 1. 전제 (이미 확정된 것)
 
