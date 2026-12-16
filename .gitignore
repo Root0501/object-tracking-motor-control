@@ -36,3 +36,6 @@ study-notes/.obsidian/
 models/experiments/otmc_timing.slx
 # ---- scripts/make_watchdog_test.m이 만드는 시험용 모델
 models/experiments/otmc_wdtest.slx
+
+# 공개 저장소에는 올리지 않는 작업 지침
+CLAUDE.md
