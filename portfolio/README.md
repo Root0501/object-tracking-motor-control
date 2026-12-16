@@ -16,22 +16,22 @@
 | 02 | [PID 이득 튜닝 (P × I 격자 시험)](02-pid-gain-tuning.md) | 20회 시험 완료, P=5·I=20 채택 (가상 모터 기준) |
 | 03 | [Stateflow 모드 차트 (스톨 복귀, 통신 두절)](03-stateflow-mode-chart.md) | 7상태·11전이 구현, 스톨 시험으로 3번 복귀와 4번째 래치 확인 |
 | 04 | [감속 제한 (Rate Limiter, 최고 속도에서 2초 정지)](04-decel-rate-limiter.md) | 가상 모터에서 5% 1.96 s, 1 RPM 2.43 s 측정, 실물 관성은 미측정 |
-| 05 | [mode_chart 재설계 (Drive, BT_Lost: Hold → Decel)](05-mode-chart-redesign.md) | 재설계 완료, 시나리오 5개 단언 통과, 목표 계산 블록과의 연결은 아직 |
+| 05 | [mode_chart 재설계 (Drive, BT_Lost: Hold → Decel)](05-mode-chart-redesign.md) | 재설계 완료, 시나리오 5개 단언 통과, 목표 계산 블록과의 연결은 [07](07-otmc-ctrl-integration.md)에서 완료 |
 | 06 | [목표 계산 블록 TargetCalc (BT 지령 + Vref 상한)](06-target-calc.md) | 구현 완료, 시나리오 17점 통과 |
 | 07 | [알고리즘 모델 otmc_ctrl 통합 (차트 + TargetCalc + PID + PWM 차단)](07-otmc-ctrl-integration.md) | 통합 완료, 시나리오 시험 통과(스톨 중 `duty` 0 단언), 가상 모터 기준 |
-| 08 | [스톨 감지 StallDetect (듀티 높음 + 속도 0을 0.5 s 세어 PWM 차단)](08-stall-detect.md) | 구현 완료, 22.5 s 감지·24.5 s 복귀, 오검출 없음 확인. 임계값은 임시, 실물 시험 필요 |
-| 09 | [Nucleo-F446RE 첫 구동 (`STM32F4xx Based` + `.ioc`, LED 깜빡임)](09-nucleo-f446re-bringup.md) | 코드 생성·빌드·다운로드·LD2 깜빡임 확인. PWM·Encoder·CAN 블록 빌드는 미확인 |
-| 10 | [PWM 출력 (TIM1 CH1, 20 kHz) — CubeMX 오류 3개와 멀티미터 검증](10-pwm-output-tim1.md) | 듀티 25/50/75 %와 20.02 kHz 확인(무부하), 오류 3개 해결 과정 기록. 모터 연결 시험은 아직 |
-| 11 | [엔코더 입력(TIM3)과 UART 출력 — 방향 응답과 100 Hz 프레임 수신](11-encoder-tim3-uart.md) | 점퍼 시험으로 B상 레벨에 따른 방향 변화와 UART 300프레임/3초 확인. 실제 모터 엔코더 시험은 아직 |
-| 12 | [차체 장착 중 발견한 엔코더 자석 간섭과 모터 구성 검토](12-motor-layout-encoder-magnet-interference.md) | **진행 중.** 원인 분석과 대응안 정리, 일반 모터 무부하 RPM 측정(약 228 RPM, 영상 프레임 분석) 완료. 간섭 시험·FIT0450 RPM 실측·배치 결정은 아직 |
-| 13 | [CAN 루프백 송수신 — 겉보기 성공을 가려내고 레지스터로 원인(CANRX 동기) 찾기](13-can-loopback.md) | 보드 안 루프백에서 식별자 100·길이 8, 300프레임 수신 확인. 점퍼(PB8→3V3)가 필요했고 트랜시버·라즈베리파이 연결은 아직 |
-| 14 | [두 엔코더(TIM3, TIM2)와 두 PWM 채널(TIM1 CH1, CH2) — CubeMX 추가와 한 모델 시험](14-dual-encoder-dual-pwm.md) | 완료(무부하 손 회전). PWM 75 %/25 %(2.484 V/0.828 V, 20.05 kHz), 두 엔코더 20초 FL +11519·RR −11616(부호 FL 증가, RR 감소). 방향 비트가 섞인 문제와 해석 기록. 모터 구동 시험은 아직 |
-| 15 | [HC-05 블루투스 연결 — 폰에서 안 보이던 원인(마스터 모드)을 Nucleo 중계로 AT 명령을 읽어 찾기](15-hc05-bluetooth-bringup.md) | 폰 터미널에서 USART6(9600)로 보낸 A~Z 수신 확인. 구간 분리 시험과 `.ioc` 저장 누락 문제 기록. 받기 방향(에코)도 확인(46자 포함 손실 없음). 지연 통계·`CMODE`·명령 프레임은 아직 |
-| 16 | [RpmMeas — 두 엔코더 카운트에서 바퀴 RPM 만들기 (순환 처리와 데이터형)](16-rpm-meas.md) | 구현·시뮬레이션 시험 통과(20스텝 × 4출력, 16비트·32비트 순환 경계 포함). `Unit Delay` 연결 오류와 파일 이름 문제 기록. `otmc_ctrl`에 `rpm_min`으로 연결해 폐루프 시험 통과(RR만 멈추는 시험, 음성 대조군 포함). 보드 시험은 아직 |
-| 17 | [BtParser — 폰 명령 8바이트 프레임 파서와 독립 기준 구현 비교 시험](17-bt-parser.md) | 구현·시뮬레이션 시험 통과(1200스텝이 기준 구현과 일치, 지정 시점 32개). 서브시스템 이름·`rx_data` 형·`bt_cmd` 형 오류 3건과 해결 기록. `otmc_ctrl` 연결과 보드(USART6) 시험은 아직 |
-| 18 | [최상위 모델 otmc_top 첫 보드 시험 — 폰 명령에서 스톨 재시도·래치까지 보드에서 확인](18-otmc-top-board-test.md) | 모터 전원 없이 폰 명령 → HC-05 → BtParser → ctrl → 로그가 동작, 스톨 감지(0.5 s)·재시도 3회(2 s 간격)·4번째 스톨 래치가 시뮬레이션 설계와 같게 나옴. 참조 모델 설정 불일치 3건, 줄 끝 CR+LF 실패, 한 번 보낸 프레임은 반응 없음(설계 규칙), 매크로 값 실수 기록. `R` 해제·모터·엔코더는 아직 |
-| 19 | [첫 전원 투입 진단과 엔코더 확인 — 5 V 벅 납땜 불량, 레벨시프터 `HV` 누락](19-first-power-on-encoder.md) | 해결. 손 1회전에 FL +3840, RR −3894로 부호와 카운트 확인. 모터 구동 시험은 아직 |
-| 20 | [첫 모터 구동 — 한 바퀴씩, 네 개 동시, 듀티 대 RPM](20-first-motor-drive.md) | FL·RR 25/50/75 %에서 약 29/63/96 RPM, `VM` 5.96 V. 무부하 개루프. 폐루프는 아직 |
+| 08 | [스톨 감지 StallDetect (듀티 높음 + 속도 0을 0.5 s 세어 PWM 차단)](08-stall-detect.md) | 구현 완료, 22.5 s 감지·24.5 s 복귀, 오검출 없음 확인. 임계값은 임시값(본문 참고). 실물(바퀴 띄움)의 차단·재시도·래치는 [21](21-closed-loop-first-drive.md), [27](27-verification-automation.md)에서 확인 |
+| 09 | [Nucleo-F446RE 첫 구동 (`STM32F4xx Based` + `.ioc`, LED 깜빡임)](09-nucleo-f446re-bringup.md) | 코드 생성·빌드·다운로드·LD2 깜빡임 확인. PWM·Encoder·CAN 블록은 이후 [10](10-pwm-output-tim1.md), [11](11-encoder-tim3-uart.md), [13](13-can-loopback.md)에서 빌드·확인 |
+| 10 | [PWM 출력 (TIM1 CH1, 20 kHz) — CubeMX 오류 3개와 멀티미터 검증](10-pwm-output-tim1.md) | 듀티 25/50/75 %와 20.02 kHz 확인(무부하), 오류 3개 해결 과정 기록. 모터 연결 시험은 [20](20-first-motor-drive.md) |
+| 11 | [엔코더 입력(TIM3)과 UART 출력 — 방향 응답과 100 Hz 프레임 수신](11-encoder-tim3-uart.md) | 점퍼 시험으로 B상 레벨에 따른 방향 변화와 UART 300프레임/3초 확인. 실제 모터 엔코더로 방향별 카운트 증감과 모터축 1회전 32카운트도 확인 |
+| 12 | [차체 장착 중 발견한 엔코더 자석 간섭과 모터 구성 검토](12-motor-layout-encoder-magnet-interference.md) | 원인 분석과 대응안 정리, 일반 모터 무부하 RPM 측정(약 228 RPM, 영상 프레임 분석)까지 기록. 이후 FL·RR은 FIT0450(엔코더), RL·FR은 일반 DC로 차체를 만들었다([22](22-first-floor-drive.md)). 간섭 시험과 FIT0450 RPM 재측정은 이 항목에 기록하지 않았다 |
+| 13 | [CAN 루프백 송수신 — 겉보기 성공을 가려내고 레지스터로 원인(CANRX 동기) 찾기](13-can-loopback.md) | 보드 안 루프백에서 식별자 100·길이 8, 300프레임 수신 확인. 점퍼(PB8→3V3)가 필요했다. 트랜시버·라즈베리파이 연결은 [26](26-can-real-bus-end-to-end.md)에서 확인 |
+| 14 | [두 엔코더(TIM3, TIM2)와 두 PWM 채널(TIM1 CH1, CH2) — CubeMX 추가와 한 모델 시험](14-dual-encoder-dual-pwm.md) | 완료(무부하 손 회전). PWM 75 %/25 %(2.484 V/0.828 V, 20.05 kHz), 두 엔코더 20초 FL +11519·RR −11616(부호 FL 증가, RR 감소). 방향 비트가 섞인 문제와 해석 기록. 모터 구동은 [20](20-first-motor-drive.md) |
+| 15 | [HC-05 블루투스 연결 — 폰에서 안 보이던 원인(마스터 모드)을 Nucleo 중계로 AT 명령을 읽어 찾기](15-hc05-bluetooth-bringup.md) | 폰 터미널에서 USART6(9600)로 보낸 A~Z 수신 확인. 구간 분리 시험과 `.ioc` 저장 누락 문제 기록. 받기 방향(에코)도 확인(46자 포함 손실 없음). 명령 프레임은 [17](17-bt-parser.md)로 구현. 지연 통계·`CMODE` 확인은 본문 한계 절 참고 |
+| 16 | [RpmMeas — 두 엔코더 카운트에서 바퀴 RPM 만들기 (순환 처리와 데이터형)](16-rpm-meas.md) | 구현·시뮬레이션 시험 통과(20스텝 × 4출력, 16비트·32비트 순환 경계 포함). `Unit Delay` 연결 오류와 파일 이름 문제 기록. `otmc_ctrl`에 `rpm_min`으로 연결해 폐루프 시험 통과(RR만 멈추는 시험, 음성 대조군 포함). 보드에서는 [18](18-otmc-top-board-test.md), [21](21-closed-loop-first-drive.md)에서 확인 |
+| 17 | [BtParser — 폰 명령 8바이트 프레임 파서와 독립 기준 구현 비교 시험](17-bt-parser.md) | 구현·시뮬레이션 시험 통과(1200스텝이 기준 구현과 일치, 지정 시점 32개). 서브시스템 이름·`rx_data` 형·`bt_cmd` 형 오류 3건과 해결 기록. `otmc_ctrl` 연결과 보드(USART6) 시험은 [18](18-otmc-top-board-test.md) |
+| 18 | [최상위 모델 otmc_top 첫 보드 시험 — 폰 명령에서 스톨 재시도·래치까지 보드에서 확인](18-otmc-top-board-test.md) | 모터 전원 없이 폰 명령 → HC-05 → BtParser → ctrl → 로그가 동작, 스톨 감지(0.5 s)·재시도 3회(2 s 간격)·4번째 스톨 래치가 시뮬레이션 설계와 같게 나옴. 참조 모델 설정 불일치 3건, 줄 끝 CR+LF 실패, 한 번 보낸 프레임은 반응 없음(설계 규칙), 매크로 값 실수 기록. `R` 해제도 확인. 모터·엔코더는 [19](19-first-power-on-encoder.md)~[21](21-closed-loop-first-drive.md) |
+| 19 | [첫 전원 투입 진단과 엔코더 확인 — 5 V 벅 납땜 불량, 레벨시프터 `HV` 누락](19-first-power-on-encoder.md) | 해결. 손 1회전에 FL +3840, RR −3894로 부호와 카운트 확인. 모터 구동은 [20](20-first-motor-drive.md) |
+| 20 | [첫 모터 구동 — 한 바퀴씩, 네 개 동시, 듀티 대 RPM](20-first-motor-drive.md) | FL·RR 25/50/75 %에서 약 29/63/96 RPM, `VM` 5.96 V. 무부하 개루프. 폐루프는 [21](21-closed-loop-first-drive.md) |
 | 21 | [폐루프 첫 주행 — 폰 명령 40 RPM을 실물 모터가 따라감](21-closed-loop-first-drive.md) | 목표 40 RPM, 측정 39~41.4 RPM(무부하). 정지·끊김·스톨 시간이 설계와 일치(100 Hz 로그). 정지 부근 FL 카운트 점프를 발견해 타이머 입력 필터로 해결(45 s에 10회 → 0회) |
 | 22 | [첫 바닥 주행 — 9V 단독 구동과 직진성](22-first-floor-drive.md) | PC 없이 폰으로 주행, 2.23 m에서 왼쪽 약 7 cm(3회 비슷), 영상으로 평균 약 40 RPM 확인. 9V만 연결 시 안 켜진 원인(JP5)을 LED로 판별해 해결 |
 | 23 | [CAN 수신 파서 `CanParser` — PC 검사에서 보드 루프백까지](23-can-parser-loopback.md) | 600스텝 검사 통과, Nucleo가 보낸 프레임으로 상한 4단계·두절 1.6 s·손실 0 확인. 첫 실행 0프레임의 원인을 바이트 수로 추정 |
