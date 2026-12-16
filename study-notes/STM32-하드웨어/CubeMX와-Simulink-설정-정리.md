@@ -488,7 +488,7 @@ CubeMX 변경 없음(USART6 9600 8N1, LL). `.ioc`의 `USART6.BaudRate=9600`을 `
 | CubeMX CAN1 Operating Mode | `Loopback` → `Normal` | 밖에서 온 프레임을 받고 ACK를 보내야 함 |
 | Prescaler, BS1, BS2 | 변경 없음(6, 11, 2) | 500 kbit/s |
 | `otmc_top` | 변경 없음, 시험용 송신 블록은 주석 처리 상태 유지 | 팀원과 같은 ID를 우리가 보내면 안 됨 |
-| 라즈베리파이 | HAT의 `CAN1` 단자에 연결, 리눅스 `can0`(`spi0.1`)를 500 kbit/s로 올려 송신 | 경돈 답변과 같은 대응. 리눅스 `can1`은 선이 없는 채널 |
+| 라즈베리파이 | HAT의 `CAN1` 단자에 연결, 리눅스 `can0`(`spi0.1`)를 500 kbit/s로 올려 송신 | 팀원 답변과 같은 대응. 리눅스 `can1`은 선이 없는 채널 |
 
 ### 2-29. 검증 자동화 보드 시험: 설정 변경 없음 (2026-12-10, 이후 보드에서 통과)
 

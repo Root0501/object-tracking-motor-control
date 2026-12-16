@@ -115,7 +115,7 @@
 
 | 시험 | 왜 필요한가 | 선행 조건 | 근거 |
 | --- | --- | --- | --- |
-| 실제 CAN 버스의 남은 확인(수신, 인식 연결, 속도 제한은 B27~B30) | 응답 시간(`CAN --` 전환과 상한 유지는 B36, 오류 상태는 B37) (바닥 부하 시험은 하지 않기로 함, 2026-12-10) | 경돈 님 환경 | [teammate-can-interface](teammate-can-interface.md) |
+| 실제 CAN 버스의 남은 확인(수신, 인식 연결, 속도 제한은 B27~B30) | 응답 시간(`CAN --` 전환과 상한 유지는 B36, 오류 상태는 B37) (바닥 부하 시험은 하지 않기로 함, 2026-12-10) | 팀원 환경 | [teammate-can-interface](teammate-can-interface.md) |
 | 스톨 임계값 실물 확정 | `DUTY_MIN`, `RPM_STALL`, `T_STALL`은 가상 모터 기준 임시값 | 모터 구동 | [08](../portfolio/08-stall-detect.md) |
 | PID 이득, `T_BT_HOLD` 실측 확정 | 가상 모터 기준 임시값. `RPM_MAX`는 100으로 결정(바닥 실측은 범위 제외) | 모터 구동 | CLAUDE.md |
 | 회전당 카운트 재확인 | 사양 3840 대 실측 약 3883(+1.1 %) | 기준선 표시 10바퀴, 영상 + UART 동시 기록 | todo |

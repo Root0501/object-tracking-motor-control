@@ -221,7 +221,7 @@
 | 모듈 | 연결 | 확인 |
 | --- | --- | --- |
 | HC-05 | 그림 4대로. 폰에서 이미 연결·수신을 확인했다(포트폴리오 15, 18) | `STATE`(PB1)를 쓰려면 CubeMX에 PB1 입력 추가가 필요하다(아직 안 함) |
-| SN65HVD230 | 그림 4대로. 종단 저항 위치를 회로도(`datasheets/SN65HVD230-CAN-Board-Schematic.pdf`)로 확인 | CAN1을 `Normal`로 되돌리고(지금은 루프백), 경돈 님과 **500 kbps** 일치, 하트비트 확인 |
+| SN65HVD230 | 그림 4대로. 종단 저항 위치를 회로도(`datasheets/SN65HVD230-CAN-Board-Schematic.pdf`)로 확인 | CAN1을 `Normal`로 되돌리고(지금은 루프백), 팀원과 **500 kbps** 일치, 하트비트 확인 |
 | OLED | 그림 4대로. CubeMX에 I2C1(PB6, PB7) 추가 필요(아직 안 함) | 문자 표시 |
 
 ### 단계 7. Nucleo 전원을 9V 배터리로
