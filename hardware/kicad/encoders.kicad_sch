@@ -1,0 +1,121 @@
+(kicad_sch (version 20230121) (generator eeschema)
+
+  (uuid 39c0683f-c695-5abd-bf30-cf25a785ff2f)
+
+  (paper "A4")
+
+  (title_block
+    (title "OTMC 캐리어 보드 - 엔코더: BSS138 레벨시프터 + 엔코더 커넥터")
+    (date "2026-12-17")
+    (rev "0.1")
+    (company "OTMC")
+    (comment 1 "회로도 골격. 부품은 TODO, docs/schematic-plan.md 참고")
+  )
+
+  (lib_symbols
+  )
+
+  (text "부품 (TODO 배치)\n- U3 BSS138 4채널 레벨시프터 모듈: LV=+3V3, HV=+5V_AUX (둘 다 반드시 연결)\n  LV1/LV2 = ENC_FL_A/B, LV3/LV4 = ENC_RR_A/B\n- J 엔코더 FL, RR: 4핀 (VCC=+5V_AUX, GND, A, B) FIT0450 엔코더\n- 5 V 쪽 넷: ENC_FL_A_5V, ENC_FL_B_5V, ENC_RR_A_5V, ENC_RR_B_5V\n- 엔코더는 FL, RR 2개만 연결 (2026-11-16 결정). RL, FR은 엔코더 없음\n- 5 V 엔코더 신호를 Nucleo에 직접 연결 금지 (2026-11-24 측정)" (at 20 25 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid cd1d35ea-02ce-5913-9067-4f21ee38d688)
+  )
+
+  (hierarchical_label "ENC_FL_A" (shape output) (at 30.48 100 180) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify right))
+    (uuid 76246fb3-818f-522f-b864-f64f63527b27)
+  )
+
+  (wire (pts (xy 30.48 100) (xy 43.18 100))
+    (stroke (width 0) (type default))
+    (uuid e410fb6e-07fd-51be-9087-bbb7c477d3bc)
+  )
+
+  (text "MCU PA6 TIM3_CH1 / D12 CN5-5" (at 45.72 98.73 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 1956b852-620f-5d81-a19f-3cdfc92fbe57)
+  )
+
+  (hierarchical_label "ENC_FL_B" (shape output) (at 30.48 102.54 180) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify right))
+    (uuid cec00d3d-7c42-5011-9da7-3f133627b56a)
+  )
+
+  (wire (pts (xy 30.48 102.54) (xy 43.18 102.54))
+    (stroke (width 0) (type default))
+    (uuid 547ec50d-362d-53dc-a53d-27a0df9cb22c)
+  )
+
+  (text "MCU PA7 TIM3_CH2 / D11 CN5-4" (at 45.72 101.27 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid deb37c4a-1b18-5801-a0f2-121f403fb0ff)
+  )
+
+  (hierarchical_label "ENC_RR_A" (shape output) (at 30.48 105.08 180) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify right))
+    (uuid def3e67b-4894-56ac-8645-4b4568ec0982)
+  )
+
+  (wire (pts (xy 30.48 105.08) (xy 43.18 105.08))
+    (stroke (width 0) (type default))
+    (uuid ae897512-7794-5e8b-9a01-ab91fa0c5f07)
+  )
+
+  (text "MCU PA0 TIM2_CH1 / A0 CN8-1" (at 45.72 103.81 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid dbf7b1b0-49f4-5f9a-88f5-37df6a5d0d96)
+  )
+
+  (hierarchical_label "ENC_RR_B" (shape output) (at 30.48 107.62 180) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify right))
+    (uuid 3bd7dc52-7d8b-5831-98fd-9085f52d51c3)
+  )
+
+  (wire (pts (xy 30.48 107.62) (xy 43.18 107.62))
+    (stroke (width 0) (type default))
+    (uuid db364881-d569-5f87-b9e4-98ff6e6312aa)
+  )
+
+  (text "MCU PA1 TIM2_CH2 / A1 CN8-2" (at 45.72 106.35 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid f9c4cec7-7ac0-52ae-ba83-48444b6c7712)
+  )
+
+  (global_label "+5V_AUX" (shape input) (at 200.66 100 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 67e982b8-fcbd-5e9a-b137-40f418215b7e)
+    (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 200.66 100 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+  )
+
+  (wire (pts (xy 193.04 100) (xy 200.66 100))
+    (stroke (width 0) (type default))
+    (uuid a12704c3-c8db-591f-a2bf-e11918dc767f)
+  )
+
+  (global_label "+3V3" (shape input) (at 200.66 105.08 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid a82dc6c9-d682-526e-b91f-93b6f6146f8a)
+    (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 200.66 105.08 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+  )
+
+  (wire (pts (xy 193.04 105.08) (xy 200.66 105.08))
+    (stroke (width 0) (type default))
+    (uuid adb3d506-e19f-544b-942f-524c3b49c5ee)
+  )
+
+  (global_label "GND" (shape passive) (at 200.66 110.16 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 2e73085a-5660-55a4-aacb-262a0662f7ee)
+    (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 200.66 110.16 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+  )
+
+  (wire (pts (xy 193.04 110.16) (xy 200.66 110.16))
+    (stroke (width 0) (type default))
+    (uuid 2b340f7e-9eb1-5d3d-bffa-cd14d43b3542)
+  )
+)

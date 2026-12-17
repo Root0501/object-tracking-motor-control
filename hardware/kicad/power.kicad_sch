@@ -1,0 +1,87 @@
+(kicad_sch (version 20230121) (generator eeschema)
+
+  (uuid 35415750-98ff-5d50-917c-e409f64c63cc)
+
+  (paper "A4")
+
+  (title_block
+    (title "OTMC 캐리어 보드 - 전원: 2S 배터리, 퓨즈, 6 V/5 V 벅")
+    (date "2026-12-17")
+    (rev "0.1")
+    (company "OTMC")
+    (comment 1 "회로도 골격. 부품은 TODO, docs/schematic-plan.md 참고")
+  )
+
+  (lib_symbols
+  )
+
+  (text "부품 (TODO 배치)\n- J 배터리 입력: XT30 (2S 리튬 6.0~8.4 V, 충전 포트 겸용)\n- F1 퓨즈 5 A (ATO 또는 PCB용 퓨즈) -> +BATT\n- 6 V 벅 (모터 VM): 부품 미정 (TODO)\n  기존 XL4015(HW-316E)는 입력 8~36 V라 2S(6.0~8.4 V)와 맞지 않음 -> 재선정 중\n  출력 +6V_MOT, 4모터 전류 기준 정격 필요\n- 5 V 벅 MP1584 (+5V_AUX): 엔코더 2개, BSS138 HV\n- VIN_NUCLEO: 지금은 별도 9V 배터리 -> Nucleo VIN (JP5=E5V). 메인 배터리로 합칠지 TODO\n- GND는 한 점(벅 입력 쪽)에서 모으는 구조 유지" (at 20 25 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 6313f1ff-4499-5366-aecf-37c4e155fe47)
+  )
+
+  (global_label "+BATT" (shape output) (at 200.66 100 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid ee7972dc-c760-5d39-8ae3-91c4dad28802)
+    (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 200.66 100 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+  )
+
+  (wire (pts (xy 193.04 100) (xy 200.66 100))
+    (stroke (width 0) (type default))
+    (uuid dcd34900-34f4-53c4-85b6-2b7cd60545e0)
+  )
+
+  (global_label "+6V_MOT" (shape output) (at 200.66 105.08 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid ea7563b1-acb1-59c2-a461-4bcb6363841b)
+    (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 200.66 105.08 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+  )
+
+  (wire (pts (xy 193.04 105.08) (xy 200.66 105.08))
+    (stroke (width 0) (type default))
+    (uuid bf407f0b-180f-5141-add1-6f10fd0a2299)
+  )
+
+  (global_label "+5V_AUX" (shape output) (at 200.66 110.16 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 43d0a721-d8e6-5eb3-840b-abb4ad206aae)
+    (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 200.66 110.16 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+  )
+
+  (wire (pts (xy 193.04 110.16) (xy 200.66 110.16))
+    (stroke (width 0) (type default))
+    (uuid 9a68810f-c02a-53e4-b8b2-937ca60a7c97)
+  )
+
+  (global_label "VIN_NUCLEO" (shape output) (at 200.66 115.24 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 56590bf5-c886-5b98-9641-abdcb3652ec3)
+    (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 200.66 115.24 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+  )
+
+  (wire (pts (xy 193.04 115.24) (xy 200.66 115.24))
+    (stroke (width 0) (type default))
+    (uuid 4b1edb62-0133-50f5-b546-cbbb9145e7e8)
+  )
+
+  (global_label "GND" (shape passive) (at 200.66 120.32 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 2ee28e38-a7d5-54b6-a829-d5799f1cd9c8)
+    (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 200.66 120.32 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+  )
+
+  (wire (pts (xy 193.04 120.32) (xy 200.66 120.32))
+    (stroke (width 0) (type default))
+    (uuid da6a87da-3a66-5514-a481-c01ee2b1b3d9)
+  )
+)

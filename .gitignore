@@ -39,3 +39,11 @@ models/experiments/otmc_wdtest.slx
 
 # 공개 저장소에는 올리지 않는 작업 지침
 CLAUDE.md
+
+# ---- KiCad 백업·캐시·개인 설정
+hardware/kicad/*-backups/
+hardware/kicad/*.kicad_prl
+hardware/kicad/fp-info-cache
+hardware/kicad/_autosave-*
+hardware/kicad/~*.lck
+hardware/kicad/*.lck

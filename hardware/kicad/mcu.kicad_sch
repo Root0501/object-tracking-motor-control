@@ -1,0 +1,374 @@
+(kicad_sch (version 20230121) (generator eeschema)
+
+  (uuid 0c2987bd-fa2b-5b7f-8a05-e2bb8ee4f560)
+
+  (paper "A4")
+
+  (title_block
+    (title "OTMC 캐리어 보드 - MCU: Nucleo-F446RE 소켓")
+    (date "2026-12-17")
+    (rev "0.1")
+    (company "OTMC")
+    (comment 1 "회로도 골격. 부품은 TODO, docs/schematic-plan.md 참고")
+  )
+
+  (lib_symbols
+  )
+
+  (text "부품 (TODO 배치)\n- Nucleo-F446RE 소켓: Arduino CN5/CN6/CN8/CN9 + Morpho CN7/CN10 (2x19, 2.54 mm)\n- PB6/PB7, PA11/PA12, PC6, PB1은 Morpho에만 있음 -> Morpho 소켓 필수\n- +3V3 = CN6-4 (Nucleo LDO 출력), +5V_NUCLEO = CN6-5, VIN_NUCLEO = CN6-8\n- JP5: 단독 주행 시 E5V (VIN 사용)\n- 피할 핀: PA2/PA3(ST-LINK VCP), PA5(LD2), PA13/PA14(SWD), PB3/PB4(JTAG)\n- 핀 근거: docs/pin-assignment.md, docs/hardware-build-guide.md" (at 20 25 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 8b877187-efb0-51e0-b471-edf89f722504)
+  )
+
+  (hierarchical_label "MOT_FL_PWM" (shape output) (at 180.34 100 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 10d551ac-4192-548e-b788-8defe41da230)
+  )
+
+  (wire (pts (xy 167.64 100) (xy 180.34 100))
+    (stroke (width 0) (type default))
+    (uuid 638051da-51c6-55f6-9c42-2b663f8f1855)
+  )
+
+  (text "PA8 TIM1_CH1 / D7 CN9-8" (at 116.84 98.73 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 9641e276-4e20-5260-b275-dd0f9d743185)
+  )
+
+  (hierarchical_label "MOT_RL_PWM" (shape output) (at 180.34 102.54 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 9f6f087a-188c-5caf-8ee4-3688b5e96cc0)
+  )
+
+  (wire (pts (xy 167.64 102.54) (xy 180.34 102.54))
+    (stroke (width 0) (type default))
+    (uuid 776a80db-9e3b-5d6b-8c1c-1679fefca0c7)
+  )
+
+  (text "PA10 TIM1_CH3 / D2 CN9-3" (at 116.84 101.27 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 5615a02b-d19e-5d79-aace-835fe6c1d076)
+  )
+
+  (hierarchical_label "MOT_RR_PWM" (shape output) (at 180.34 105.08 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid d8502a6e-a290-5cb9-b469-d71139edb444)
+  )
+
+  (wire (pts (xy 167.64 105.08) (xy 180.34 105.08))
+    (stroke (width 0) (type default))
+    (uuid ba0ae73e-a637-5e3f-a546-64627b4359de)
+  )
+
+  (text "PA9 TIM1_CH2 / D8 CN5-1" (at 116.84 103.81 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 9a07790a-96ce-5d5b-a92c-f42c5aa97020)
+  )
+
+  (hierarchical_label "MOT_FR_PWM" (shape output) (at 180.34 107.62 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid a800f648-4c3b-54a8-813a-3081cbe9ce18)
+  )
+
+  (wire (pts (xy 167.64 107.62) (xy 180.34 107.62))
+    (stroke (width 0) (type default))
+    (uuid f8d48c3a-eba9-5da6-8f91-579f2f78db18)
+  )
+
+  (text "PA11 TIM1_CH4 / Morpho CN10-14" (at 116.84 106.35 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 6220d363-4752-5e70-abb7-5661298b1088)
+  )
+
+  (hierarchical_label "MOT_L_IN1" (shape output) (at 180.34 110.16 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 2eaec57e-5b75-564b-b74d-cd111f0ec156)
+  )
+
+  (wire (pts (xy 167.64 110.16) (xy 180.34 110.16))
+    (stroke (width 0) (type default))
+    (uuid 9bc70262-8c1b-5634-be7a-e47eae347b54)
+  )
+
+  (text "PB5 GPIO / D4 CN9-5" (at 116.84 108.89 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid f55356bb-641a-544a-8e30-9ea44b7cb7ff)
+  )
+
+  (hierarchical_label "MOT_L_IN2" (shape output) (at 180.34 112.7 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 796b7fc0-b996-5357-86b4-b5fc45c6b5a5)
+  )
+
+  (wire (pts (xy 167.64 112.7) (xy 180.34 112.7))
+    (stroke (width 0) (type default))
+    (uuid 8b75c9dc-6895-580b-96a6-d51b019b412e)
+  )
+
+  (text "PB10 GPIO / D6 CN9-7" (at 116.84 111.43 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 737a1ace-4587-5c24-a902-d03f9dc2600d)
+  )
+
+  (hierarchical_label "MOT_R_IN1" (shape output) (at 180.34 115.24 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 0c5fdb76-b4aa-594f-8861-dd3de7467071)
+  )
+
+  (wire (pts (xy 167.64 115.24) (xy 180.34 115.24))
+    (stroke (width 0) (type default))
+    (uuid f7d1288d-5588-5ecf-9b9a-cf48e6cd7084)
+  )
+
+  (text "PA12 GPIO / Morpho CN10-12" (at 116.84 113.97 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 81dc0407-174a-5afc-94bf-27e1f7565c76)
+  )
+
+  (hierarchical_label "MOT_R_IN2" (shape output) (at 180.34 117.78 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 21c187f5-520e-571b-8319-bdda280a7d9e)
+  )
+
+  (wire (pts (xy 167.64 117.78) (xy 180.34 117.78))
+    (stroke (width 0) (type default))
+    (uuid 4b438510-4dd0-5f35-a4d6-8409afdd4f5f)
+  )
+
+  (text "PA4 GPIO / A2 CN8-3" (at 116.84 116.51 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid adb675cf-8ee7-5014-9826-9464bf12f8a8)
+  )
+
+  (hierarchical_label "MOT_STBY" (shape output) (at 180.34 120.32 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid a226df5c-a8ba-5824-bd82-107a5d89a22a)
+  )
+
+  (wire (pts (xy 167.64 120.32) (xy 180.34 120.32))
+    (stroke (width 0) (type default))
+    (uuid 650c2064-e98c-5205-af5f-36f3e11b714b)
+  )
+
+  (text "PB0 GPIO / A3 CN8-4" (at 116.84 119.05 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid ec9e4b8d-4f0c-5a08-887f-18f0db35b4bf)
+  )
+
+  (hierarchical_label "ENC_FL_A" (shape input) (at 180.34 122.86 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid aa8988d2-4d8b-56d6-a907-036b8563180e)
+  )
+
+  (wire (pts (xy 167.64 122.86) (xy 180.34 122.86))
+    (stroke (width 0) (type default))
+    (uuid d30f4513-d773-5807-b025-5f99ff271824)
+  )
+
+  (text "PA6 TIM3_CH1 / D12 CN5-5" (at 116.84 121.59 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 0e9cd976-8dbd-5d2f-91ac-a107b226ebcd)
+  )
+
+  (hierarchical_label "ENC_FL_B" (shape input) (at 180.34 125.4 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 203ca436-1eaa-5b77-96ae-4f174582e3bd)
+  )
+
+  (wire (pts (xy 167.64 125.4) (xy 180.34 125.4))
+    (stroke (width 0) (type default))
+    (uuid 02da9d12-cab0-5fe7-b5ca-872429b7312d)
+  )
+
+  (text "PA7 TIM3_CH2 / D11 CN5-4" (at 116.84 124.13 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid c76bf56a-8a52-5ed0-8b51-1e50656a64e5)
+  )
+
+  (hierarchical_label "ENC_RR_A" (shape input) (at 180.34 127.94 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 7db16d80-10ea-5ccb-9f76-6916f90abaf1)
+  )
+
+  (wire (pts (xy 167.64 127.94) (xy 180.34 127.94))
+    (stroke (width 0) (type default))
+    (uuid 827e0b72-2da7-5a13-a30b-2738d47e81eb)
+  )
+
+  (text "PA0 TIM2_CH1 / A0 CN8-1" (at 116.84 126.67 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 3b759e96-f7a9-586b-8f81-9629b24e161c)
+  )
+
+  (hierarchical_label "ENC_RR_B" (shape input) (at 180.34 130.48 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid add5388a-e101-5322-9aa5-8de452acc815)
+  )
+
+  (wire (pts (xy 167.64 130.48) (xy 180.34 130.48))
+    (stroke (width 0) (type default))
+    (uuid 67746992-f7a2-5393-b477-4ece7519b461)
+  )
+
+  (text "PA1 TIM2_CH2 / A1 CN8-2" (at 116.84 129.21 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 5c88ffe6-eac5-57cc-9dfd-15185324c253)
+  )
+
+  (hierarchical_label "CAN_TXD" (shape output) (at 180.34 133.02 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 87ef8cae-42d2-5f2f-97d3-bb1b93a258d5)
+  )
+
+  (wire (pts (xy 167.64 133.02) (xy 180.34 133.02))
+    (stroke (width 0) (type default))
+    (uuid fe985d08-b0e1-57cc-b683-20cec2585d41)
+  )
+
+  (text "PB9 CAN1_TX / D14 CN5-9" (at 116.84 131.75 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 3923c2da-f462-5bfa-a73e-9c74ccf7cd4d)
+  )
+
+  (hierarchical_label "CAN_RXD" (shape input) (at 180.34 135.56 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 8af86c7e-42ea-5eb9-aa5c-66350817502c)
+  )
+
+  (wire (pts (xy 167.64 135.56) (xy 180.34 135.56))
+    (stroke (width 0) (type default))
+    (uuid d594f567-54f0-5aaf-81f5-aa88eedc5644)
+  )
+
+  (text "PB8 CAN1_RX / D15 CN5-10" (at 116.84 134.29 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 144bcc40-e2e4-5eac-b070-d20e9599b1c4)
+  )
+
+  (hierarchical_label "BT_TXD" (shape output) (at 180.34 138.1 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 48091547-abbb-5d42-8ac2-30fe9fe6a5ce)
+  )
+
+  (wire (pts (xy 167.64 138.1) (xy 180.34 138.1))
+    (stroke (width 0) (type default))
+    (uuid 397ea3f1-71bf-566d-9704-0eb0f975782a)
+  )
+
+  (text "PC6 USART6_TX / Morpho CN10-4" (at 116.84 136.83 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 7503fd82-b1a6-5892-85ec-a3acb7e023e1)
+  )
+
+  (hierarchical_label "BT_RXD" (shape input) (at 180.34 140.64 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 3decc9aa-a74f-5a26-a144-8d364be65acc)
+  )
+
+  (wire (pts (xy 167.64 140.64) (xy 180.34 140.64))
+    (stroke (width 0) (type default))
+    (uuid 7c7d037a-f4e6-50f9-9c3b-95216a324a1f)
+  )
+
+  (text "PC7 USART6_RX / D9 CN5-2" (at 116.84 139.37 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 92d0358c-6fbc-50a7-ab74-cc9ea4d30b19)
+  )
+
+  (hierarchical_label "BT_STATE" (shape input) (at 180.34 143.18 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid e0787e64-3d29-5b4a-ada2-aa10173587d1)
+  )
+
+  (wire (pts (xy 167.64 143.18) (xy 180.34 143.18))
+    (stroke (width 0) (type default))
+    (uuid c2bc4813-1fd3-5cfd-87b9-52be10fdf8c6)
+  )
+
+  (text "PB1 GPIO / Morpho CN10-24" (at 116.84 141.91 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 86027cb9-bf1e-56be-b512-324407a372ee)
+  )
+
+  (hierarchical_label "I2C1_SCL" (shape output) (at 180.34 145.72 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid fc27413e-90da-5437-ac73-63140ddf2803)
+  )
+
+  (wire (pts (xy 167.64 145.72) (xy 180.34 145.72))
+    (stroke (width 0) (type default))
+    (uuid da608b7d-ca29-54ef-a1cf-9a998116ed14)
+  )
+
+  (text "PB6 I2C1_SCL / D10 CN5-3" (at 116.84 144.45 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 1dd2fd50-fba0-5a11-9ca0-ac6135a57604)
+  )
+
+  (hierarchical_label "I2C1_SDA" (shape bidirectional) (at 180.34 148.26 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 0ecc3bc4-d5d5-50d8-b868-359ead0514cf)
+  )
+
+  (wire (pts (xy 167.64 148.26) (xy 180.34 148.26))
+    (stroke (width 0) (type default))
+    (uuid df86512d-4931-52ee-8b14-0dbeecd2b81e)
+  )
+
+  (text "PB7 I2C1_SDA / Morpho CN7-21" (at 116.84 146.99 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 0348c953-88ad-5c61-821c-44acec43c4b2)
+  )
+
+  (global_label "+3V3" (shape output) (at 30.48 170 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid a34f090f-d451-5429-bbfd-e2aa9f63e5e9)
+    (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 30.48 170 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+  )
+
+  (wire (pts (xy 22.86 170) (xy 30.48 170))
+    (stroke (width 0) (type default))
+    (uuid 100bca15-4e9b-5646-821c-cd6fa80a445c)
+  )
+
+  (global_label "+5V_NUCLEO" (shape output) (at 30.48 175.08 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 6cbbeb64-2ee9-51c1-86c5-2f3100198d2b)
+    (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 30.48 175.08 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+  )
+
+  (wire (pts (xy 22.86 175.08) (xy 30.48 175.08))
+    (stroke (width 0) (type default))
+    (uuid c3674511-ca77-5d6c-976c-166603542536)
+  )
+
+  (global_label "VIN_NUCLEO" (shape input) (at 30.48 180.16 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 82d9ee35-ee5d-5b3d-acab-b595b9b61ec0)
+    (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 30.48 180.16 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+  )
+
+  (wire (pts (xy 22.86 180.16) (xy 30.48 180.16))
+    (stroke (width 0) (type default))
+    (uuid 096a488a-2dba-5d87-8af7-ef2f15c15be4)
+  )
+
+  (global_label "GND" (shape passive) (at 30.48 185.24 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid bd10d430-2307-5be4-8ac8-13135f86af1a)
+    (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 30.48 185.24 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+  )
+
+  (wire (pts (xy 22.86 185.24) (xy 30.48 185.24))
+    (stroke (width 0) (type default))
+    (uuid 44f25be4-6749-5398-993f-003c91849459)
+  )
+)

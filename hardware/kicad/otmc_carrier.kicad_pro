@@ -1,0 +1,38 @@
+{
+  "meta": {
+    "filename": "otmc_carrier.kicad_pro",
+    "version": 1
+  },
+  "sheets": [
+    [
+      "2a8e01ae-8f6b-5dae-9801-1c6b2cc7b54c",
+      "Root"
+    ],
+    [
+      "12e2c349-13b5-52ca-afb7-c4f7d764ce92",
+      "MCU (Nucleo-F446RE)"
+    ],
+    [
+      "6cb862f4-9edb-555c-81d5-ce917b231951",
+      "Motor drivers"
+    ],
+    [
+      "cfe0f90c-8618-5508-9fdb-80391096cd7d",
+      "Encoders"
+    ],
+    [
+      "50080b9e-f269-54b9-9fab-94b1ad176d05",
+      "Comms (CAN, BT, OLED)"
+    ],
+    [
+      "d60141ea-9d8e-51a5-b57a-43cbff7d66ac",
+      "Power"
+    ]
+  ],
+  "text_variables": {},
+  "boards": [],
+  "libraries": {
+    "pinned_footprint_libs": [],
+    "pinned_symbol_libs": []
+  }
+}

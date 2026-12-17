@@ -1,0 +1,166 @@
+(kicad_sch (version 20230121) (generator eeschema)
+
+  (uuid 01c5e0dc-8e8c-5370-8cfe-185b97868c35)
+
+  (paper "A4")
+
+  (title_block
+    (title "OTMC 캐리어 보드 - 통신: CAN, 블루투스, OLED")
+    (date "2026-12-17")
+    (rev "0.1")
+    (company "OTMC")
+    (comment 1 "회로도 골격. 부품은 TODO, docs/schematic-plan.md 참고")
+  )
+
+  (lib_symbols
+  )
+
+  (text "부품 (TODO 배치)\n- U4 SN65HVD230 CAN 모듈: D=CAN_TXD, R=CAN_RXD, 3V3=+3V3\n  버스 쪽 넷: CAN_H, CAN_L -> J CAN 커넥터 (라즈베리파이), 500 kbps\n  종단 저항 120옴: 모듈에 있는지 회로도 확인 (TODO)\n- U5 HC-05 (ZS-040): RXD<-BT_TXD, TXD->BT_RXD, STATE->BT_STATE\n  VCC는 지금 +5V_NUCLEO (시험 방식). +5V_AUX로 바꿀지 TODO\n- U6 OLED 0.96\" SSD1306 I2C: SCL, SDA, VCC=+3V3\n  모듈마다 핀 순서가 다름 (GND-VCC-SCL-SDA 등) -> 실물 확인 TODO, 풀업 유무 TODO" (at 20 25 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 984a8df5-e933-5c6c-bfb5-eba9510c7ba7)
+  )
+
+  (hierarchical_label "CAN_TXD" (shape input) (at 30.48 100 180) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify right))
+    (uuid 6906d322-9dba-5fcf-bdc7-737af3d6cab0)
+  )
+
+  (wire (pts (xy 30.48 100) (xy 43.18 100))
+    (stroke (width 0) (type default))
+    (uuid ac7e2915-be52-5348-8b24-5f25891458cf)
+  )
+
+  (text "MCU PB9 CAN1_TX / D14 CN5-9" (at 45.72 98.73 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 69176342-58d4-5af6-b8d7-b55677cde4d0)
+  )
+
+  (hierarchical_label "CAN_RXD" (shape output) (at 30.48 102.54 180) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify right))
+    (uuid 2e111e70-de0e-5d74-b3e6-81e37502f0d6)
+  )
+
+  (wire (pts (xy 30.48 102.54) (xy 43.18 102.54))
+    (stroke (width 0) (type default))
+    (uuid 2ff49df9-0473-55d8-b39b-780b76dcff8a)
+  )
+
+  (text "MCU PB8 CAN1_RX / D15 CN5-10" (at 45.72 101.27 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 60313265-6132-50ef-8d61-33e9c18bb3aa)
+  )
+
+  (hierarchical_label "BT_TXD" (shape input) (at 30.48 105.08 180) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify right))
+    (uuid 41614f1b-3c29-575e-b4d0-c5007b8b2e55)
+  )
+
+  (wire (pts (xy 30.48 105.08) (xy 43.18 105.08))
+    (stroke (width 0) (type default))
+    (uuid 8bbe6322-006f-59f5-a63e-c7e6dfab3713)
+  )
+
+  (text "MCU PC6 USART6_TX / Morpho CN10-4" (at 45.72 103.81 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid bc0f7d42-0aa8-5832-bfcf-90d2946d8a14)
+  )
+
+  (hierarchical_label "BT_RXD" (shape output) (at 30.48 107.62 180) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify right))
+    (uuid 0f32f56c-e7a8-5a47-881c-04878af31ad5)
+  )
+
+  (wire (pts (xy 30.48 107.62) (xy 43.18 107.62))
+    (stroke (width 0) (type default))
+    (uuid 42a373a7-ad13-5771-a249-d0af54c780ad)
+  )
+
+  (text "MCU PC7 USART6_RX / D9 CN5-2" (at 45.72 106.35 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid cc78d6c9-7cca-5637-86a5-44e333f0e06a)
+  )
+
+  (hierarchical_label "BT_STATE" (shape output) (at 30.48 110.16 180) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify right))
+    (uuid fb8f068e-99a1-55fc-b1dc-c6d39223f2b2)
+  )
+
+  (wire (pts (xy 30.48 110.16) (xy 43.18 110.16))
+    (stroke (width 0) (type default))
+    (uuid 7d343032-3f14-5eba-8bcd-106f85ba05e2)
+  )
+
+  (text "MCU PB1 GPIO / Morpho CN10-24" (at 45.72 108.89 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid f9ccda5e-9cfa-58e1-afce-48933fc5ac4b)
+  )
+
+  (hierarchical_label "I2C1_SCL" (shape input) (at 30.48 112.7 180) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify right))
+    (uuid 6a1bb9c3-b16b-5c36-b1e4-a7ba24c2c7c8)
+  )
+
+  (wire (pts (xy 30.48 112.7) (xy 43.18 112.7))
+    (stroke (width 0) (type default))
+    (uuid 4359aff0-af13-5bed-a9cb-99e4d58d16d8)
+  )
+
+  (text "MCU PB6 I2C1_SCL / D10 CN5-3" (at 45.72 111.43 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 99e29795-d442-5cd2-a285-22041e9fa28d)
+  )
+
+  (hierarchical_label "I2C1_SDA" (shape bidirectional) (at 30.48 115.24 180) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify right))
+    (uuid df625984-e69f-542b-8dfc-d5ea097fdb9b)
+  )
+
+  (wire (pts (xy 30.48 115.24) (xy 43.18 115.24))
+    (stroke (width 0) (type default))
+    (uuid 6048a543-2e35-54c1-a20a-c998d29f0210)
+  )
+
+  (text "MCU PB7 I2C1_SDA / Morpho CN7-21" (at 45.72 113.97 0)
+    (effects (font (size 1.27 1.27)) (justify left top))
+    (uuid 6028ef15-b83b-5d83-bdba-ebae831d0ead)
+  )
+
+  (global_label "+3V3" (shape input) (at 200.66 100 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid 7254fb1a-081f-5de5-b9fa-ff946ce97044)
+    (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 200.66 100 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+  )
+
+  (wire (pts (xy 193.04 100) (xy 200.66 100))
+    (stroke (width 0) (type default))
+    (uuid 10bf437f-46d9-5204-ae12-a6d6c76efaf9)
+  )
+
+  (global_label "+5V_NUCLEO" (shape input) (at 200.66 105.08 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid a602d857-c282-5575-9dfa-dfd4d1464d8c)
+    (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 200.66 105.08 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+  )
+
+  (wire (pts (xy 193.04 105.08) (xy 200.66 105.08))
+    (stroke (width 0) (type default))
+    (uuid 303adc1a-ce0e-546c-b941-681f4fd9e709)
+  )
+
+  (global_label "GND" (shape passive) (at 200.66 110.16 0) (fields_autoplaced)
+    (effects (font (size 1.27 1.27)) (justify left))
+    (uuid b4f960a6-cff1-5d83-914d-28f5359d9494)
+    (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 200.66 110.16 0)
+      (effects (font (size 1.27 1.27)) hide)
+    )
+  )
+
+  (wire (pts (xy 193.04 110.16) (xy 200.66 110.16))
+    (stroke (width 0) (type default))
+    (uuid 4c6aaa3f-2c3f-556e-bb02-2dcd5445b471)
+  )
+)
