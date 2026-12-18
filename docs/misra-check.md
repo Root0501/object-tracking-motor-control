@@ -25,7 +25,7 @@
 | 위치 | `Ctrl/PID Controller/Anti-windup/Disc. Clamping Parallel/Relational Operator`(Simulink PID 라이브러리 블록 내부) |
 | 고치지 않는 이유 | 없애려면 anti-windup을 `back-calculation`으로 바꿔야 해서 포화 때 제어 동작이 달라지고 재시험과 `Kb` 조정이 필요하다 |
 | 영향 판단 | 라이브러리가 만든 비교이고, 현재 빌드로 보드 시험(속도 추종, 감속, 스톨)을 통과했다. 정식 안전성 분석은 하지 않았다 |
-| 결정 | 근호, 2026-12-14(코드만 고침) |
+| 결정 | 편차로 기록하고 이 항목은 고치지 않음(나머지는 코드만 고침) |
 
 ## 구성 파라미터 (16개, 2026-12-10 권장값으로 변경)
 

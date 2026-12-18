@@ -88,7 +88,7 @@ read_encoder2_uart("COM4", 10)
 
 로그: `read_top_log("COM4", 10)`에서 `tgt_rpm`과 `rpm_meas`를 비교한다.
 
-## 7. 안전 기능 로그 남기기 (면접 자료)
+## 7. 안전 기능 로그 남기기
 
 주행(`$000D74` → `$030D77`) 중에 명령을 실행하고 2~3초 뒤에 동작한다. 100 Hz 전체가 `work/log_이름.mat`에, 그래프가 `portfolio/images/21-이름.png`에 저장된다.
 

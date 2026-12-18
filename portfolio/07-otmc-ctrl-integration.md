@@ -40,7 +40,7 @@
 | --- | --- |
 | 솔버 | Fixed-step 0.01 s, 이산 |
 | `Chart` | `mode_chart.slx`에서 복사 (상태 8개, 전이 14개) |
-| `bt_cmd_zero` (`Compare To Constant`) | `<= 1`, 출력 boolean (확정, 2026-11-05) |
+| `bt_cmd_zero` (`Compare To Constant`) | `<= 1`, 출력 boolean (확정) |
 | `TargetCalc` | `target_calc.slx`에서 복사 |
 | `err` (`Sum`) | `+-` (목표 − 측정) |
 | `PID Controller` | Discrete, 병렬, P=5, I=20, D=0, N=100, 샘플 시간 -1, 출력 0~100, 안티와인드업 `clamping`, **외부 재설정 `level`** |

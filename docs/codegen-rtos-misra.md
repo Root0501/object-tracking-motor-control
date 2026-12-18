@@ -2,7 +2,7 @@
 
 작성: 2026-10-30. 대상: Nucleo-F446RE, 모델 기반 개발(MATLAB R2026b). 목표는 **Simulink/Stateflow 모델에서 코드를 생성하고, FreeRTOS 위에서 돌리며, 생성 코드와 직접 쓴 코드를 MISRA C 기준으로 점검하는 것**이다.
 
-> **2026-12-10 결정: RTOS(FreeRTOS)는 적용하지 않는다.** 지금 `otmc_top`은 베어메탈이며 SysTick이 10 ms마다 스텝 함수를 부른다(한 스텝 최대 2.24 ms, B40). 아래의 FreeRTOS와 `otmc_io.c` 접착 코드 내용은 쓰지 않는 계획이고, MISRA 점검 내용(7장)만 유효하다.
+> **결정: RTOS(FreeRTOS)는 적용하지 않는다.** 지금 `otmc_top`은 베어메탈이며 SysTick이 10 ms마다 스텝 함수를 부른다(한 스텝 최대 2.24 ms, B40). 아래의 FreeRTOS와 `otmc_io.c` 접착 코드 내용은 쓰지 않는 계획이고, MISRA 점검 내용(7장)만 유효하다.
 
 표시: ✔ = 이 PC에서 직접 확인함, ❓ = 확인하지 못했거나 릴리스마다 다름(실제 화면으로 확인할 것).
 
@@ -138,14 +138,14 @@ otmc_ctrl_types.h, _private.h, rtwtypes.h
 ### 단계 5. SIL 시험 (코드가 모델과 같은지)
 
 - 모델에서 **SIL(Software-in-the-loop)** 모드로 같은 시나리오를 돌린다: 일반 시뮬레이션(MIL)과 SIL 출력이 같은지 Simulation Data Inspector로 비교한다.
-- 같으면 "생성 코드가 모델과 동등하다"는 증거가 된다. **면접용 포트폴리오 소재로 좋다.**
+- 같으면 "생성 코드가 모델과 동등하다"는 증거가 된다.
 - PIL(보드 위 시험)은 F446RE가 보드로 등록돼 있지 않아 ❓ 가능한지 모른다.
 
 ### 단계 6. STM32 쪽 프로젝트 (CubeMX → CubeIDE)
 
 1. CubeMX에서 F446RE 프로젝트를 만든다. 이미 `cubemx/can_test/`에 CAN 시험 프로젝트가 있다. 그 `.ioc`를 복사해서 시작하면 클럭, CAN 설정을 재사용한다.
 2. **FreeRTOS(CMSIS-RTOS v2)** 켠다. FreeRTOS를 쓰면 HAL의 시간 기준을 SysTick이 아닌 **다른 타이머(예: TIM6)** 로 바꾼다. `can_test`에는 이미 `stm32f4xx_hal_timebase_tim.c`가 있어 그렇게 돼 있다.
-3. 주변장치: TIM(PWM 2개, 엔코더 2개: 2026-11-16 결정, FL과 RR), CAN1, USART6(HC-05), GPIO(TB6612 방향, STBY). 핀은 [pin-assignment.md](pin-assignment.md)(제안).
+3. 주변장치: TIM(PWM 2개, 엔코더 2개: FL과 RR), CAN1, USART6(HC-05), GPIO(TB6612 방향, STBY). 핀은 [pin-assignment.md](pin-assignment.md)(제안).
 4. 생성된 프로젝트에 **생성 코드 폴더**(`app/`)와 `otmc_io.c/.h`를 추가하고 include 경로에 넣는다. `ert_main.c`는 넣지 않는다.
 
 ### 단계 7. 태스크 구성 (RTOS 연결)
@@ -200,14 +200,14 @@ otmc_ctrl_types.h, _private.h, rtwtypes.h
 | `init_done`, `fault` 타입 | ✔ 상속(미정) | 명시적으로 `boolean` |
 | 설계: `Run`에서 `target_rpm = 100` 고정 | 첫 차트용 임시값 | 이후 CAN `Vref`를 척도로 변환해 연결 (확정된 수식 `Vref/120 × RPM_MAX`) |
 
-설계상 짚어 둘 점 (제안일 뿐 결정은 근호 님):
+설계상 짚어 둘 점 (제안):
 
 - **`Safe_Stop → Run [~fault]`가 즉시 복귀하면 스톨 보호가 떨게 될 수 있다.** (추천안은 4-1) 스톨 감지는 "듀티는 높은데 속도 0"인데, PWM을 끊으면 듀티가 0이 되어 스톨 조건이 풀린다. 그러면 곧바로 `Run`으로 돌아가 다시 구동하고 다시 스톨 → 반복(채터링)한다. 복귀에 **일정 대기 시간, 재시도 횟수 제한, 수동 리셋** 같은 조건을 둘지 설계 단계에서 정해야 한다. (참조 모델의 Safe_Stop 처리와 `docs/OTMC_architecture_stateflow.drawio`의 복귀 조건을 같이 확인하면 좋다.)
 - 현재 3상태 차트는 시작점으로 적절하다. 코드 생성 관점의 문제는 상태 구조가 아니라 **위 표의 설정과 데이터형**이다.
 
-### 4-1. Safe_Stop 복귀 방식 (2026-10-30 잠정 채택, 수치는 모두 TBD)
+### 4-1. Safe_Stop 복귀 방식 (잠정 채택, 수치는 모두 TBD)
 
-근호 님이 2026-10-30에 아래 추천안으로 일단 진행하기로 했다. 수치는 실물 스톨 시험 후 확정한다.
+아래 추천안으로 일단 진행한다. 수치는 실물 스톨 시험 후 확정한다.
 
 **문제.** 스톨 감지는 "듀티는 높은데 속도 0"이다. 감지되면 PWM을 끊는데, 그러면 듀티가 0이 되어 스톨 조건이 풀린다. 복귀 조건이 `[~fault]`뿐이면 곧바로 `Run`으로 돌아가 다시 구동하고 다시 스톨이 걸린다. 모터와 드라이버가 정지 전류(모터당 2.8 A, TB6612FNG 채널 평균 정격 1.2 A)에 반복해서 노출된다.
 
@@ -254,7 +254,7 @@ Run --[comm_fault]--> Comm_Stop (하위 상태 Lost, Recovering)
 | `T_OK_RESET` | 10 s | 이 시간 정상 주행하면 재시도 횟수를 0으로 |
 | `T_STABLE` | 0.5 s | 통신 복구 후 안정 확인 시간 |
 
-**2026-11-03 갱신: 주행 방식이 정해져 통신 두절 처리가 바뀌었다 (근호 님 결정).** 폰 블루투스 조종에 라즈베리파이의 속도 상한을 얹는 방식이다. **CAN 두절은 마지막 Vref를 상한으로 유지**하고(모터가 스스로 달리는 것이 아님), **BT 두절은 서서히 감속해 정지**한다. 이 장의 `Comm_Stop`(통신 두절) 표는 BT 두절용 `BT_Lost`로 읽는다. 구조는 [drive-control-design.md](drive-control-design.md)에 있다.
+**갱신: 주행 방식이 정해져 통신 두절 처리가 바뀌었다.** 폰 블루투스 조종에 라즈베리파이의 속도 상한을 얹는 방식이다. **CAN 두절은 마지막 Vref를 상한으로 유지**하고(모터가 스스로 달리는 것이 아님), **BT 두절은 서서히 감속해 정지**한다. 이 장의 `Comm_Stop`(통신 두절) 표는 BT 두절용 `BT_Lost`로 읽는다. 구조는 [drive-control-design.md](drive-control-design.md)에 있다.
 
 **수동 리셋 입력.** Nucleo-F446RE의 사용자 버튼(B1)이 가장 단순하다. 블루투스 리셋 명령은 명령 형식이 확정된 뒤에 추가한다.
 

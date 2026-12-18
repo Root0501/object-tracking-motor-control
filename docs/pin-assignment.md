@@ -1,12 +1,12 @@
 # 핀 배정표 (제안)
 
-작성: 2026-11-16. **근호 님이 PWM 좌우 2채널, 같은 모듈의 A·B 입력 묶기, OLED 사용을 결정했다(2026-11-16, 6절).** 나머지 핀 배정은 제안이다. 보드와 핀 위치는 [nucleo-f446re-pinout.md](nucleo-f446re-pinout.md)(UM1724 Rev 17), 대체 기능(AF)은 STM32F446 데이터시트(DS10693 Rev 11) Table 11(58~62쪽)에서 확인했다.
+작성: 2026-11-16. **같은 모듈의 A·B 입력 묶기, OLED 사용, 모터별 PWM 4채널은 6절에 근거와 함께 정리했다.** 나머지 핀 배정은 제안이다. 보드와 핀 위치는 [nucleo-f446re-pinout.md](nucleo-f446re-pinout.md)(UM1724 Rev 17), 대체 기능(AF)은 STM32F446 데이터시트(DS10693 Rev 11) Table 11(58~62쪽)에서 확인했다.
 
 **배선 지도 그림:** [nucleo-wiring-map.png](images/nucleo-wiring-map.png)(원본 [svg](images/nucleo-wiring-map.svg)). 아래 2절 표를 USB 커넥터를 위로 둔 보드 그림에 옮긴 것이다. 표가 바뀌면 그림도 다시 만들어야 한다. **2026-11-27에 PWM을 모터별 4채널로 바꿔서(6절 4번) 이 그림은 PWM 핀(PA10, PA11)과 오른쪽 방향 1(PA12)이 옛 값이다. 아직 다시 그리지 않았다(todo).** 최신 핀은 [hardware-build-guide](hardware-build-guide.md)의 연결표와 그림 2a, 2b를 따른다.
 
 ## 1. 전제 (이미 확정된 것)
 
-- 엔코더는 **왼쪽 앞바퀴(FL)와 오른쪽 뒷바퀴(RR) 2개**만 연결한다(2026-11-16). 두 바퀴의 전진 방향 카운트 부호는 반대다(FL 증가, RR 감소). 엔코더 신호는 BSS138 레벨시프터로 5 V → 3.3 V, 4채널.
+- 엔코더는 **왼쪽 앞바퀴(FL)와 오른쪽 뒷바퀴(RR) 2개**만 연결한다. 두 바퀴의 전진 방향 카운트 부호는 반대다(FL 증가, RR 감소). 엔코더 신호는 BSS138 레벨시프터로 5 V → 3.3 V, 4채널.
 - TB6612FNG 2개, FIT0450 4개. 전진 전용 속도 조절, 스톨은 PWM 차단.
 - CAN1 = PB8(RX), PB9(TX), SN65HVD230. 블루투스 HC-05는 USART1 또는 USART6(CLAUDE.md), USART2(PA2/PA3)는 ST-LINK 가상 COM이라 피한다.
 - 이미 시험한 핀: PWM = TIM1_CH1 PA8(20 kHz), 엔코더 = TIM3 PA6/PA7, UART = USART2, LED = PA5, CAN1 = PB8/PB9.
@@ -16,12 +16,12 @@
 | 신호 | MCU 핀 | 위치 | 주변장치 / AF | 연결 대상 | 상태 |
 | --- | --- | --- | --- | --- | --- |
 | FL PWM | PA8 | D7 (CN9-8) | TIM1_CH1 (AF1) | TB6612 #1의 `PWMA` | **시험함** |
-| RL PWM | PA10 | D2 (CN9-3) | TIM1_CH3 (AF1) | TB6612 #1의 `PWMB` | **확정(2026-11-27, 6절)** |
+| RL PWM | PA10 | D2 (CN9-3) | TIM1_CH3 (AF1) | TB6612 #1의 `PWMB` | **확정(6절)** |
 | RR PWM | PA9 | D8 (CN5-1) | TIM1_CH2 (AF1) | TB6612 #2의 `PWMA` | 제안 |
-| FR PWM | PA11 | **Morpho CN10-14** | TIM1_CH4 (AF1) | TB6612 #2의 `PWMB` | **확정(2026-11-27, 6절)** |
+| FR PWM | PA11 | **Morpho CN10-14** | TIM1_CH4 (AF1) | TB6612 #2의 `PWMB` | **확정(6절)** |
 | 왼쪽 방향 1 | PB5 | D4 (CN9-5) | GPIO 출력 | #1의 `AIN1`과 `BIN1` | 제안 |
 | 왼쪽 방향 2 | PB10 | D6 (CN9-7) | GPIO 출력 | #1의 `AIN2`와 `BIN2` | 제안 |
-| 오른쪽 방향 1 | PA12 | **Morpho CN10-12** | GPIO 출력 | #2의 `AIN1`과 `BIN1` | **확정(2026-11-27: PA10에서 변경)** |
+| 오른쪽 방향 1 | PA12 | **Morpho CN10-12** | GPIO 출력 | #2의 `AIN1`과 `BIN1` | **확정(PA10에서 변경, 6절)** |
 | 오른쪽 방향 2 | PA4 | A2 (CN8-3) | GPIO 출력 | #2의 `AIN2`와 `BIN2` | 제안 |
 | STBY (공통) | PB0 | A3 (CN8-4) | GPIO 출력 | #1과 #2의 `STBY` | 제안 |
 | 엔코더 FL A | PA6 | D12 (CN5-5) | TIM3_CH1 (AF2) | 레벨시프터 → FL 엔코더 A | **시험함** |
@@ -45,7 +45,7 @@ AF 번호는 데이터시트 Table 11에서 읽은 것이다(PA0/PA1 AF1 = TIM2,
 
 | 자원 | 용도 | 비고 |
 | --- | --- | --- |
-| TIM1 | PWM 4채널(CH1~CH4), 84 MHz, 20 kHz | 2026-11-27 모터별 PWM으로 바꿈(6절). CH1, CH2는 시험함, CH3(PA10), CH4(PA11, Morpho)는 핀 확정(2026-11-27), CubeMX 반영(핀 레벨 시험 B11). 같은 타이머라 주파수가 같다 |
+| TIM1 | PWM 4채널(CH1~CH4), 84 MHz, 20 kHz | 모터별 PWM으로 바꿈(6절). CH1, CH2는 시험함, CH3(PA10), CH4(PA11, Morpho)는 핀 확정, CubeMX 반영(핀 레벨 시험 B11). 같은 타이머라 주파수가 같다 |
 | TIM2 | 엔코더 RR (PA0/PA1) | **32비트** 타이머. Counter Period 기본값 4294967295 |
 | TIM3 | 엔코더 FL (PA6/PA7) | 16비트, 이미 시험함 |
 | TIM5 | HAL 시간 기준 | 핀이 없고 PA0/PA1을 쓰지 않으므로 TIM2 엔코더와 **충돌하지 않는다** |
@@ -62,14 +62,14 @@ AF 번호는 데이터시트 Table 11에서 읽은 것이다(PA0/PA1 AF1 = TIM2,
 
 ### 배선 (결정과 제안)
 
-- **모듈 #1 = 왼쪽(FL, RL), 모듈 #2 = 오른쪽(FR, RR).** 같은 모듈의 `A`와 `B` 채널 입력을 서로 묶어 한 쌍의 GPIO와 한 개의 PWM으로 구동한다(근호 님 결정). 입력만 묶고 **출력은 채널마다 모터 하나씩**이다.
+- **모듈 #1 = 왼쪽(FL, RL), 모듈 #2 = 오른쪽(FR, RR).** 같은 모듈의 `A`와 `B` 채널 입력을 서로 묶어 한 쌍의 GPIO와 한 개의 PWM으로 구동한다(같은 쪽 두 바퀴는 같은 방향으로 돌므로 방향 GPIO를 절반으로 줄임). 입력만 묶고 **출력은 채널마다 모터 하나씩**이다.
 - **STBY**는 두 모듈을 한 핀으로 묶는다(제안).
 - 방향: 왼쪽 모터와 오른쪽 모터는 거울 배치라 같은 전진에도 `IN1`/`IN2` 극성이 다를 수 있다. 전진 레벨은 시험으로 정한다.
 - 로직 전원(`VCC`)은 Nucleo 3V3로 구동할 수 있다(아래 표로 확인).
 
 ### 모듈 핀 (실물 뒷면 사진, 2026-11-16)
 
-근호 님이 보낸 TB6612FNG 모듈 사진([뒷면 라벨](images/tb6612-module-bottom-labels.webp), 뒷면에 핀 이름이 인쇄되어 있고 구멍은 8개씩 두 줄)으로 확인했다. 칩에 대응하는 신호가 데이터시트의 이름과 같다.
+실물 TB6612FNG 모듈 사진([뒷면 라벨](images/tb6612-module-bottom-labels.webp), 뒷면에 핀 이름이 인쇄되어 있고 구멍은 8개씩 두 줄)으로 확인했다. 칩에 대응하는 신호가 데이터시트의 이름과 같다.
 
 | 왼쪽 줄 (위 → 아래) | 오른쪽 줄 (위 → 아래) |
 | --- | --- |
@@ -86,7 +86,7 @@ AF 번호는 데이터시트 Table 11에서 읽은 것이다(PA0/PA1 AF1 = TIM2,
 
 | 모듈 핀 | 연결 |
 | --- | --- |
-| `PWMA`, `PWMB` | **묶지 않고** 모터마다 따로: #1 = PA8, PA10 / #2 = PA9, PA11 (2026-11-27 변경) |
+| `PWMA`, `PWMB` | **묶지 않고** 모터마다 따로: #1 = PA8, PA10 / #2 = PA9, PA11 (모터 종류마다 같은 듀티의 RPM이 달라 변경, 6절 4번) |
 | `AIN1` + `BIN1` | 방향 1 GPIO |
 | `AIN2` + `BIN2` | 방향 2 GPIO |
 | `STBY` | PB0(두 모듈 공통) |
@@ -140,16 +140,16 @@ AF 번호는 데이터시트 Table 11에서 읽은 것이다(PA0/PA1 AF1 = TIM2,
 - **방향 핀 PB5, PB10, PA10, PA4와 STBY PB0:** 같은 SWD/JTAG, 타이머 채널, 통신 핀과 겹치지 않고 Arduino 소켓에서 바로 꽂을 수 있는 핀을 골랐다. PB0, PA4는 아날로그 입력 핀이지만 ADC를 쓰지 않는다.
 - **STATE 핀(PB1)과 OLED SDA(PB7):** Arduino 소켓에 남은 핀이 없어 Morpho 핀을 쓴다.
 
-## 6. 결정 (2026-11-16, 근호 님)
+## 6. 결정
 
-1. ~~PWM은 좌우 2채널~~ → **2026-11-27에 바뀜**(아래 4번).
+1. ~~PWM은 좌우 2채널~~ → **바뀜**(아래 4번).
 2. **같은 모듈의 A, B 방향 입력(IN1, IN2)을 묶어 쓴다.** GPIO는 방향 4개 + STBY 1개. (PWM 입력을 묶는 부분은 4번으로 대체)
 3. **OLED(SSD1306)를 쓴다.** PB6(SCL), PB7(SDA)을 I2C1로 사용한다.
-4. **PWM은 모터마다 4채널(2026-11-27, 근호 님).** 이유: FIT0450과 일반 DC 모터는 같은 듀티에서 RPM이 달라서 같은 PWM을 줄 수 없다. 핀(확정, 근호 님이 제안대로 진행하라고 함, 2026-11-27): FL = PA8(CH1), RR = PA9(CH2), RL = PA10(CH3), FR = PA11(CH4, Morpho CN10-14). PA10이 `PWMB`로 쓰이므로 오른쪽 방향 1은 PA10에서 PA12(Morpho CN10-12)로 옮긴다. PWM이 모터마다 갈라진 뒤에도 방향 입력은 모듈별로 묶여 있어, 모터 선 극성은 배선으로 맞춘다(건전지 시험: FL, FR 후진, RL, RR 전진 → [hardware-build-guide](hardware-build-guide.md) 모터 연결표). 엔코더가 없는 RL, FR의 듀티는 같은 쪽 엔코더 바퀴(FL, RR)의 듀티에 비율을 곱하는 방식을 제안하며 비율은 측정으로 정한다. CubeMX와 모델(`nucleo_motor_test4`, `otmc_top`)에 반영했다.
+4. **PWM은 모터마다 4채널.** 이유: FIT0450과 일반 DC 모터는 같은 듀티에서 RPM이 달라서 같은 PWM을 줄 수 없다. 핀(확정): FL = PA8(CH1), RR = PA9(CH2), RL = PA10(CH3), FR = PA11(CH4, Morpho CN10-14). PA10이 `PWMB`로 쓰이므로 오른쪽 방향 1은 PA10에서 PA12(Morpho CN10-12)로 옮긴다. PWM이 모터마다 갈라진 뒤에도 방향 입력은 모듈별로 묶여 있어, 모터 선 극성은 배선으로 맞춘다(건전지 시험: FL, FR 후진, RL, RR 전진 → [hardware-build-guide](hardware-build-guide.md) 모터 연결표). 엔코더가 없는 RL, FR의 듀티는 같은 쪽 엔코더 바퀴(FL, RR)의 듀티에 비율을 곱하는 방식을 제안하며 비율은 측정으로 정한다. CubeMX와 모델(`nucleo_motor_test4`, `otmc_top`)에 반영했다.
 
 ## 7. 확인하지 못한 것
 
 - PA0/PA1과 PA4/PB0/PB1의 5 V 허용 여부. 엔코더는 BSS138을 거치는 확정 설계라 상관없지만, 레벨시프터를 생략하는 안을 검토하려면 데이터시트 Table 10으로 확인해야 한다(TODO).
-- 위 핀의 Arduino 소켓/Morpho 위치는 [nucleo-f446re-pinout.md](nucleo-f446re-pinout.md)(UM1724 표)로 대조했다. 근호 님이 보낸 실물 사진(2026-11-16, USB를 위로 둔 방향)에서 Arduino 소켓 라벨 순서(오른쪽 `D15`\~`D0`, 왼쪽 `IOREF`\~`VIN`과 `A0`\~`A5`)가 표와 같은 것을 확인했다. Morpho 바깥 핀은 사진에 라벨이 없어 표로만 대조했다.
+- 위 핀의 Arduino 소켓/Morpho 위치는 [nucleo-f446re-pinout.md](nucleo-f446re-pinout.md)(UM1724 표)로 대조했다. 실물 사진(USB를 위로 둔 방향)에서 Arduino 소켓 라벨 순서(오른쪽 `D15`\~`D0`, 왼쪽 `IOREF`\~`VIN`과 `A0`\~`A5`)가 표와 같은 것을 확인했다. Morpho 바깥 핀은 사진에 라벨이 없어 표로만 대조했다.
 - 솔더 브리지 SB46/SB52가 켜져 있으면 PB8/PB9가 A4/A5와 연결된다. 이번 배정은 A4/A5를 쓰지 않는다.
 - `.ioc`에는 아직 TIM2, TIM1_CH2, USART6, 방향 GPIO가 없다(추가할 때 Driver `LL`, `Visibility (Static)` 끄기 규칙을 지킨다).

@@ -304,7 +304,7 @@ CubeMX 변경 없음(USART6 9600 8N1, LL). `.ioc`의 `USART6.BaudRate=9600`을 `
 
 **폰 터미널 설정 주의:** 줄 끝(newline)은 `LF`만 보내야 한다. `CR+LF`이면 `$075D76\r\n`이 되어 8번째 바이트가 `\r`이라 프레임이 버려진다(BtParser는 8번째 바이트가 `\n`(10)인지 검사).
 
-### 2-15. 모터별 PWM 4채널로 확장 (2026-11-27 핀 확정, 안내 단계: CubeMX·모델 변경은 아직, 값은 계획)
+### 2-15. 모터별 PWM 4채널로 확장 (안내 단계: CubeMX·모델 변경은 아직, 값은 계획)
 
 배경: FIT0450과 일반 DC 모터의 RPM이 달라 모터마다 PWM을 따로 준다([pin-assignment 6절](../../docs/pin-assignment.md)). 현재 `can_test.ioc`는 TIM1에 CH1(PA8), CH2(PA9)만 있고 `PA10`은 `R_IN1`(GPIO 출력, Locked)이다(2026-11-27 `.ioc` 확인). `PA11`, `PA12`는 쓰이지 않는다.
 

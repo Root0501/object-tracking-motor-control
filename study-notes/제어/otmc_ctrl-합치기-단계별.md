@@ -75,7 +75,7 @@ bt_cmd, vref, control_state, hb_ok ───────────────
 | 이름 | 블록 | 설정 |
 | --- | --- | --- |
 | 입력 9개, 출력 4개 | `In1`, `Out1` | 위 표의 포트 번호, 이름, 데이터 타입 (Signal Attributes 탭) |
-| `bt_cmd_zero` | `Compare To Constant` | `<= 1`, 출력 boolean. **1은 확정(2026-11-05)**. 연속 값 지령에서 "0"을 정확히 0이 아니라 작은 값으로 본다. 실제 슬라이더 값을 본 뒤 바꾸려면 여기만 고치면 된다 |
+| `bt_cmd_zero` | `Compare To Constant` | `<= 1`, 출력 boolean. **1은 확정**. 연속 값 지령에서 "0"을 정확히 0이 아니라 작은 값으로 본다. 실제 슬라이더 값을 본 뒤 바꾸려면 여기만 고치면 된다 |
 | `Chart` | `mode_chart.slx`에서 복사 | 입력 순서 `init_done`, `bt_fault`, `stall`, `reset_cmd`, `bt_cmd_zero`, 출력 순서 `pwm_enable`, `stop_cmd` |
 | `TargetCalc` | `target_calc.slx`에서 복사 | 입력 순서 `bt_cmd`, `vref`, `control_state`, `hb_ok`, `stop_cmd` |
 | `err` | `Sum` | `+-` (목표 − 측정) |

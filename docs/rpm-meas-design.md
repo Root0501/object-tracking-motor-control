@@ -1,6 +1,6 @@
 # `rpm_meas` 변환 설계 (엔코더 2개, 제안)
 
-작성: 2026-11-16. 제안이고 확정이 아니다. 근호 님이 결정한 것(확정): 출력축 1회전 = **3840카운트**(TIM x4, 32 × 120), 엔코더는 **왼쪽 앞바퀴(FL)와 오른쪽 뒷바퀴(RR)**, 전진 방향 부호는 **FL 증가, RR 감소**(CLAUDE.md, [포트폴리오 11](../portfolio/11-encoder-tim3-uart.md)). 핀과 타이머는 [pin-assignment.md](pin-assignment.md).
+작성: 2026-11-16. 제안이고 확정이 아니다. 확정한 것: 출력축 1회전 = **3840카운트**(TIM x4, 32 × 120), 엔코더는 **왼쪽 앞바퀴(FL)와 오른쪽 뒷바퀴(RR)**, 전진 방향 부호는 **FL 증가, RR 감소**(CLAUDE.md, [포트폴리오 11](../portfolio/11-encoder-tim3-uart.md)). 핀과 타이머는 [pin-assignment.md](pin-assignment.md).
 
 ## 1. 목적
 
